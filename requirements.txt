@@ -1,0 +1,5 @@
+numpy>=1.26
+PyYAML>=6
+onnxruntime>=1.17
+tokenizers>=0.15
+libzim>=3.4

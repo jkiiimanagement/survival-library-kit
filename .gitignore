@@ -1,0 +1,16 @@
+.venv/
+models/
+build/*
+!build/.keep
+library/manuals/*
+!library/manuals/general/
+library/manuals/general/*
+!library/manuals/general/.keep
+library/zim/*
+!library/zim/.keep
+library/videos/*
+!library/videos/.keep
+__pycache__/
+.pytest_cache/
+*.pyc
+.DS_Store

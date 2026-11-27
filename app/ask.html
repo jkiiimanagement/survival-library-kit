@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Survival Box">
+<meta name="theme-color" content="#f7f5ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1c17" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-180.png"><link rel="icon" href="/icon-192.png">
+<title>Survival Box</title>
+<style>
+:root{--bg:#f7f5ef;--surface:#fff;--ink:#1e1d19;--mut:#6b675c;--faint:#9a9586;--line:#e4dfd3;--acc:#2f6b44;--acc-ink:#fff;--soft:#e6f0e8;
+  --bubble:#ebe7dd;--warn:#8a3b12;--warnbg:#fbeadd;--red:#b3261e;--redbg:#fde9e7;--scrim:rgba(20,18,12,.38);
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 24px rgba(0,0,0,.07);--vh:100dvh}
+@media(prefers-color-scheme:dark){:root{--bg:#1a1c17;--surface:#23261f;--ink:#ecebe3;--mut:#a7a394;--faint:#7d7a6e;--line:#363a30;--acc:#8fca9b;--acc-ink:#0f1a12;--soft:#263427;
+  --bubble:#2e3229;--warn:#f2a676;--warnbg:#3a261b;--red:#ff8a80;--redbg:#3d1d1a;--scrim:rgba(0,0,0,.55);--shadow:0 6px 24px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{height:100%}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button,textarea,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent;background:none;border:0;padding:0}
+svg{display:block}
+#app{height:var(--vh);display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:6px;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;border-bottom:1px solid transparent;transition:border-color .2s}
+.bar.edge{border-bottom-color:var(--line)}
+.icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:var(--ink)}
+.icon:active{background:var(--line)}
+.title{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:650;font-size:17px;letter-spacing:.005em;min-width:0}
+.title span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--acc);flex:none}.dot.off{background:var(--red)}
+.sos{height:34px;padding:0 13px;border-radius:999px;background:var(--redbg);color:var(--red);font-weight:750;font-size:14px;letter-spacing:.04em}
+#scroll{flex:1;position:relative;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#thread{max-width:740px;margin:0 auto;padding:10px 16px 24px}
+/* empty state */
+.hello{min-height:calc(var(--vh) - 190px);display:flex;flex-direction:column;justify-content:center;padding:8px 0 20px}
+.hello h1{font-size:28px;line-height:1.2;margin:0 0 6px;font-weight:700;letter-spacing:-.01em}
+.hello p{color:var(--mut);margin:0 0 22px;font-size:16px}
+.lab{font-size:12.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin:18px 0 9px}
+.em{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.em button{background:var(--redbg);color:var(--red);border-radius:14px;padding:13px 14px;text-align:left;font-weight:650;font-size:15.5px;line-height:1.25}
+.em button:active,.sug button:active,.chip:active{transform:scale(.98)}
+.sug{display:flex;flex-direction:column;gap:8px}
+.sug button{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:15.5px;color:var(--ink)}
+/* messages */
+.msg{margin:18px 0}
+.user{display:flex;justify-content:flex-end}
+.user .b{background:var(--bubble);border-radius:20px 20px 6px 20px;padding:10px 15px;max-width:86%;white-space:pre-wrap;overflow-wrap:anywhere}
+.act{display:inline-flex;align-items:center;gap:8px;color:var(--mut);font-size:14px;padding:2px 0;max-width:100%;text-align:left}
+.act span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spin{width:15px;height:15px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--acc);animation:sp .8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.act svg{flex:none;color:var(--acc)}
+.details{margin:6px 0 2px;padding:10px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:14px;color:var(--mut)}
+.details div{margin:3px 0}.details b{color:var(--ink);font-weight:600}
+.body{margin-top:6px}
+.urg{background:var(--redbg);color:var(--red);font-weight:700;border-radius:12px;padding:9px 12px;margin:8px 0}
+.note{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:9px 12px;margin:8px 0;font-size:15.5px}
+.say{margin:6px 0}
+.quote{margin:10px 0;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.quote .from{font-size:13px;color:var(--mut);margin-bottom:7px;line-height:1.4}
+.quote .from b{color:var(--ink);font-weight:650}
+.verb{white-space:pre-wrap;border-left:3px solid var(--acc);padding-left:11px;overflow-wrap:anywhere;font-size:16px}
+.clamp{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.key{margin:0 0 10px;padding:9px 11px;border-radius:10px;background:var(--soft)}
+.klab{font-size:12.5px;font-weight:700;color:var(--acc);letter-spacing:.02em;margin-bottom:3px}
+.klab.w{color:var(--warn);margin-top:9px}
+.ktext{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.5}
+.kwarn{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;color:var(--warn);margin-top:3px}
+.verb mark{background:var(--soft);color:inherit;border-radius:3px;padding:0 1px}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.link{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--ink);background:var(--bg);text-decoration:none;display:inline-block}
+ol.steps{list-style:none;margin:8px 0 4px;padding:0;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:10px;padding:7px 0}
+ol.steps li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--acc);font-weight:750;font-size:14px;display:grid;place-items:center;margin-top:1px}
+ol.steps li.typing::before{opacity:.55}
+.cite{display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 6px;margin-left:5px;border-radius:7px;background:var(--soft);color:var(--acc);font-size:12.5px;font-weight:700;vertical-align:2px}
+.uns{display:inline-block;margin-left:6px;background:var(--warnbg);color:var(--warn);border-radius:7px;padding:0 7px;font-size:12.5px;font-weight:650;vertical-align:1px}
+.caret{display:inline-block;width:8px;height:17px;margin-left:2px;background:var(--acc);vertical-align:-3px;border-radius:2px;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+.aifoot{font-size:13.5px;color:var(--faint);margin:4px 0 0}
+.walk{margin:12px 0 2px;background:var(--acc);color:var(--acc-ink);border-radius:999px;padding:10px 16px;font-weight:700;font-size:15.5px;display:inline-flex;align-items:center;gap:8px}
+.srcs{display:flex;gap:7px;overflow-x:auto;margin:12px -16px 0;padding:2px 16px 4px;scrollbar-width:none}.srcs::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 12px;font-size:14px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.chip b{color:var(--acc);margin-right:5px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.chips .chip{max-width:100%;white-space:normal;text-align:left}
+.acts{display:flex;gap:2px;margin-top:10px;color:var(--mut)}
+.acts button{display:inline-flex;align-items:center;gap:6px;padding:7px 9px;border-radius:10px;font-size:13.5px}
+.acts button:active{background:var(--line)}
+.vids{display:grid;gap:8px;margin-top:10px}
+video{width:100%;border-radius:12px;background:#000}
+/* composer */
+.composer{position:relative;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.box{max-width:740px;margin:0 auto;display:flex;align-items:flex-end;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:6px 6px 6px 16px;box-shadow:var(--shadow)}
+.box:focus-within{border-color:var(--acc)}
+#input{flex:1;min-width:0;border:0;outline:none;background:none;resize:none;max-height:150px;padding:8px 0;line-height:1.4;font-size:17px}
+#input::placeholder{color:var(--faint)}
+#send{width:38px;height:38px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;flex:none;transition:opacity .15s}
+#send:disabled{opacity:.3}
+#down{position:absolute;left:50%;top:-40px;transform:translateX(-50%) scale(.8);width:38px;height:38px;border-radius:50%;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);display:grid;place-items:center;color:var(--ink);opacity:0;pointer-events:none;transition:all .18s}
+#down.on{opacity:1;pointer-events:auto;transform:translateX(-50%) scale(1)}
+.exp{display:block;width:100%;text-align:left;margin:0 0 8px;padding:11px 13px;border-radius:14px;background:var(--surface);border:1px dashed var(--line);color:var(--ink);font:inherit;cursor:pointer}
+.exp b{display:block;font-size:13px;font-weight:650;color:var(--mut);margin-bottom:5px;line-height:1.35}
+.exp span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.exptag{font-size:12.5px;color:var(--mut);margin:-4px 0 10px}
+.notes{margin:10px 0 0;padding:0;list-style:none}.notes li{font-size:13.5px;color:var(--mut);padding-left:16px;position:relative;margin:3px 0}
+.notes li::before{content:"";position:absolute;left:3px;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--faint)}
+.hint{max-width:740px;margin:6px auto 0;text-align:center;font-size:12px;color:var(--faint)}
+/* drawer + sheets */
+.scrim{position:fixed;inset:0;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(86vw,340px);background:var(--bg);z-index:31;transform:translateX(-102%);transition:transform .25s ease;display:flex;flex-direction:column;
+  padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));box-shadow:var(--shadow)}
+.drawer.on{transform:none}
+.dl{display:flex;align-items:center;gap:12px;width:100%;padding:11px 10px;border-radius:12px;text-align:left;font-size:16px}
+.dl:active{background:var(--line)}
+.dl svg{color:var(--mut);flex:none}
+.hist{flex:1;overflow-y:auto;margin:6px -4px;padding:0 4px}
+.hrow{display:flex;align-items:center;border-radius:12px}.hrow.cur{background:var(--surface)}
+.hrow button.t{flex:1;min-width:0;text-align:left;padding:10px;border-radius:12px}
+.hrow .t span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:15px}
+.hrow .t small{color:var(--faint);font-size:12.5px}
+.hrow .x{width:34px;height:34px;border-radius:10px;color:var(--faint);display:grid;place-items:center;flex:none}
+.dfoot{border-top:1px solid var(--line);padding-top:8px;font-size:13.5px;color:var(--mut)}
+.dfoot .dl{font-size:15px}
+.tip{padding:6px 10px;font-size:13px;color:var(--faint)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;background:var(--bg);border-radius:20px 20px 0 0;max-height:88vh;display:flex;flex-direction:column;
+  transform:translateY(105%);transition:transform .25s ease;box-shadow:var(--shadow);max-width:780px;margin:0 auto}
+.sheet.on{transform:none}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 2px;flex:none}
+.shead{display:flex;align-items:center;gap:8px;padding:4px 10px 8px 18px}
+.shead b{flex:1;font-size:17px}
+.sbody{overflow-y:auto;padding:4px 18px calc(18px + env(safe-area-inset-bottom))}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.tile{display:flex;align-items:center;gap:10px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px;font-weight:600}
+.tile span{font-size:22px;line-height:1}
+.qlist button{display:block;width:100%;text-align:left;padding:13px 2px;border-bottom:1px solid var(--line);font-size:16px}
+.sosnote{background:var(--redbg);color:var(--red);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-weight:600;font-size:15px}
+/* full-screen views */
+.ov{position:fixed;inset:0;background:var(--bg);z-index:40;display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.ov.on{display:flex}
+.ovbar{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 16px;border-bottom:1px solid var(--line)}
+.ovbar b{flex:1;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ovbody{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;justify-content:center;max-width:780px;margin:0 auto;width:100%}
+.count{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;font-weight:700;margin-bottom:12px}
+.big{font-size:27px;line-height:1.35;font-weight:600}
+.wsrc{color:var(--mut);margin-top:16px;font-size:15px}
+.prog{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin:0 16px}.prog i{display:block;height:100%;background:var(--acc);transition:width .2s}
+.wfu{display:flex;gap:8px;padding:10px 14px 0}
+.wfu input{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:11px 15px;outline:none;font-size:16px}
+.wfu button{border-radius:999px;background:var(--surface);border:1px solid var(--line);padding:0 15px;font-weight:600}
+.nav{display:flex;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+.nav button{flex:1;min-height:56px;border-radius:16px;font-weight:700;border:1px solid var(--line);background:var(--surface)}
+.nav .next{background:var(--acc);color:var(--acc-ink);border-color:transparent}
+.nav button:disabled{opacity:.4}
+.pageimg{max-width:100%;height:auto;background:#fff;border-radius:8px;margin:0 auto;display:block}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:9px 15px;border-radius:999px;font-size:14px;
+  opacity:0;transition:all .2s;z-index:50;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="app">
+  <header class="bar" id="bar">
+    <button class="icon" id="menu" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <div class="title"><i class="dot" id="dot"></i><span id="ctitle">Survival Box</span></div>
+    <button class="sos" id="sos" aria-label="Emergency">SOS</button>
+    <button class="icon" id="newchat" aria-label="New chat"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+  </header>
+  <main id="scroll"><div id="thread" role="log" aria-live="polite"></div></main>
+  <div class="composer">
+    <button id="down" type="button" aria-label="Jump to the latest"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
+    <form class="box" id="form"><label class="sr" for="input">Message</label>
+      <textarea id="input" rows="1" placeholder="Ask anything" enterkeyhint="send" autocomplete="off"></textarea>
+      <button id="send" type="submit" aria-label="Send" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+    </form>
+    <div class="hint">Answers come from the manuals on this box. Check the source before acting.</div>
+  </div>
+</div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Menu">
+  <button class="dl" id="dnew"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New chat</button>
+  <button class="dl" id="dsos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>Emergency</button>
+  <button class="dl" id="dbrowse"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6.5A2.5 2.5 0 0 0 4 21.5"/></svg>Browse topics</button>
+  <div class="lab" style="margin:14px 10px 4px">Chats</div>
+  <div class="hist" id="hist"></div>
+  <div class="dfoot" id="dfoot"></div>
+</aside>
+<section class="sheet" id="sheet" aria-modal="true" role="dialog"><div class="grab"></div>
+  <div class="shead"><b id="stitle"></b><button class="icon" id="sclose" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="sbody" id="sbody"></div></section>
+<div class="ov" id="walk" role="dialog" aria-modal="true">
+  <div class="ovbar"><b id="wtitle"></b><button class="icon" id="wsay" aria-label="Read aloud"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button><button class="icon" id="wclose" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="ovbody"><div class="count" id="wcount"></div><div class="big" id="wtext"></div><div class="wsrc" id="wsrc"></div></div>
+  <div class="prog"><i id="wbar"></i></div>
+  <form class="wfu" id="wfu"><input id="wfuin" placeholder="Stuck? Say what's different" autocomplete="off" enterkeyhint="send"><button>Ask</button></form>
+  <div class="nav"><button id="wback">Back</button><button class="next" id="wnext">Next step</button></div></div>
+<div class="ov" id="pagev" role="dialog" aria-modal="true">
+  <div class="ovbar"><b id="ptitle"></b><button class="icon" id="pclose" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="ovbody" style="justify-content:flex-start;padding:10px" id="pbody"></div>
+  <div class="nav"><button id="pprev">Previous page</button><button id="pnext">Next page</button></div></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const btn=(cls,text,fn)=>{const b=el("button",cls,text);b.type="button";b.addEventListener("click",fn);return b};
+const svg=(d,w=16)=>{const s=`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;const t=document.createElement("template");t.innerHTML=s;return t.content.firstChild};
+const ICON={check:'<path d="M20 6 9 17l-5-5"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',say:'<path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>',
+  stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',retry:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',walk:'<path d="M5 12h14M13 6l6 6-6 6"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  up:'<path d="M12 19V5M5 12l7-7 7 7"/>',warn:'<path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/>',wifi:'<path d="M5 12.6a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01"/>'};
+const EMERGENCY=[["Not breathing","someone is not breathing"],["Choking","someone is choking"],["Severe bleeding","how do I stop severe bleeding"],["Burn","how do I treat a burn"],
+  ["Snake bite","rattlesnake bite what to do"],["Heat stroke","signs of heat stroke and what to do"],["Too cold","how do I treat hypothermia"],["Poisoning","someone swallowed poison"],
+  ["Fall, can't move legs","he fell and can't move his legs"],["Smell gas","I smell gas in the house"]];
+const TRY=["The power just went out. What do we do first?","How do I make water safe to drink with bleach?","My car battery is dead. How do I jump it?","How do I treat a burn?"];
+const TOPICS=[["💧","Water",["how do I purify water","how do I find water in the desert","how do I store water long term","how much water does each person need per day"]],
+  ["🔥","Fire",["how do I start a fire without matches","how do I start a fire with wet wood","how do I build a cooking fire"]],
+  ["⛺","Shelter",["how do I build an emergency shelter","desert shelter","how do I stay warm with no heat"]],
+  ["🌿","Wild food",["what plants can I eat in the desert","how do I set a snare for rabbits","how do I field dress a deer"]],
+  ["🥫","Storing food",["how do I can vegetables safely","how do I dry meat into jerky","how do I store rice long term","how do I keep food cold without power"]],
+  ["🌱","Growing food",["how do I grow potatoes","what can I grow in Arizona in summer","how do I raise chickens for eggs","how do I save seeds"]],
+  ["🩹","Medical",["how do I splint a broken arm","how do I clean and close a wound","how do I treat diarrhea and dehydration","how do I deliver a baby"]],
+  ["🔋","Power",["the power went out what do I do first","how do I wire a solar panel to a battery","generator safety","how do I charge a phone without grid power"]],
+  ["🔧","Vehicles",["my car will not start","how do I fix a flat tire","how do I siphon fuel from my own vehicle"]],
+  ["🧭","Finding the way",["how do I use a map and compass","how do I find north without a compass","how do I signal a plane"]],
+  ["🚽","Sanitation",["what do I do when toilets do not work","how do I build a latrine","how do I make soap"]],
+  ["🔨","Building",["how to make a rocket stove","how do I build a root cellar","how do I sharpen a knife","how to tie a knot that will not slip"]]];
+
+/* ---------- storage: chats live on this phone only ---------- */
+const KEY="sbox.chats.v1";let chats=[],cur=null;
+function load(){try{chats=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){chats=[]}if(!Array.isArray(chats))chats=[]}
+function save(){chats.sort((a,b)=>b.at-a.at);chats=chats.slice(0,40);
+  for(let i=0;i<6;i++){try{localStorage.setItem(KEY,JSON.stringify(chats.filter(c=>c.turns.length)));return}catch(e){if(chats.length<=1)return;chats.pop()}}}
+function slim(a){if(!a)return a;const keep=["question","asked","status","refusal","offer","notices","urgent","safety_critical","weak","searched_as","understood","related","seconds","timing","route"];
+  const o={};keep.forEach(k=>{if(a[k]!==undefined)o[k]=a[k]});
+  o.passages=(a.passages||[]).slice(0,10).map(slimP);return o}
+function slimP(p){return {cite:p.cite,header:p.header,label:p.label,layer:p.layer,text:(p.text||"").slice(0,3000),page:p.page,page_image:p.page_image,reader:p.reader,ocr:p.ocr,community:p.community,score:p.score,key:p.key||"",warn:p.warn||[]}}
+
+/* ---------- small helpers ---------- */
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1600)}
+function copyText(t){const a=el("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:-1000px;opacity:0";document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);
+  let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();if(!ok&&navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast("Copied"),()=>toast("Copy not available"));else toast(ok?"Copied":"Copy not available")}
+let speaking=null;
+function say(text,done){const S=window.speechSynthesis;if(!S){toast("Reading aloud is not available on this phone");return false}
+  S.cancel();if(speaking===text){speaking=null;return false}const u=new SpeechSynthesisUtterance(text);u.rate=.95;u.onend=()=>{if(speaking===text)speaking=null;done&&done()};speaking=text;S.speak(u);return true}
+function hush(){speaking=null;if(window.speechSynthesis)speechSynthesis.cancel()}
+const label=p=>(p.label||"").replace(/^Manual: /,"").replace(/^Community answer, unreviewed: /,"");
+const isManual=p=>p.layer==="manual"&&!p.community;
+// A saved thread opens with where it came from (title, Source:, Saved:); the excerpt starts at the posts.
+const excerpt=t=>clean(t).replace(/^[^\n]*\nSource: [^\n]*\nSaved: [^\n]*\n+/,"").replace(/\s+/g," ").trim().slice(0,400);
+const fromWhere=p=>isManual(p)?"From the manual":p.community?"From people with experience":"From the reference library";
+const clean=t=>String(t||"").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,"");
+const pageOf=p=>{const m=(p.header||"").match(/\((pp?\. [^)]+)\)\s*$/);return m?m[1]:(p.page||"")};
+const shortTitle=t=>t.length>42?t.slice(0,40).replace(/\s+\S*$/,"")+"…":t;
+function ago(t){const s=(Date.now()-t)/1000;if(s<60)return"just now";if(s<3600)return Math.floor(s/60)+" min ago";if(s<86400)return Math.floor(s/3600)+" h ago";return new Date(t).toLocaleDateString()}
+
+/* ---------- layout: keep the composer above the keyboard on phones ---------- */
+const vv=window.visualViewport;
+function fit(){document.documentElement.style.setProperty("--vh",(vv?vv.height:innerHeight)+"px");if(vv)window.scrollTo(0,0)}
+if(vv){vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit)}fit();
+const scroller=$("scroll"),thread=$("thread");
+function edges(){const gap=scroller.scrollHeight-scroller.scrollTop-scroller.clientHeight;$("bar").classList.toggle("edge",scroller.scrollTop>4);$("down").classList.toggle("on",gap>160&&!!cur)}
+scroller.addEventListener("scroll",edges);new ResizeObserver(edges).observe(thread);
+function follow(){}
+$("down").addEventListener("click",()=>scroller.scrollTo({top:scroller.scrollHeight,behavior:"smooth"}));
+
+/* ---------- empty state ---------- */
+function hello(){thread.textContent="";const h=el("div","hello");
+  h.appendChild(el("h1",null,"What's going on?"));h.appendChild(el("p",null,"Ask in your own words. Answers come from the manuals on this box, with the page they came from. No internet needed."));
+  h.appendChild(el("div","lab","Emergency"));const g=el("div","em");EMERGENCY.slice(0,8).forEach(([t,q])=>g.appendChild(btn(null,t,()=>send(q))));h.appendChild(g);
+  h.appendChild(el("div","lab","Try asking"));const s=el("div","sug");TRY.forEach(q=>s.appendChild(btn(null,q,()=>send(q))));h.appendChild(s);
+  const more=btn("link","Browse all topics",browse);more.style.marginTop="14px";h.appendChild(more);thread.appendChild(h)}
+
+/* ---------- one assistant reply ---------- */
+function Reply(turn){
+  const root=el("div","msg bot"),act=btn("act",null,()=>{det.hidden=!det.hidden}),body=el("div","body"),det=el("div","details");det.hidden=true;
+  const sp=el("i","spin"),st=el("span",null,"Searching the library…");act.appendChild(sp);act.appendChild(st);root.appendChild(act);root.appendChild(det);root.appendChild(body);
+  let ol=null,typing=null,num={},a=null,steps=[],lead=null,quoteSlot=null,stepSlot=null,after=null,said=false;
+  const R={root,
+    status(t){st.textContent=t},
+    say(t,kind){said=true;sp.remove();act.hidden=true;body.textContent="";body.appendChild(el("div","say",t));
+      if(kind==="help"){const g=el("div","em");g.style.marginTop="12px";EMERGENCY.slice(0,4).forEach(([x,q])=>g.appendChild(btn(null,x,()=>send(q,{fresh:true}))));body.appendChild(g);
+        const c=el("div","chips");TRY.slice(0,3).forEach(q=>c.appendChild(btn("chip",q,()=>send(q))));c.appendChild(btn("chip","Browse topics",browse));body.appendChild(c)}},
+    understood(q){turn.understood=q;st.textContent="Looking up: "+q},
+    answer(ans){a=ans;(ans.passages||[]).forEach((p,i)=>num[p.cite]=i+1);body.textContent="";
+      if(ans.error){R.error(ans.error);return}
+      if(ans.status==="refused"){body.appendChild(el("div","say",ans.refusal||"That is not something this box covers."));
+        if(ans.offer&&ans.offer.length){body.appendChild(el("div","lab","It can help with"));const c=el("div","chips");ans.offer.forEach(o=>c.appendChild(btn("chip",o,()=>send(o))));body.appendChild(c)}return}
+      if(ans.status==="no-answer"){body.appendChild(el("div","say","That's not in the library."));(ans.notices||[]).forEach(n=>body.appendChild(el("div","aifoot",n)));
+        body.appendChild(el("div","lab","Try one of these"));const c=el("div","chips");EMERGENCY.slice(0,3).concat(TOPICS.slice(0,4).map(t=>[t[2][0],t[2][0]])).forEach(([t,q])=>c.appendChild(btn("chip",t,()=>send(q))));body.appendChild(c);return}
+      if(ans.urgent&&!ans.weak)body.appendChild(el("div","urg","Urgent. Act on the first source now; read the rest after."));
+      if(ans.weak)body.appendChild(el("div","note","No clear answer in the library. This is the closest passage found; read it before relying on it."));
+      // The quote shown with the steps is a manual's own words; reference reading only when no manual answered.
+      const ps=ans.passages||[];lead=ps.find(isManual)||ps.find(p=>!p.community)||null;
+      quoteSlot=el("div");stepSlot=el("div");after=el("div");
+      // Water, food, medical, electrical: the manual's own words stay above anything the AI wrote.
+      if(ans.safety_critical||ans.weak){body.appendChild(quoteSlot);body.appendChild(stepSlot)}else{body.appendChild(stepSlot);body.appendChild(quoteSlot)}
+      body.appendChild(after);
+      if(lead)quoteSlot.appendChild(quote(lead,1,ans.safety_critical||ans.weak?8:4));
+      ol=el("ol","steps");stepSlot.appendChild(ol)},
+    partial(t){if(!ol)return;if(!typing){typing=el("li","typing");ol.appendChild(typing)}typing.textContent=t;typing.appendChild(el("i","caret"));st.textContent="Writing the steps…";follow()},
+    step(s){if(!ol)return;steps.push(s);if(typing){typing.remove();typing=null}const li=el("li"),d=el("div",null,s.text);
+      if(s.unsourced)d.appendChild(el("span","uns","not confirmed by a manual"));
+      else (s.citations||[]).forEach(c=>{if(num[c])d.appendChild(btn("cite",String(num[c]),()=>source(a.passages,num[c]-1)))});
+      li.appendChild(d);ol.appendChild(li);follow()},
+    clear(){steps=[];if(ol)ol.textContent="";typing=null},
+    more(){if(a)(a.passages||[]).forEach((p,i)=>{if(!num[p.cite])num[p.cite]=i+1})},
+    done(sec){if(said)return;sp.remove();if(typing){typing.remove();typing=null}
+      if(!a){st.textContent="Stopped";return}
+      const ps=a.passages||[],n=new Set(ps.map(label)).size;
+      act.insertBefore(svg(a.status==="answered"||a.status==="reading-only"?ICON.check:ICON.warn,15),st);
+      st.textContent=a.status==="answered"||a.status==="reading-only"?(turn.understood?"Looked up: "+turn.understood:("Answered from "+n+" source"+(n===1?"":"s"))):a.status==="refused"?"Not covered":"Searched the library";
+      details();
+      if(a.status!=="answered"&&a.status!=="reading-only"){actions();return}
+      if(ol&&!steps.length){ol.remove();ol=null;if(lead&&!a.safety_critical&&!a.weak){quoteSlot.textContent="";quoteSlot.appendChild(quote(lead,1,10))}}
+      if(steps.length){stepSlot.appendChild(el("div","aifoot","Steps written by the box's AI from the numbered sources only. Check the source before acting on a step."));
+        if(steps.length>1){const w=btn("walk",null,()=>walk(turn.q,steps,a.passages));w.appendChild(document.createTextNode("Walk me through it"));w.appendChild(svg(ICON.walk,16));stepSlot.appendChild(w)}}
+      const notes=(a.notices||[]).filter(n=>!/^No clear answer|^Several pages matched|^Includes community answers/.test(n));
+      if(notes.length){const u=el("ul","notes");notes.forEach(n=>u.appendChild(el("li",null,n)));after.appendChild(u)}
+      const people=ps.map((p,i)=>[p,i]).filter(([p])=>p.community);
+      if(people.length){after.appendChild(el("div","lab","From people with experience"));after.appendChild(el("div","exptag","Forum posts and readers' comments. Not reviewed; check them against a manual."));
+        people.forEach(([p,i])=>{const c=btn("exp",null,()=>source(ps,i));c.appendChild(el("b",null,shortTitle(label(p))));c.appendChild(el("span",null,excerpt(p.text)));after.appendChild(c)})}
+      if(ps.length){const row=el("div","srcs");ps.forEach((p,i)=>{const c=btn("chip",null,()=>source(ps,i));c.appendChild(el("b",null,String(i+1)));c.appendChild(document.createTextNode(shortTitle(label(p))+(pageOf(p)?" · "+pageOf(p):"")));row.appendChild(c)});after.appendChild(row)}
+      if(a.related&&a.related.length){after.appendChild(el("div","lab","Related"));const c=el("div","chips");a.related.forEach(r=>c.appendChild(btn("chip",r.name.split(" — ")[0],()=>send(r.name.replace(" — "," ")))));after.appendChild(c)}
+      const vids=el("div","vids");after.appendChild(vids);videos(turn.understood||turn.q,vids);
+      actions()},
+    error(m){sp.remove();st.textContent="No answer";body.textContent="";body.appendChild(el("div","note",m));actions()},
+    stopped(){sp.remove();if(typing){typing.remove();typing=null}st.textContent="Stopped";actions()}};
+  function details(){det.textContent="";const add=(k,v)=>{if(!v)return;const d=el("div");d.appendChild(el("b",null,k+": "));d.appendChild(document.createTextNode(v));det.appendChild(d)};
+    add("Looked up",turn.understood||"");add("Spelling fixed from",a&&a.asked||"");
+    add("Understood as",a&&a.understood||"");add("Also searched for",a&&a.searched_as||"");(a&&a.notices||[]).forEach(n=>det.appendChild(el("div",null,n)));
+    if(a&&a.seconds)add("Time",a.seconds+" s to find"+(turn.seconds?", "+turn.seconds+" s in all":""));if(!det.children.length)det.appendChild(el("div",null,"Answered straight from the library."))}
+  function actions(){if(root.querySelector(".acts"))return;const r=el("div","acts");
+    const say1=btn(null,null,()=>{const t=steps.length?steps.map((s,i)=>(i+1)+". "+s.text).join(" "):(lead?(keyOf(lead)?[keyOf(lead)].concat((lead.warn||[]).map(clean)).join(" "):clean(lead.text)):"");if(t)say(t)});say1.appendChild(svg(ICON.say,16));say1.appendChild(document.createTextNode("Listen"));
+    const cp=btn(null,null,()=>copyText(plainText()));cp.appendChild(svg(ICON.copy,16));cp.appendChild(document.createTextNode("Copy"));
+    const rt=btn(null,null,()=>retry(turn));rt.appendChild(svg(ICON.retry,16));rt.appendChild(document.createTextNode("Retry"));
+    if(steps.length||lead)r.appendChild(say1);if(a)r.appendChild(cp);r.appendChild(rt);root.appendChild(r)}
+  function plainText(){const ps=a&&a.passages||[];let t=(turn.q)+"\n\n";if(steps.length)t+=steps.map((s,i)=>(i+1)+". "+s.text+((s.citations||[]).length?" ["+s.citations.map(c=>num[c]).join(", ")+"]":"")).join("\n")+"\n\n";
+    else if(lead)t+=clean(lead.text)+"\n\n";if(ps.length)t+="Sources:\n"+ps.map((p,i)=>(i+1)+". "+label(p)+(pageOf(p)?", "+pageOf(p):"")).join("\n");return t.trim()}
+  return R}
+
+function quote(p,n,lines){const q=el("div","quote"),f=el("div","from");f.appendChild(el("b",null,fromWhere(p)));f.appendChild(document.createTextNode(" · "+shortTitle(label(p))+(pageOf(p)?", "+pageOf(p):"")));q.appendChild(f);
+  const t=clean(p.text),k=keyOf(p),at=k?t.indexOf(k):-1,long=t.length>lines*70;
+  const v=verbatim(t,at,k);if(long){v.classList.add("clamp");v.style.webkitLineClamp=lines}
+  // Key lines: the passage's own lines that answer, shown first when the lines on screen cut them off; the whole
+  // passage follows, with them marked. In a safety answer the passage's warnings outside them come along. Measured
+  // once laid out (before it is painted), since how much a phone shows depends on its width.
+  if(at>=0&&long){const kb=el("div","key");kb.hidden=true;kb.appendChild(el("div","klab","Key lines"));kb.appendChild(el("div","ktext",k));
+    if((p.warn||[]).length){kb.appendChild(el("div","klab w","The same passage also warns"));p.warn.forEach(w=>kb.appendChild(el("div","kwarn",clean(w))))}
+    q.appendChild(kb);
+    requestAnimationFrame(()=>{const m=v.querySelector("mark"),shown=v.getBoundingClientRect().height;if(!m)return;
+      if(!shown){kb.hidden=!(at+k.length>lines*36);return}
+      v.classList.remove("clamp");const end=m.getBoundingClientRect().bottom-v.getBoundingClientRect().top;v.classList.add("clamp");
+      kb.hidden=end<=shown+2})}
+  q.appendChild(v);
+  const row=el("div","links");if(long){const m=btn("link","Read all",()=>{const on=v.classList.toggle("clamp");m.textContent=on?"Read all":"Show less"});row.appendChild(m)}
+  if(p.page_image)row.appendChild(btn("link","See the printed page",()=>pageView(p)));if(p.reader)row.appendChild(readerLink(p));if(row.children.length)q.appendChild(row);return q}
+const keyOf=p=>clean(p&&p.key).trim();
+function verbatim(t,at,k){const v=el("div","verb");if(at<0){v.textContent=t;return v}
+  v.appendChild(document.createTextNode(t.slice(0,at)));v.appendChild(el("mark",null,t.slice(at,at+k.length)));v.appendChild(document.createTextNode(t.slice(at+k.length)));return v}
+function readerLink(p){const a=el("a","link","Open the full article");a.href="http://"+location.hostname+":8090"+p.reader;a.target="_blank";a.rel="noopener";return a}
+
+/* ---------- the conversation ---------- */
+let busy=null;
+function newChat(){hush();cur=null;hello();$("ctitle").textContent="Survival Box";$("input").value="";grow();closeAll()}
+function open(c){hush();cur=c;thread.textContent="";$("ctitle").textContent=shortTitle(c.title||"Chat");c.turns.forEach(t=>{addUser(t.q);const R=Reply(t);thread.appendChild(R.root);
+    if(t.say){R.say(t.say,t.kind);return}if(t.understood)R.understood(t.understood);if(t.error&&!t.answer){R.error(t.error);return}if(t.answer){R.answer(t.answer);(t.steps||[]).forEach(s=>R.step(s));R.done(t.seconds)}else R.stopped()});
+  closeAll();setSend();requestAnimationFrame(()=>{scroller.scrollTop=scroller.scrollHeight})}
+function addUser(text){const m=el("div","msg user"),b=el("div","b",text);m.appendChild(b);thread.appendChild(m);return m}
+async function send(text,opt){text=(text||"").trim();if(!text||busy)return;opt=opt||{};hush();closeAll();
+  if(!cur||opt.fresh){cur={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:text,at:Date.now(),turns:[]};chats.unshift(cur);thread.textContent="";$("ctitle").textContent=shortTitle(text)}
+  const turn={q:text,at:Date.now(),steps:[]};cur.turns.push(turn);cur.at=Date.now();
+  thread.querySelectorAll(".msg.bot").forEach(m=>m.style.minHeight="");
+  const um=addUser(text),R=Reply(turn);thread.appendChild(R.root);
+  // The new question moves to the top and the answer has the screen below it.
+  R.root.style.minHeight=Math.max(0,scroller.clientHeight-um.offsetHeight-72)+"px";
+  requestAnimationFrame(()=>{scroller.scrollTo({top:um.offsetTop-10,behavior:"smooth"})});
+  const ctl=new AbortController();busy={ctl,R,turn};setSend();
+  const messages=cur.turns.map(t=>t.q);
+  try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages,step:opt.step||""}),signal:ctl.signal});
+    if(!r.ok)throw new Error("status "+r.status);
+    $("dot").classList.remove("off");
+    const handle=line=>{if(!line.trim())return;let ev;try{ev=JSON.parse(line)}catch(e){return}
+      if(ev.status)R.status({understanding:"Reading your message…",searching:"Searching the library…",writing:"Writing the steps…"}[ev.status]||"Working…");
+      else if(ev.understood)R.understood(ev.understood);
+      else if(ev.answer){turn.answer=slim(ev.answer);R.answer(turn.answer)}
+      else if(ev.more){if(turn.answer){const add=(ev.more.passages||[]).map(slimP),have=new Set((turn.answer.passages||[]).map(p=>p.cite));
+        turn.answer.passages=(turn.answer.passages||[]).concat(add.filter(p=>!have.has(p.cite))).slice(0,12);
+        turn.answer.notices=(turn.answer.notices||[]).concat((ev.more.notices||[]).filter(n=>!(turn.answer.notices||[]).includes(n)));R.more()}}
+      else if(ev.partial!=null)R.partial(ev.partial);
+      else if(ev.step){turn.steps.push(ev.step);R.step(ev.step)}
+      else if(ev.retract){turn.steps=[];R.clear()}
+      else if(ev.say){turn.say=ev.say;turn.kind=ev.kind;R.say(ev.say,ev.kind)}
+      else if(ev.done){turn.seconds=ev.seconds}
+      else if(ev.error){turn.error=ev.error}};
+    if(r.body&&r.body.getReader){const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
+      for(;;){const {value,done}=await rd.read();if(value){buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf("\n"))>=0){handle(buf.slice(0,i));buf=buf.slice(i+1)}}if(done)break}handle(buf)}
+    else (await r.text()).split("\n").forEach(handle);
+    if(turn.error&&!turn.answer&&!turn.say)R.error("The box could not answer that: "+turn.error);else R.done(turn.seconds)}
+  catch(e){if(ctl.signal.aborted){turn.stopped=true;R.stopped()}else{$("dot").classList.add("off");turn.error="The box did not answer. Check that it is on and that this phone is on its Wi-Fi.";R.error(turn.error)}}
+  finally{busy=null;setSend();save();renderHist()}}
+function retry(turn){if(busy||!cur)return;const i=cur.turns.indexOf(turn);if(i<0)return;const later=cur.turns.slice(i+1);if(later.length){send(turn.q);return}
+  cur.turns.splice(i,1);const msgs=thread.querySelectorAll(".msg");if(msgs.length>=2){msgs[msgs.length-1].remove();msgs[msgs.length-2].remove()}send(turn.q)}
+
+/* ---------- composer ---------- */
+const input=$("input");
+function grow(){input.style.height="auto";if(input.value)input.style.height=Math.min(input.scrollHeight,150)+"px";setSend()}
+function setSend(){input.placeholder=cur&&cur.turns.length?"Ask a follow-up":"Ask anything";const s=$("send");if(busy){s.disabled=false;s.setAttribute("aria-label","Stop");s.replaceChildren(svg(ICON.stop,16))}else{s.disabled=!input.value.trim();s.setAttribute("aria-label","Send");s.replaceChildren(svg(ICON.up,18))}}
+input.addEventListener("input",grow);
+input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("form").requestSubmit?$("form").requestSubmit():submit()}});
+function submit(){if(busy){busy.ctl.abort();return}const t=input.value.trim();if(!t)return;input.value="";grow();send(t)}
+$("form").addEventListener("submit",e=>{e.preventDefault();submit()});
+
+/* ---------- menu, sheets ---------- */
+function closeAll(){$("drawer").classList.remove("on");$("sheet").classList.remove("on");$("scrim").classList.remove("on")}
+$("scrim").addEventListener("click",closeAll);$("sclose").addEventListener("click",closeAll);
+$("menu").addEventListener("click",()=>{renderHist();box();$("drawer").classList.add("on");$("scrim").classList.add("on")});
+$("newchat").addEventListener("click",newChat);$("dnew").addEventListener("click",newChat);
+function sheet(title,fill){$("stitle").textContent=title;const b=$("sbody");b.textContent="";fill(b);b.scrollTop=0;$("drawer").classList.remove("on");$("sheet").classList.add("on");$("scrim").classList.add("on")}
+function sos(){sheet("Emergency",b=>{b.appendChild(el("div","sosnote","If a phone can reach 911, call first. Then follow the steps here."));const g=el("div","em");EMERGENCY.forEach(([t,q])=>g.appendChild(btn(null,t,()=>send(q,{fresh:true}))));b.appendChild(g)})}
+$("sos").addEventListener("click",sos);$("dsos").addEventListener("click",sos);
+function browse(){sheet("Browse topics",b=>{const g=el("div","tiles");TOPICS.forEach(([i,name,qs])=>{const t=btn("tile",null,()=>sheet(i+" "+name,bb=>{const l=el("div","qlist");qs.forEach(q=>l.appendChild(btn(null,q,()=>send(q,{fresh:true}))));bb.appendChild(l)}));
+  t.appendChild(el("span",null,i));t.appendChild(document.createTextNode(name));g.appendChild(t)});b.appendChild(g)})}
+$("dbrowse").addEventListener("click",browse);
+function source(ps,i){const p=ps[i];sheet((i+1)+". "+shortTitle(label(p)),b=>{b.appendChild(el("div","aifoot",(p.header||"").split(" › ").slice(1).join(" › ")+(p.ocr?" · read from a scan, check figures":"")));
+  const t=clean(p.text),k=keyOf(p);b.appendChild(verbatim(t,k?t.indexOf(k):-1,k));const row=el("div","links");if(p.page_image)row.appendChild(btn("link","See the printed page",()=>{closeAll();pageView(p)}));if(p.reader)row.appendChild(readerLink(p));
+  if(i>0)row.appendChild(btn("link","‹ Source "+i,()=>source(ps,i-1)));if(i<ps.length-1)row.appendChild(btn("link","Source "+(i+2)+" ›",()=>source(ps,i+1)));b.appendChild(row);
+  if(p.community)b.appendChild(el("div","note","From people with experience: a forum post or reader's comment, not reviewed. Check it against a manual."))})}
+function renderHist(){const h=$("hist");h.textContent="";const list=chats.filter(c=>c.turns.length);
+  if(!list.length){h.appendChild(el("div","tip","Your chats are kept on this phone only."));return}
+  list.forEach(c=>{const r=el("div","hrow"+(c===cur?" cur":"")),t=btn("t",null,()=>open(c));t.appendChild(el("span",null,c.title||"Chat"));t.appendChild(el("small",null,ago(c.at)));r.appendChild(t);
+    const x=btn("x",null,()=>{chats=chats.filter(z=>z!==c);if(c===cur)newChat();save();renderHist()});x.setAttribute("aria-label","Delete chat");x.appendChild(svg(ICON.x,16));r.appendChild(x);h.appendChild(r)})}
+async function box(){const f=$("dfoot");f.textContent="";
+  if(!navigator.standalone&&!matchMedia("(display-mode: standalone)").matches)f.appendChild(el("div","tip","Add this to your home screen: tap Share, then Add to Home Screen."));
+  let s=null;try{s=await(await fetch("/api/maintenance")).json()}catch(e){}if(!s||!s.available)return;
+  const home=s.mode==="home",b=btn("dl",null,()=>{if(!b.dataset.sure){b.dataset.sure=1;t.textContent=home?"Tap again to switch back":"Tap again: this page will disconnect";return}
+    fetch("/api/maintenance",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:home?"hotspot":"home"})}).catch(()=>{});
+    t.textContent=home?"Switching. Join “"+s.hotspot+"” in about a minute.":"Switching. If “"+s.home+"” is out of reach, the box's own Wi-Fi comes back within a minute.";b.disabled=true});
+  const t=el("span",null,home?"Back to the box's own Wi-Fi":"Join home Wi-Fi for maintenance");b.appendChild(svg(ICON.wifi,20));b.appendChild(t);f.appendChild(b)}
+
+/* ---------- videos on the drive ---------- */
+async function videos(q,slot){try{const r=await fetch("/api/videos?q="+encodeURIComponent(q));const d=await r.json();if(!d.videos||!d.videos.length)return;
+  slot.appendChild(el("div","lab","Videos on the drive"));d.videos.forEach(v=>{const b=btn("chip","▶  "+v.title,()=>{const p=el("video");p.controls=true;p.playsInline=true;p.src="/video/"+v.id;b.replaceWith(p);p.play().catch(()=>{})});b.title=v.channel||"";slot.appendChild(b)})}catch(e){}}
+
+/* ---------- walk-through: one step at a time, big type ---------- */
+let W=null;
+function walk(q,steps,ps){const num={};(ps||[]).forEach((p,i)=>num[p.cite]=i+1);W={q,steps,ps,num,i:0,aloud:false};$("wtitle").textContent=q;$("walk").classList.add("on");wshow()}
+function wshow(){const s=W.steps[W.i],n=W.steps.length;$("wcount").textContent="Step "+(W.i+1)+" of "+n;$("wtext").textContent=s.text;
+  const p=(W.ps||[]).find(x=>x.cite===(s.citations||[])[0]);$("wsrc").textContent=s.unsourced?"Not confirmed by a manual passage.":"From source "+(s.citations||[]).map(c=>W.num[c]||"?").join(", ")+(p?": "+label(p):"");
+  $("wbar").style.width=((W.i+1)/n*100)+"%";$("wback").disabled=W.i===0;$("wnext").textContent=W.i===n-1?"Done":"Next step";if(W.aloud)say(s.text)}
+$("wnext").addEventListener("click",()=>{if(W.i<W.steps.length-1){W.i++;wshow()}else{hush();$("walk").classList.remove("on")}});
+$("wback").addEventListener("click",()=>{if(W.i>0){W.i--;wshow()}});
+$("wclose").addEventListener("click",()=>{hush();$("walk").classList.remove("on")});
+$("wsay").addEventListener("click",()=>{W.aloud=!W.aloud;if(W.aloud){say(W.steps[W.i].text);toast("Reading each step aloud")}else{hush();toast("Reading aloud off")}});
+$("wfu").addEventListener("submit",e=>{e.preventDefault();const t=$("wfuin").value.trim();if(!t||!W)return;const step=W.steps[W.i].text;$("wfuin").value="";hush();$("walk").classList.remove("on");send(t,{step})});
+
+/* ---------- the printed page ---------- */
+let P=null;
+function pageView(p){P={cite:p.cite,n:null,pages:0,label:label(p)};$("pagev").classList.add("on");pload()}
+async function pload(){const body=$("pbody");body.textContent="";body.appendChild(el("div","aifoot","Loading the page…"));
+  try{const r=await fetch("/api/page?cite="+encodeURIComponent(P.cite)+(P.n?"&p="+P.n:""));if(!r.ok)throw 0;
+    P.n=+r.headers.get("X-Page")||P.n;P.pages=+r.headers.get("X-Pages")||0;const im=el("img","pageimg");im.alt="Manual page "+P.n;im.src=URL.createObjectURL(await r.blob());body.textContent="";body.appendChild(im)}
+  catch(e){body.textContent="";body.appendChild(el("div","note","That page is not available."))}
+  $("ptitle").textContent=P.label+(P.n?" · page "+P.n+(P.pages?" of "+P.pages:""):"");$("pprev").disabled=!P.n||P.n<=1;$("pnext").disabled=!P.n||(P.pages&&P.n>=P.pages)}
+$("pprev").addEventListener("click",()=>{if(P.n>1){P.n--;pload()}});$("pnext").addEventListener("click",()=>{if(P.n){P.n++;pload()}});
+$("pclose").addEventListener("click",()=>$("pagev").classList.remove("on"));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeAll();hush();$("walk").classList.remove("on");$("pagev").classList.remove("on")}});
+
+fetch("/api/health").then(r=>r.json()).catch(()=>null).then(h=>{if(!h||!h.ok)$("dot").classList.add("off")});
+load();hello();renderHist();
+</script></body></html>

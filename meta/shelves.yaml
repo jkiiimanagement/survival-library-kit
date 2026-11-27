@@ -1,0 +1,19 @@
+# Shelf folders for your own manuals: library/manuals/<shelf>/anything.pdf
+# A file listed in reference_library.csv keeps the topics given there. Any other file gets its topics from the name of
+# its shelf folder (the first folder under manuals/). A folder not named here counts as "general": searched for every
+# practical topic. Numbers are the categories in zim_routes.yaml.
+shelves:
+  general: ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"]
+  water: ["01", "15"]
+  fire: ["02", "09"]
+  shelter: ["03", "16"]
+  food: ["04", "05", "06"]
+  medical: ["07", "19"]
+  power: ["08", "09"]
+  building: ["10", R-trades]
+  vehicles: ["11"]
+  navigation: ["12"]
+  radio: ["13"]
+  safety: ["14", "17", "18"]
+  sanitation: ["15"]
+  codes: [R-codes]

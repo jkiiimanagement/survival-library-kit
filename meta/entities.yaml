@@ -1,0 +1,81 @@
+# Entities — the species, materials, tools and hazards that cut across topics
+# (docs/QUERY-SYSTEM.md §6, source 2). A manual section that is really about an
+# entity gets a `same_entity` edge to it; two sections sharing an entity are then
+# one lookup apart ("everything we hold on botulism"). These are also the values
+# the context slots filter on (materials, tools).
+#
+# STATUS: starter list drafted by Claude, weighted to Arizona and the v1 topics.
+# Ids are stable (e-<kind>-<slug>); aliases are matched as whole words, any case.
+# An alias may belong to one entity only — the validator rejects a clash.
+version: 1
+entities:
+  # ---- species ----
+  - {id: e-species-rattlesnake, kind: species, name: Rattlesnake, aliases: [rattlesnake, rattlesnakes, pit viper, pit vipers, crotalus]}
+  - {id: e-species-scorpion, kind: species, name: Scorpion, aliases: [scorpion, scorpions, bark scorpion]}
+  - {id: e-species-black-widow, kind: species, name: Black widow spider, aliases: [black widow, black widows, latrodectus]}
+  - {id: e-species-brown-recluse, kind: species, name: Brown recluse spider, aliases: [brown recluse, recluse spider, loxosceles]}
+  - {id: e-species-tick, kind: species, name: Tick, aliases: [tick, ticks]}
+  - {id: e-species-mosquito, kind: species, name: Mosquito, aliases: [mosquito, mosquitoes, mosquitos]}
+  - {id: e-species-deer, kind: species, name: Deer, aliases: [deer, whitetail, mule deer, venison]}
+  - {id: e-species-elk, kind: species, name: Elk, aliases: [elk]}
+  - {id: e-species-rabbit, kind: species, name: Rabbit, aliases: [rabbit, rabbits, cottontail, jackrabbit, hare]}
+  - {id: e-species-chicken, kind: species, name: Chicken, aliases: [chicken, chickens, hen, hens, poultry]}
+  - {id: e-species-fish, kind: species, name: Fish, aliases: [fish, trout, catfish, bass]}
+  - {id: e-species-prickly-pear, kind: species, name: Prickly pear, aliases: [prickly pear, nopal, nopales, opuntia]}
+  - {id: e-species-mesquite, kind: species, name: Mesquite, aliases: [mesquite, mesquite beans, prosopis]}
+  - {id: e-species-saguaro, kind: species, name: Saguaro, aliases: [saguaro, carnegiea]}
+  - {id: e-species-cholla, kind: species, name: Cholla, aliases: [cholla, cholla buds]}
+  - {id: e-species-agave, kind: species, name: Agave and yucca, aliases: [agave, yucca, century plant]}
+  - {id: e-species-giardia, kind: species, name: Giardia, aliases: [giardia, giardiasis, giardia lamblia]}
+  - {id: e-species-cryptosporidium, kind: species, name: Cryptosporidium, aliases: [cryptosporidium, cryptosporidiosis, crypto cysts]}
+  # ---- materials ----
+  - {id: e-material-bleach, kind: material, name: Household bleach, aliases: [bleach, chlorine bleach, sodium hypochlorite, clorox]}
+  - {id: e-material-iodine, kind: material, name: Iodine, aliases: [iodine, tincture of iodine, povidone]}
+  - {id: e-material-salt, kind: material, name: Salt, aliases: [salt, brine, curing salt]}
+  - {id: e-material-lye, kind: material, name: Lye, aliases: [lye, sodium hydroxide, caustic soda, wood ash lye]}
+  - {id: e-material-charcoal, kind: material, name: Charcoal, aliases: [charcoal, activated charcoal, activated carbon]}
+  - {id: e-material-cordage, kind: material, name: Rope and cordage, aliases: [rope, cordage, paracord, twine, manila rope]}
+  - {id: e-material-tarp, kind: material, name: Tarp, aliases: [tarp, tarpaulin, poncho]}
+  - {id: e-material-duct-tape, kind: material, name: Duct tape, aliases: [duct tape]}
+  - {id: e-material-gasoline, kind: material, name: Gasoline, aliases: [gasoline, petrol]}
+  - {id: e-material-diesel, kind: material, name: Diesel, aliases: [diesel, diesel fuel, biodiesel]}
+  - {id: e-material-propane, kind: material, name: Propane, aliases: [propane, lp gas, lpg]}
+  - {id: e-material-firewood, kind: material, name: Firewood, aliases: [firewood, kindling, tinder]}
+  - {id: e-material-ors, kind: material, name: Oral rehydration solution, aliases: [oral rehydration, rehydration drink, rehydration solution, ors]}
+  - {id: e-material-honey, kind: material, name: Honey, aliases: [honey]}
+  - {id: e-material-copper-pipe, kind: material, name: Copper pipe, aliases: [copper pipe, copper tubing]}
+  - {id: e-material-pex, kind: material, name: PEX pipe, aliases: [pex]}
+  - {id: e-material-concrete, kind: material, name: Concrete and mortar, aliases: [concrete, mortar, portland cement]}
+  # ---- tools ----
+  - {id: e-tool-tourniquet, kind: tool, name: Tourniquet, aliases: [tourniquet, tourniquets]}
+  - {id: e-tool-splint, kind: tool, name: Splint, aliases: [splint, splints, splinting]}
+  - {id: e-tool-suture, kind: tool, name: Sutures, aliases: [suture, sutures, suturing, stitches]}
+  - {id: e-tool-pressure-canner, kind: tool, name: Pressure canner, aliases: [pressure canner, pressure canners, pressure canning]}
+  - {id: e-tool-water-bath, kind: tool, name: Boiling-water canner, aliases: [water bath canner, boiling water canner, boiling-water canner, water bath canning]}
+  - {id: e-tool-dutch-oven, kind: tool, name: Dutch oven, aliases: [dutch oven, dutch ovens]}
+  - {id: e-tool-solar-dryer, kind: tool, name: Solar dryer, aliases: [solar dryer, solar dehydrator, solar drier, drying rack]}
+  - {id: e-tool-water-filter, kind: tool, name: Water filter, aliases: [water filter, ceramic filter, biosand filter, sand filter]}
+  - {id: e-tool-still, kind: tool, name: Still, aliases: [solar still, distiller, distillation unit]}
+  - {id: e-tool-compass, kind: tool, name: Compass, aliases: [compass, lensatic compass]}
+  - {id: e-tool-knife, kind: tool, name: Knife, aliases: [knife, knives, pocketknife]}
+  - {id: e-tool-axe, kind: tool, name: Axe and hatchet, aliases: [axe, ax, hatchet]}
+  - {id: e-tool-saw, kind: tool, name: Saw, aliases: [handsaw, hand saw, bow saw, crosscut saw]}
+  - {id: e-tool-generator, kind: tool, name: Generator, aliases: [generator, generators, genset]}
+  - {id: e-tool-inverter, kind: tool, name: Inverter, aliases: [inverter, power inverter]}
+  - {id: e-tool-solar-panel, kind: tool, name: Solar panel, aliases: [solar panel, solar panels, photovoltaic]}
+  - {id: e-tool-battery, kind: tool, name: Battery, aliases: [battery, batteries, deep cycle]}
+  - {id: e-tool-multimeter, kind: tool, name: Multimeter, aliases: [multimeter, voltmeter, ohmmeter]}
+  - {id: e-tool-radio, kind: tool, name: Radio, aliases: [radio, transceiver, walkie talkie, handheld radio]}
+  - {id: e-tool-plunger, kind: tool, name: Drain tools, aliases: [plunger, drain snake, closet auger, drain auger]}
+  # ---- hazards ----
+  - {id: e-hazard-carbon-monoxide, kind: hazard, name: Carbon monoxide, aliases: [carbon monoxide, co poisoning]}
+  - {id: e-hazard-botulism, kind: hazard, name: Botulism, aliases: [botulism, botulinum, clostridium botulinum]}
+  - {id: e-hazard-heat-stroke, kind: hazard, name: Heat illness, aliases: [heat stroke, heatstroke, heat exhaustion, heat cramps, hyperthermia]}
+  - {id: e-hazard-hypothermia, kind: hazard, name: Hypothermia, aliases: [hypothermia, frostbite]}
+  - {id: e-hazard-dehydration, kind: hazard, name: Dehydration, aliases: [dehydration, dehydrated]}
+  - {id: e-hazard-shock, kind: hazard, name: Shock, aliases: [hypovolemic shock, treat for shock, signs of shock, anaphylaxis, anaphylactic]}
+  - {id: e-hazard-infection, kind: hazard, name: Wound infection, aliases: [infection, infected, sepsis, gangrene, tetanus]}
+  - {id: e-hazard-electrocution, kind: hazard, name: Electric shock, aliases: [electric shock, electrocution, electrical shock, live wire]}
+  - {id: e-hazard-flash-flood, kind: hazard, name: Flash flood, aliases: [flash flood, flash floods, flash flooding]}
+  - {id: e-hazard-wildfire, kind: hazard, name: Wildfire, aliases: [wildfire, wildfires, forest fire, brush fire]}
+  - {id: e-hazard-contaminated-water, kind: hazard, name: Contaminated water, aliases: [contaminated water, unsafe water, waterborne disease, cholera, dysentery, typhoid]}

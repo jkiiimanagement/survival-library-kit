@@ -1,0 +1,114 @@
+# Reference-layer routing table — which Kiwix ZIMs are searched for which domain.
+#
+# The curated layer (taxonomy.yaml topics, search.db) is always searched first.
+# This file only governs the REFERENCE layer: bulk, unreviewed ZIMs that are
+# searched through their own built-in full-text index (libzim / Xapian), never
+# re-embedded. See docs/QUERY-SYSTEM.md §3.
+#
+# `book` is the ZIM file name with the trailing _YYYY-MM date removed, so a
+# refreshed download does not break a route. Order = search priority.
+# `trust`: curated-grade sources may be quoted as reference; `community` sources
+# (Q&A sites, channel dumps) are shown as "community answer, unreviewed" and are
+# never the primary for a safety_critical domain (CLAUDE.md §1).
+version: 1
+
+trust:
+  official:   [ready.gov_en_all, nhs.uk_en_medicines, medlineplus.gov_en_all, wwwnc.cdc.gov_en_all, usda-2015_en, irp.fas.org_en_military-medicine, theworldfactbook_en_all]
+  editorial:  [wikipedia_en_all_nopic, wikipedia_en_all_maxi, gutenberg_en_all, wikipedia_en_medicine_nopic, mdwiki_en_all_maxi, wikivet.net_en_all_maxi, appropedia_en_all_maxi, energypedia_en_all_nopic, ifixit_en_all, wikibooks_en_all_maxi, wikiversity_en_all_maxi, wikisource_en_all_nopic, wiktionary_en_all_nopic, wikiquote_en_all_nopic, wikivoyage_en_all_nopic, gutenberg_en_top, internet-encyclopedia-philosophy_en_all, gardenology.org_en_all, cd3wdproject.org_en_all, solar.lowtechmagazine.com_mul_all, scoutwiki.org_en_all_maxi, proofwiki.org_en_all_maxi, planetmath.org_en_all, vikidia_en_all_maxi, "libretexts.org_en_*", "zimgit-*", phet_en_all, khanacademy_en_all, crashcourse_en_all, survivorlibrary.com_en_all]
+  community:  ["*.stackexchange.com_*", mathoverflow.net_en_all, s2underground_en_all, "canadian-prepper_en_*", urban-prepper_en_all, lrnselfreliance_en_all, trueprepper.com_en_all, quickguidesformedicine_en_all, gotquestions.org_en_all, based.cooking_en_all, grimgrains_en_all, publicdomainrecipes.com_en_all, rabbitwaves.ca_en_all, restarters_en_all_maxi, "ted_mul_*", booksdash_en_all]
+
+# Subcategories where a wrong answer can hurt someone even though their category as a whole is not
+# marked safety_critical. "<category id>/<subcategory slug>", wildcards allowed. The answer rules
+# treat these exactly like a safety_critical category.
+safety_subcategories: ["02/fire-safety-co", "02/stoves", "03/snow-shelters", "09/*", "10/log-timber", "10/soap-candles",
+                       "11/fuel-access", "11/own-vehicle-starting", "11/push-start", "11/tires", "11/recovery", "11/hazard-driving",
+                       "12/water-crossings", "12/az-hazards", "12/weather-signs", "13/signaling", "14/*", "16/*", "17/*", "18/home-supply", "19/*"]
+
+domains:
+  # ---- the 20 survival categories (taxonomy.yaml ids) ----
+  - {category: "01", name: Water, safety_critical: true,
+     books: [zimgit-water_en, zimgit-post-disaster_en, ready.gov_en_all, appropedia_en_all_maxi, cd3wdproject.org_en_all, wikipedia_en_all_nopic, outdoors.stackexchange.com_en_all, sustainability.stackexchange.com_en_all, diy.stackexchange.com_en_all]}
+  - {category: "02", name: Fire,
+     books: [zimgit-post-disaster_en, scoutwiki.org_en_all_maxi, outdoors.stackexchange.com_en_all, wikipedia_en_all_nopic, lifehacks.stackexchange.com_en_all, diy.stackexchange.com_en_all]}
+  - {category: "03", name: Shelter,
+     books: [zimgit-post-disaster_en, appropedia_en_all_maxi, scoutwiki.org_en_all_maxi, outdoors.stackexchange.com_en_all, wikipedia_en_all_nopic]}
+  - {category: "04", name: Food — wild, safety_critical: true,
+     books: [zimgit-food-preparation_en, outdoors.stackexchange.com_en_all, wikipedia_en_all_nopic]}
+  - {category: "05", name: Food — processing and preservation, safety_critical: true,
+     books: [usda-2015_en, zimgit-food-preparation_en, cooking.stackexchange.com_en_all, homebrew.stackexchange.com_en_all, publicdomainrecipes.com_en_all, based.cooking_en_all, grimgrains_en_all, wikibooks_en_all_maxi]}
+  - {category: "06", name: Food — growing and animals,
+     books: [gardenology.org_en_all, gardening.stackexchange.com_en_all, wikivet.net_en_all_maxi, appropedia_en_all_maxi, cd3wdproject.org_en_all, pets.stackexchange.com_en_all, sustainability.stackexchange.com_en_all]}
+  - {category: "07", name: Medical, safety_critical: true,
+     books: [zimgit-medicine_en, irp.fas.org_en_military-medicine, nhs.uk_en_medicines, medlineplus.gov_en_all, mdwiki_en_all_maxi, wikipedia_en_medicine_nopic, libretexts.org_en_med, wwwnc.cdc.gov_en_all, quickguidesformedicine_en_all, medicalsciences.stackexchange.com_en_all]}
+  - {category: "08", name: Power and electrical, safety_critical: true,
+     books: [energypedia_en_all_nopic, solar.lowtechmagazine.com_mul_all, appropedia_en_all_maxi, electronics.stackexchange.com_en_all, diy.stackexchange.com_en_all, ham.stackexchange.com_en_all]}
+  - {category: "09", name: Heating and cooling without grid power,
+     books: [solar.lowtechmagazine.com_mul_all, appropedia_en_all_maxi, energypedia_en_all_nopic, diy.stackexchange.com_en_all, outdoors.stackexchange.com_en_all, sustainability.stackexchange.com_en_all]}
+  - {category: "10", name: Building, tools and crafts,
+     books: [zimgit-knots_en, appropedia_en_all_maxi, cd3wdproject.org_en_all, woodworking.stackexchange.com_en_all, diy.stackexchange.com_en_all, crafts.stackexchange.com_en_all, wikibooks_en_all_maxi, ifixit_en_all]}
+  - {category: "11", name: Vehicles — recovery and fuel,
+     books: [ifixit_en_all, mechanics.stackexchange.com_en_all, bicycles.stackexchange.com_en_all, restarters_en_all_maxi]}
+  - {category: "12", name: Navigation and weather,
+     books: [scoutwiki.org_en_all_maxi, outdoors.stackexchange.com_en_all, earthscience.stackexchange.com_en_all, wikivoyage_en_all_nopic, wikipedia_en_all_nopic]}
+  - {category: "13", name: Communications and signaling,
+     books: [ham.stackexchange.com_en_all, s2underground_en_all, electronics.stackexchange.com_en_all, wikipedia_en_all_nopic]}
+  - {category: "14", name: Security and safety,
+     books: [ready.gov_en_all, zimgit-post-disaster_en, s2underground_en_all, martialarts.stackexchange.com_en_all]}
+  - {category: "15", name: Sanitation and hygiene, safety_critical: true,
+     books: [zimgit-water_en, zimgit-post-disaster_en, appropedia_en_all_maxi, cd3wdproject.org_en_all, wwwnc.cdc.gov_en_all, diy.stackexchange.com_en_all, outdoors.stackexchange.com_en_all, sustainability.stackexchange.com_en_all]}
+  - {category: "16", name: Clothing, cold and heat,
+     books: [outdoors.stackexchange.com_en_all, crafts.stackexchange.com_en_all, scoutwiki.org_en_all_maxi]}
+  - {category: "17", name: Disaster-specific,
+     books: [ready.gov_en_all, zimgit-post-disaster_en, trueprepper.com_en_all, urban-prepper_en_all, "canadian-prepper_en_*", diy.stackexchange.com_en_all, outdoors.stackexchange.com_en_all, lifehacks.stackexchange.com_en_all]}
+  - {category: "18", name: Planning, kits and caches,
+     books: [ready.gov_en_all, trueprepper.com_en_all, urban-prepper_en_all, "canadian-prepper_en_*", lrnselfreliance_en_all, lifehacks.stackexchange.com_en_all]}
+  - {category: "19", name: Children, elderly and special needs,
+     books: [vikidia_en_all_maxi, booksdash_en_all, parenting.stackexchange.com_en_all, libretexts.org_en_k12, khanacademy_en_all]}
+  - {category: "20", name: Community, trade and the long term,
+     books: [appropedia_en_all_maxi, cd3wdproject.org_en_all, survivorlibrary.com_en_all, sustainability.stackexchange.com_en_all, economics.stackexchange.com_en_all, money.stackexchange.com_en_all, law.stackexchange.com_en_all, genealogy.stackexchange.com_en_all]}
+
+  # ---- reference domains added 2026-11-12 (outside the 20 survival categories) ----
+  - {domain: R-trades, name: Trades and construction, safety_critical: true,
+     manuals: [manuals/02-trades-building, manuals/03-building-codes],
+     books: [libretexts.org_en_workforce, libretexts.org_en_eng, wikibooks_en_all_maxi, diy.stackexchange.com_en_all, woodworking.stackexchange.com_en_all, electronics.stackexchange.com_en_all, engineering.stackexchange.com_en_all, mechanics.stackexchange.com_en_all, ifixit_en_all, appropedia_en_all_maxi, cd3wdproject.org_en_all, survivorlibrary.com_en_all, 3dprinting.stackexchange.com_en_all, arduino.stackexchange.com_en_all, raspberrypi.stackexchange.com_en_all, robotics.stackexchange.com_en_all, aviation.stackexchange.com_en_all]}
+  - {domain: R-codes, name: Building codes and standards, safety_critical: true,
+     manuals: [manuals/03-building-codes],
+     books: [diy.stackexchange.com_en_all, law.stackexchange.com_en_all]}
+  - {domain: R-math-science, name: Mathematics and science,
+     books: [khanacademy_en_all, libretexts.org_en_math, libretexts.org_en_phys, libretexts.org_en_chem, libretexts.org_en_bio, libretexts.org_en_geo, libretexts.org_en_stats, phet_en_all, crashcourse_en_all, math.stackexchange.com_en_all, mathoverflow.net_en_all, proofwiki.org_en_all_maxi, planetmath.org_en_all, physics.stackexchange.com_en_all, chemistry.stackexchange.com_en_all, biology.stackexchange.com_en_all, stats.stackexchange.com_en_all, earthscience.stackexchange.com_en_all, cs.stackexchange.com_en_all, matheducators.stackexchange.com_en_all, hsm.stackexchange.com_en_all, wikiversity_en_all_maxi, wikibooks_en_all_maxi]}
+  - {domain: R-astronomy, name: Astronomy and space,
+     books: [astronomy.stackexchange.com_en_all, space.stackexchange.com_en_all, libretexts.org_en_phys, wikipedia_en_all_nopic, crashcourse_en_all]}
+  # ---- philosophy, theology and literature: owner's frame (2026-11-12) ----
+  # the owner's directive: these domains are organised from the classical Western
+  # tradition with Catholic teaching as the foundation. `tiers` is the search and
+  # presentation order. Tier 1 and 2 answer the question; tier 3 is shown only
+  # after them, labelled "Other tradition / contrary view", next to the Catholic
+  # response to it. See docs/QUERY-SYSTEM.md §7a.
+  - {domain: R-theology, name: Theology (Catholic), frame: catholic,
+     tiers: {
+       1-catholic-core: {manuals: [manuals/04-philosophy-theology/1-catholic-core], books: [wikisource_en_all_nopic]},
+       2-classical-western: {manuals: [manuals/04-philosophy-theology/2-classical-western], books: [gutenberg_en_top, internet-encyclopedia-philosophy_en_all]},
+       3-contrary: {manuals: [manuals/04-philosophy-theology/3-contrary-read-in-light-of-the-faith], books: [christianity.stackexchange.com_en_all, hermeneutics.stackexchange.com_en_all, judaism.stackexchange.com_en_all, islam.stackexchange.com_en_all, buddhism.stackexchange.com_en_all, hinduism.stackexchange.com_en_all, gotquestions.org_en_all]}},
+     books: [wikisource_en_all_nopic, gutenberg_en_top, internet-encyclopedia-philosophy_en_all, christianity.stackexchange.com_en_all, hermeneutics.stackexchange.com_en_all, judaism.stackexchange.com_en_all, islam.stackexchange.com_en_all, buddhism.stackexchange.com_en_all, hinduism.stackexchange.com_en_all, gotquestions.org_en_all]}
+  - {domain: R-philosophy, name: Philosophy (classical Western), frame: catholic,
+     tiers: {
+       1-catholic-core: {manuals: [manuals/04-philosophy-theology/1-catholic-core]},
+       2-classical-western: {manuals: [manuals/04-philosophy-theology/2-classical-western], books: [internet-encyclopedia-philosophy_en_all, wikisource_en_all_nopic, gutenberg_en_top, libretexts.org_en_human]},
+       3-contrary: {manuals: [manuals/04-philosophy-theology/3-contrary-read-in-light-of-the-faith], books: [philosophy.stackexchange.com_en_all, skeptics.stackexchange.com_en_all, psychology.stackexchange.com_en_all, wikiquote_en_all_nopic]}},
+     books: [internet-encyclopedia-philosophy_en_all, wikisource_en_all_nopic, gutenberg_en_top, libretexts.org_en_human, philosophy.stackexchange.com_en_all, skeptics.stackexchange.com_en_all, psychology.stackexchange.com_en_all, wikiquote_en_all_nopic]}
+  - {domain: R-literature, name: Classical literature and language, frame: catholic,
+     tiers: {
+       1-catholic-core: {manuals: [manuals/04-philosophy-theology/1-catholic-core]},
+       2-classical-western: {manuals: [manuals/04-philosophy-theology/2-classical-western], books: [gutenberg_en_top, wikisource_en_all_nopic, latin.stackexchange.com_mul_all, wiktionary_en_all_nopic]},
+       3-contrary: {books: [literature.stackexchange.com_en_all, mythology.stackexchange.com_en_all, writing.stackexchange.com_en_all, libretexts.org_en_human, wikiquote_en_all_nopic]}},
+     books: [gutenberg_en_top, wikisource_en_all_nopic, gutenberg_en_all, libretexts.org_en_human, literature.stackexchange.com_en_all, latin.stackexchange.com_mul_all, mythology.stackexchange.com_en_all, writing.stackexchange.com_en_all, wiktionary_en_all_nopic, wikiquote_en_all_nopic]}
+  - {domain: R-history-society, name: History, law, economics and society,
+     books: [history.stackexchange.com_en_all, libretexts.org_en_socialsci, libretexts.org_en_biz, law.stackexchange.com_en_all, economics.stackexchange.com_en_all, money.stackexchange.com_en_all, theworldfactbook_en_all, wikipedia_en_all_nopic]}
+  - {domain: R-arts-leisure, name: Music, games and travel,
+     books: [music.stackexchange.com_en_all, chess.stackexchange.com_en_all, travel.stackexchange.com_en_all, wikivoyage_en_all_nopic, fitness.stackexchange.com_en_all, rabbitwaves.ca_en_all, "ted_mul_*"]}
+  - {domain: R-maps, name: Maps and places,
+     books: [osm-central-us, osm-united-states, maps_en_united-states-of-america, maps_en_all],
+     raw: [maps/us-261111.osm.pbf],
+     manuals: [manuals/05-park-maps]}
+  - {domain: R-general, name: General reference (last resort),
+     books: [wikipedia_en_all_nopic, wikipedia_en_all_maxi, wiktionary_en_all_nopic, wikibooks_en_all_maxi, wikiversity_en_all_maxi]}

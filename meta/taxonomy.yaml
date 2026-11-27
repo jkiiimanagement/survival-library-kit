@@ -1,0 +1,300 @@
+# Survival-box category taxonomy — source of truth for categories and topics.
+# Topic ids (t-NNNN) are STABLE and never reused; folder `path` is derived and
+# may change. v1: true marks the ~100 topics built completely before anything else.
+# related: lists topic ids elsewhere in the tree; the validator rejects dangling ones.
+# This is the starter tree built from the scenario taxonomy in docs/BUILD-SPEC.md.
+# The owner approves the v1 set; strike/add freely.
+
+version: 1
+categories:
+  - id: "01"
+    name: Water
+    path: 01-water
+    subcategories: [finding, boiling-pasteurization, filtering, chemical-treatment, solar-still, rain-catchment, wells, storage, from-vehicles-pools, desalination]
+  - id: "02"
+    name: Fire
+    path: 02-fire
+    subcategories: [ignition-tinder, fire-lays, friction-fire, flint-steel, wet-weather, fire-safety-co, stoves, charcoal, signal-fire]
+  - id: "03"
+    name: Shelter
+    path: 03-shelter
+    subcategories: [site-selection, tarp-configs, debris-hut, lean-to, snow-shelters, desert-shade, long-term, insulation-bedding, tents-hammocks, vehicle-shelter, home-hardening]
+  - id: "04"
+    name: Food — wild
+    path: 04-food-wild
+    subcategories: [tracking, hunting, trapping, fishing, foraging, insects, birds-eggs, reptiles, plant-medicine]
+  - id: "05"
+    name: Food — processing and preservation
+    path: 05-food-process
+    subcategories: [field-dressing, skinning, butchering, smoking, drying-jerky, salting, canning, rendering-fat, cold-storage, fermentation, cooking-no-power, grain, storage-planning]
+  - id: "06"
+    name: Food — growing and animals
+    path: 06-food-grow
+    subcategories: [seed-saving, beds-containers, irrigation-no-power, compost-soil, chickens, rabbits-quail-goats-bees, season-extension, crop-calendar]
+  - id: "07"
+    name: Medical
+    path: 07-medical
+    subcategories: [bleeding-control, wound-care, fractures-splinting, spine-neck, burns, cpr-choking, shock-allergy, heat-cold-illness, dehydration-ors, bites-stings, dental, eye, childbirth, child-illness, common-illness, medications, carries-evac, hygiene, mental-health]
+  - id: "08"
+    name: Power and electrical
+    path: 08-power
+    subcategories: [solar-basics, 12v-systems, inverters, generators, charging-small, battery-banks, wind-hydro, household-wiring, lighting-no-power, fuel-production]
+  - id: "09"
+    name: Heating and cooling without grid power
+    path: 09-heat-cool
+    subcategories: [wood-stove, rocket-mass-heater, one-room-warm, passive-cooling, evaporative-cooler, cool-storage, extreme-heat, carbon-monoxide, water-heating]
+  - id: "10"
+    name: Building, tools and crafts
+    path: 10-build
+    subcategories: [knots-lashings, cordage, hand-tools, pegs-dowels-joinery, log-timber, timber-framing, cob-adobe-earthbag, masonry, blacksmithing, leather-tanning, textiles, containers, soap-candles, salvage]
+  - id: "11"
+    name: Vehicles — recovery and fuel
+    path: 11-vehicles
+    subcategories: [own-vehicle-starting, key-recovery, pre-immobilizer-starting, push-start, fuel-access, tires, field-repairs, recovery, bicycles, vehicle-as-resource, hazard-driving]
+  - id: "12"
+    name: Navigation and weather
+    path: 12-navigation
+    subcategories: [map-compass, terrain-reading, celestial, gps, dead-reckoning, weather-signs, az-hazards, water-crossings]
+  - id: "13"
+    name: Communications and signaling
+    path: 13-comms
+    subcategories: [radios, antennas, signaling, morse-phonetic, family-comms-plan, powering-radios]
+  - id: "14"
+    name: Security and safety
+    path: 14-security
+    subcategories: [awareness, home-camp-security, firearm-safety, non-firearm-defense, opsec, wildlife, wildfire-safety, children-safety]
+  - id: "15"
+    name: Sanitation and hygiene
+    path: 15-sanitation
+    subcategories: [latrines, greywater, handwashing, laundry, waste-vermin, menstrual, infant-hygiene, body-disposal]
+  - id: "16"
+    name: Clothing, cold and heat
+    path: 16-clothing
+    subcategories: [layering, improvised-insulation, drying-gear, cold-camp-routine, desert-routine]
+  - id: "17"
+    name: Disaster-specific
+    path: 17-disaster
+    subcategories: [earthquake, wildfire, flood, tornado-storm, grid-down, pandemic, chemical-hazmat, nuclear-fallout, civil-unrest, winter-heat, gas-leak]
+  - id: "18"
+    name: Planning, kits and caches
+    path: 18-planning
+    subcategories: [go-bag, vehicle-kit, home-supply, caches, documents, family-plan, pets-livestock, evacuation]
+  - id: "19"
+    name: Children, elderly and special needs
+    path: 19-special-needs
+    subcategories: [infant-care, keeping-children-calm, meds-devices-no-power, mobility-evac]
+  - id: "20"
+    name: Community, trade and the long term
+    path: 20-community
+    subcategories: [bartering, skills-currency, neighborhood-organizing, schooling, record-keeping, re-establishing]
+  - id: "16r"
+    name: Reference
+    path: 16-reference
+    subcategories: [military-manuals, medical-refs, survival-handbooks, traditional-skills, extension-guides, field-guides, preparedness-guides, vehicle-manuals]
+
+# TOPICS. v1:true marks the 20 starter topics (the fastest-killing threats + the
+# first-72-hours essentials, weighted for Arizona and for the owner's stated interests
+# in power, fuel and vehicles). Ordered by survival priority. Rationale + sources in
+# docs/V1-TOPICS.md. The owner approves/edits this set. v1:false topics exist so their
+# cross-reference links resolve; they get curated after the v1 20.
+topics:
+  # --- MEDICAL: the immediate killers (first aid before everything) ---
+  - id: t-0701
+    category: "07"
+    sub: bleeding-control
+    name: Bleeding control — tourniquet, packing, pressure
+    path: 07-medical/bleeding-control/basics
+    v1: true
+    related: [t-0702]
+  - id: t-0705
+    category: "07"
+    sub: cpr-choking
+    name: CPR and choking — adult, child, infant
+    path: 07-medical/cpr-choking/basics
+    v1: true
+    related: [t-0701]
+  - id: t-0707
+    category: "07"
+    sub: heat-cold-illness
+    name: Heat illness — exhaustion and heat stroke (Arizona)
+    path: 07-medical/heat-cold-illness/heat
+    v1: true
+    related: [t-0101, t-0916]
+  - id: t-0702
+    category: "07"
+    sub: wound-care
+    name: Wound care and infection
+    path: 07-medical/wound-care/basics
+    v1: true
+    related: [t-0701, t-0709]
+  - id: t-0709
+    category: "07"
+    sub: bites-stings
+    name: Snakebite, scorpion and spider (Arizona)
+    path: 07-medical/bites-stings/az
+    v1: true
+    related: [t-0702]
+  # --- WATER: 3 days, judgement goes first ---
+  - id: t-0101
+    category: "01"
+    sub: finding
+    name: Finding water in the desert
+    path: 01-water/finding/desert
+    v1: true
+    related: [t-0102, t-0707]
+  - id: t-0102
+    category: "01"
+    sub: chemical-treatment
+    name: Treating and purifying water — boil, chemical, filter
+    path: 01-water/treatment/basics
+    v1: true
+    related: [t-0101]
+  # --- SHELTER / EXPOSURE / FIRE: 3 hours, the top wilderness killer ---
+  - id: t-0301
+    category: "03"
+    sub: debris-hut
+    name: Emergency shelter — site selection and quick builds
+    path: 03-shelter/emergency/basics
+    v1: true
+    related: [t-0201, t-0916, t-0303]
+  - id: t-0916
+    category: "09"
+    sub: passive-cooling
+    name: Staying cool in extreme heat — shade and passive cooling (Arizona)
+    path: 09-heat-cool/passive-cooling/extreme-heat
+    v1: true
+    related: [t-0707, t-0301]
+  - id: t-0201
+    category: "02"
+    sub: ignition-tinder
+    name: Fire — ignition, tinder, wet weather
+    path: 02-fire/ignition/basics
+    v1: true
+    related: [t-0301]
+  # --- POWER: the owner's core interest ---
+  - id: t-0801
+    category: "08"
+    sub: solar-basics
+    name: Solar basics — charge a phone or radio off-grid
+    path: 08-power/solar/basics
+    v1: true
+    related: [t-0802]
+  - id: t-0802
+    category: "08"
+    sub: 12v-systems
+    name: 12V from a car battery; inverter basics
+    path: 08-power/12v/basics
+    v1: true
+    related: [t-0801, t-1101]
+  # --- VEHICLES / FUEL: the owner's interest, own-vehicle only ---
+  - id: t-1105
+    category: "11"
+    sub: fuel-access
+    name: Getting fuel out of a vehicle — pump and line access
+    path: 11-vehicles/fuel-access/basics
+    v1: true
+    related: [t-1101]
+  - id: t-1101
+    category: "11"
+    sub: own-vehicle-starting
+    name: Starting your own vehicle — dead battery, dead fob, push start
+    path: 11-vehicles/own-vehicle-starting/basics
+    v1: true
+    related: [t-1105, t-0802]
+  # --- NAVIGATION / COMMS: signalling and staying found ---
+  - id: t-1201
+    category: "12"
+    sub: map-compass
+    name: Map and compass; staying found when lost
+    path: 12-navigation/map-compass/basics
+    v1: true
+    related: [t-1301]
+  - id: t-1301
+    category: "13"
+    sub: radios
+    name: Radios (FRS/GMRS/NOAA) and a family communication plan
+    path: 13-comms/radios/basics
+    v1: true
+    related: [t-1201, t-1701]
+  # --- FOOD: procurement once the fast threats are handled ---
+  - id: t-0501
+    category: "05"
+    sub: field-dressing
+    name: Field dressing a deer or elk
+    path: 05-food-process/field-dressing/deer-elk
+    v1: true
+    related: [t-0401, t-0502]
+  - id: t-0404
+    category: "04"
+    sub: foraging
+    name: Foraging the Sonoran Desert + deadly look-alikes (Arizona)
+    path: 04-food-wild/foraging/sonoran
+    v1: true
+    related: [t-0101]
+  # --- SANITATION / DISASTER: disease prevention + the grid-down backbone ---
+  - id: t-1501
+    category: "15"
+    sub: latrines
+    name: Latrines and sanitation; handwashing to prevent disease
+    path: 15-sanitation/latrines/basics
+    v1: true
+    related: [t-0702]
+  - id: t-1701
+    category: "17"
+    sub: grid-down
+    name: Grid-down — the first 72 hours
+    path: 17-disaster/grid-down/first-72h
+    v1: true
+    related: [t-1301, t-0801]
+  # --- v1:false supporting topics (exist so cross-links resolve; curated later) ---
+  - id: t-0401
+    category: "04"
+    sub: tracking
+    name: Tracking game — sign, trails, aging sign
+    path: 04-food-wild/tracking/basics
+    v1: false
+    related: [t-0501]
+  - id: t-0502
+    category: "05"
+    sub: butchering
+    name: Butchering — primal cuts and quartering
+    path: 05-food-process/butchering/basics
+    v1: false
+    related: [t-0501]
+  - id: t-0303
+    category: "03"
+    sub: long-term
+    name: Timber lean-to with raised bed
+    path: 03-shelter/long-term/timber-lean-to
+    v1: false
+    related: [t-0301]
+  # --- Fuel production (the "make your own fuel" gap). NOTE: you can't really make
+  # gasoline at home — these are the real, workable off-grid fuels. Safety-critical. ---
+  - id: t-0810
+    category: "08"
+    sub: fuel-production
+    name: Woodgas / gasification — run an engine on wood
+    path: 08-power/fuel-production/woodgas
+    v1: false
+    related: [t-0802]
+  - id: t-0811
+    category: "08"
+    sub: fuel-production
+    name: Biodiesel from vegetable oil
+    path: 08-power/fuel-production/biodiesel
+    v1: false
+    related: [t-0802]
+  - id: t-0812
+    category: "08"
+    sub: fuel-production
+    name: Ethanol fuel (federal producer permit required)
+    path: 08-power/fuel-production/ethanol
+    v1: false
+    related: [t-0802]
+  - id: t-0917
+    category: "09"
+    sub: water-heating
+    name: Wood-fired water heater coil (no electricity)
+    path: 09-heat-cool/water-heating/wood-fired-coil
+    v1: false
+    related: [t-0916]

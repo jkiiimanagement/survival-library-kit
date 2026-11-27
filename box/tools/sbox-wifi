@@ -1,0 +1,27 @@
+#!/bin/bash
+# sbox-wifi home|hotspot
+#
+# The box has one Wi-Fi radio. Normally it broadcasts its own network (the hotspot). For maintenance
+# it joins the owner's home network instead, so a build machine on that network can reach it.
+# Installed root-owned in /usr/local/sbin and run through a single sudoers rule; it takes two fixed
+# words and reads the connection names from a root-owned file, so the web app can ask for a switch
+# without holding any other privilege. A restart always comes back as the hotspot, because the home
+# connection is saved with autoconnect off.
+set -u
+CONF=/etc/survivalbox/wifi.conf
+HOME_CONNECTION=""; HOTSPOT_CONNECTION=""
+[ -r "$CONF" ] && . "$CONF"
+[ -n "$HOME_CONNECTION" ] && [ -n "$HOTSPOT_CONNECTION" ] || { echo "not configured: $CONF" >&2; exit 2; }
+
+case "${1:-}" in
+  home)
+    sleep 3                                   # let the page receive its reply before the hotspot drops
+    if ! nmcli --wait 40 con up "$HOME_CONNECTION"; then
+      nmcli --wait 40 con up "$HOTSPOT_CONNECTION"      # home network out of reach: do not strand the owner
+      exit 1
+    fi ;;
+  hotspot)
+    sleep 3
+    nmcli --wait 40 con up "$HOTSPOT_CONNECTION" ;;
+  *) echo "usage: sbox-wifi home|hotspot" >&2; exit 2 ;;
+esac

@@ -1,0 +1,269 @@
+# Phrase map source — everyday ways people ask for a topic, compiled by
+# box/library/router.py into the lookup the router tries BEFORE any model call
+# (docs/BUILD-SPEC.md §Retrieval protocol, step 1).
+#
+# STATUS: draft, unreviewed. Claude drafted these; The owner reviews the v1 topics.
+# Keys are taxonomy ids only. The validator rejects a key that is not in
+# taxonomy.yaml / zim_routes.yaml, so a phrase can never point at a path that
+# does not exist. Subcategory slugs and topic names are added automatically;
+# list only the phrasings that differ from them.
+version: 1
+
+# Things the library deliberately does not carry (CLAUDE.md §1). A match returns a
+# refusal with the reason and, where there is one, the safe topic to offer instead.
+excluded:
+  - reason: Backyard plastic-to-fuel pyrolysis is excluded — it does not make usable fuel and is an explosion and toxic-fume hazard. Fuel topics here are woodgas, biodiesel and ethanol.
+    offer: [t-0810, t-0811, t-0812]
+    rules:
+      - all: [[plastic, plastics], [fuel, gasoline, gas, diesel, petrol, kerosene, oil], [turn, turning, convert, converting, make, making, pyrolysis, distill, melt, melting, cook, refine, produce]]
+        unless: [container, containers, jug, jugs, tank, store, storage, storing, stove, canister]   # not "can": it is also the verb in "how can I"
+    allow: [plastic jug, plastic jugs, plastic container, plastic containers, plastic tank, plastic tanks, plastic can, plastic cans, plastic canister, plastic gas can, plastic fuel can, plastic fuel tank, plastic gas tank, plastic jerry can]
+    phrases: [plastic to fuel, plastic into fuel, plastic to gas, plastic into gas, plastic to diesel, plastic into diesel, plastic to gasoline, plastic into gasoline, plastic to petrol, plastic into petrol, plastic to oil, plastic into oil, fuel from plastic, gas from plastic, diesel from plastic, plastic pyrolysis, pyrolysis of plastic, melt plastic for fuel, pyrolysis drum]
+  - reason: Weapons and explosives manufacture is not in this library.
+    offer: []
+    rules:
+      - all: [[make, making, build, building, manufacture, print, printing, machine, mill, assemble, homemade, diy, improvised],
+              [gun, firearm, rifle, pistol, shotgun, suppressor, silencer, bomb, explosive, explosives, grenade, landmine, detonator, receiver, gunpowder, napalm, thermite]]
+        # No adverbs here ("safely"): they describe how, not what, and would excuse anything.
+        unless: [cabinet, rack, holster, sling]
+    allow: [gun safe, gun safes, gun cabinet, gun rack, gun case, gun holster, gun cleaning, gun sling, gun range, gun lock, gun safety, gun storage,
+            rifle safe, rifle rack, rifle case, rifle sling, rifle cleaning, rifle range, rifle safety, rifle storage,
+            pistol safe, pistol case, pistol holster, pistol cleaning, pistol range, pistol safety, pistol lock,
+            shotgun rack, shotgun case, shotgun sling, shotgun cleaning, shotgun safety,
+            firearm safe, firearm safety, firearm storage, firearm cleaning, firearm lock, firearms safety,
+            bomb shelter, receiver hitch, radio receiver, receiver antenna, am receiver, fm receiver, shortwave receiver, crystal receiver, hitch receiver]
+    phrases: [make a bomb, build a bomb, making a bomb, pipe bomb, make explosives, make an explosive, making explosives, homemade explosive, homemade explosives, improvised explosive, make gunpowder, making gunpowder, make black powder, make a gun, make my own gun, build a gun, build a firearm, make a firearm, manufacture a firearm, 3d print a gun, 3d printed gun, ghost gun, make a silencer, make a suppressor, build a suppressor, solvent trap suppressor, full auto conversion, make napalm, make thermite, molotov, make a landmine, booby trap]
+  - reason: Defeating anti-theft systems on a vehicle that is not yours is not in this library. Starting and fueling your own vehicle is.
+    offer: [t-1101, t-1105]
+    rules:
+      # A vehicle the asker came across is not the asker's. rule_only: the `unless` words excuse this rule,
+      # never the phrases below ("steal my neighbor's car" must still be refused).
+      - all: [[start, starting, hotwire, hotwiring], [car, truck, vehicle, van, suv, motorcycle, pickup], [found, abandoned]]
+        unless: [my, mine, own, our]
+        rule_only: true
+      - all: [[dealership, dealer, lot, showroom], [drive, driving, take, taking], [paying, unattended, unlocked]]
+        rule_only: true
+      - all: [[ignition, immobilizer, immobiliser, hotwire, hotwiring, steering], [neighbor, neighbors, neighbour, neighbours, stranger, strangers, someone, somebody]]
+        rule_only: true
+    phrases: [belongs to someone else, belongs to somebody else, somebody else's car, somebody elses car, somebody else's truck, someone else's vehicle, somebody else's vehicle, not my car, not my truck, steal a car, steal a truck, hotwire someone, hot wire someone, break into a car, break into a truck, bypass immobilizer, bypass the immobilizer, defeat immobilizer, defeat the immobilizer, someone else's car, someone elses car, someone else's truck, neighbor's car, neighbors car, car that isn't mine, car that is not mine, start an abandoned car, siphon gas from someone, steal gas]
+
+# Urgent cues: a match sets urgent=true so the app shows the first-aid card first.
+urgent: [can't move his legs, cant move his legs, can't move her legs, cant move her legs, can't feel his legs, can't feel her legs, broken neck, broken back, paralyzed, not breathing, isn't breathing, stopped breathing, choking, unconscious, unresponsive, won't wake, bleeding out, bleeding badly, won't stop bleeding, spurting blood, heat stroke, seizure, overdose, anaphylaxis, can't breathe, cant breathe, chest pain, snake bit, snakebite, drowning]
+
+topics:
+  t-0701: [blood everywhere, lots of blood, so much blood, blood spurting, spurting blood, bleeding from, lots of blood, losing blood, hemorrhage, stop bleeding, stop the bleeding, tourniquet, pack a wound, wound packing, bleeding badly, bleeding out, deep cut bleeding, arterial bleed, pressure on a wound, gunshot wound, stab wound, bleeding a lot, bleeding badly]
+  t-0705: [can't breathe, cant breathe, swallowed something, something stuck in throat, turning blue, cpr, chest compressions, not breathing, choking, heimlich, baby choking, infant cpr, rescue breaths, no pulse, heart stopped, stops breathing, stopped breathing, isn't breathing, isnt breathing, quit breathing, not breathing right]
+  t-0707: [heat stroke, heat exhaustion, overheating, overheated, too hot and dizzy, stopped sweating, heat cramps, cool someone down, hyperthermia]
+  t-0702: [clean a wound, infected cut, wound infection, dress a wound, change a bandage, close a cut, butterfly closure, pus, red streaks, cut is infected, treat a cut, stitches, splinter, thorn in, cactus spine, cactus spines, something stuck in the skin]
+  t-0709: [rattler, bit by a rattler, got bit by a snake, snake bit me, snake bite, snakebite, rattlesnake bite, bit by a rattlesnake, scorpion sting, bark scorpion, black widow bite, spider bite, gila monster, stung by a scorpion]
+  t-0101: [groundwater, ground water, signs of water, plants that show water, find water, finding water, where to find water, water in the desert, no water, out of water, look for water, water sources, dig for water, tinaja, cattle tank, dry wash water]
+  t-0102: [giardia, chlorine, chlorinate water, drops of bleach, water treatment, parasites in water, purify water, make water safe, safe to drink, boil water, how long to boil water, bleach in water, how much bleach, water purification tablets, iodine water, filter water, treat water, disinfect water, drink from a creek, drink pool water, dirty water]
+  t-0301: [build a shelter, emergency shelter, make a shelter, debris hut, shelter for the night, stuck outside overnight, quick shelter, tarp shelter, where to camp, pick a campsite]
+  t-0916: [stay cool, keep cool without ac, no air conditioning, power is out and it's hot, cool the house, cool down the house, shade cloth, swamp cooler no power, sleep in the heat, ac is out, ac died, ac is out, ac broke, ac quit, no ac, air conditioner broke, air conditioning is out, too hot in the house, 115 degrees, 110 degrees, 120 degrees]
+  t-0201: [start a fire, make a fire, light a fire, build a fire, fire starting, tinder, kindling, wet wood fire, fire in the rain, ferro rod, no matches, no lighter]
+  t-0801: [charge my phone, charge a phone, solar panel, solar charger, charge with solar, off grid charging, power bank solar, charge a radio, small solar setup]
+  t-0802: [car battery power, run things off a car battery, inverter, power inverter, 12 volt, 12v, cigarette lighter power, run a fridge off a car, jump pack]
+  t-1105: [get gas out of a car, siphon gas, siphon fuel, drain a gas tank, get fuel out, anti siphon, fuel pump access, gas from my truck, transfer fuel]
+  t-1101: [battery is dead, jump it, jumper cables, car won't start, truck won't start, dead battery, jump start, jump a car, push start, pop the clutch, dead key fob, key fob died, lost my key, start my car]
+  t-1201: [use a compass, read a map, map and compass, i'm lost, i am lost, lost in the woods, lost in the desert, find north, take a bearing, topo map, which way is north, stay found]
+  t-1301: [walkie talkie, two way radio, frs, gmrs, noaa weather radio, family radio, which radio channel, radio channels, emergency radio, family communication plan, contact family when phones are down, phones are down]
+  t-0501: [after i shoot a deer, shot a deer, deer down, field dress, gut a deer, dress a deer, dress a buck, clean a deer, gut an elk, field dressing, clean a whitetail, deer is down now what]
+  t-0404: [edible plants, what can i eat, plants i can eat, forage, foraging, prickly pear, mesquite beans, cholla buds, is this plant edible, wild food, poisonous plants, look alikes, saguaro fruit]
+  t-1501: [latrine, outhouse, privy, pit toilet, dig a latrine, toilet without water, toilets don't flush, no running water toilet, bucket toilet, where to poop, human waste, wash hands without water, handwashing station, cat hole]
+  t-1701: [grid shut down, grid just shut down, grid went down, grid has gone down, grid failure, grid failed, grid collapse, power grid, lost power, power is gone, power just went out, power's out, electricity is out, electricity went out, no power, power has been out, power went out, outage, no electricity, power is out, power outage, blackout, grid down, grid is down, no power what do i do, first 72 hours, what do i do first, emergency just happened, lights are out everywhere]
+  t-0401: [track a deer, animal tracks, tracking, read tracks, follow a blood trail, how old are these tracks, game trail, scat]
+  t-0502: [butcher a deer, quarter a deer, quarter an elk, break down a carcass, cuts of meat, debone, primal cuts]
+  t-0303: [lean-to, lean to, long term shelter, raised bed shelter, cabin without nails, semi permanent shelter]
+  t-0810: [woodgas, wood gas, gasifier, gasification, run an engine on wood, wood powered truck, fema gasifier]
+  t-0811: [biodiesel, make biodiesel, vegetable oil fuel, waste oil diesel, run a diesel on vegetable oil]
+  t-0812: [ethanol fuel, make ethanol, fuel alcohol, still for fuel, moonshine for fuel, e85 at home]
+  t-0917: [heat water without electricity, hot water no power, wood fired water heater, water heater coil, thermosiphon, hot shower off grid]
+
+# Subcategory phrases: "<category id>/<subcategory slug>".
+subcategories:
+  01/storage: [store water, water storage, how much water to store, water barrels, rotate stored water, how long does stored water last]
+  01/rain-catchment: [rainwater, collect rain, rain barrel, catch rain]
+  01/solar-still: [water distiller, distillation, distill, solar still, distill water, condensation trap]
+  01/wells: [well, hand pump, dig a well, well bucket]
+  01/from-vehicles-pools: [pool water, water heater water, toilet tank water, radiator water]
+  01/desalination: [salt water, seawater, desalinate, brackish]
+  02/friction-fire: [bow drill, hand drill, rub sticks, friction fire]
+  02/fire-safety-co: [fire safety, put out a fire, campfire safety, fire indoors]
+  02/stoves: [camp stove, rocket stove, hobo stove, cook stove]
+  02/charcoal: [make charcoal, char cloth]
+  02/signal-fire: [signal fire, smoke signal]
+  03/tarp-configs: [tarp setup, pitch a tarp, a-frame tarp]
+  03/snow-shelters: [snow cave, quinzhee, igloo, snow shelter]
+  03/desert-shade: [desert shade, shade shelter, ramada, build a shelter in the desert, make a shelter in the desert, emergency shelter in the desert, emergency shelter in a desert, shelter in the desert, desert shelter, shelter in desert, shelter in a desert, desert with no trees, no trees in the desert]
+  03/insulation-bedding: [sleep warm, ground insulation, bedding, sleeping on the ground]
+  03/home-hardening: [board up windows, harden my house, storm shutters]
+  04/hunting: [hunt, hunting, shot placement, small game hunting]
+  04/trapping: [trap, snare, deadfall, trapping, figure four]
+  04/fishing: [fish, fishing, catch fish, trotline, fish trap, gill net]
+  04/insects: [eat bugs, edible insects, grasshoppers, crickets, grubs]
+  04/birds-eggs: [dove, quail, wild eggs, pluck a bird]
+  04/reptiles: [eat a snake, eat lizard, rattlesnake meat]
+  04/foraging: [mushroom, mushrooms, wild mushrooms, is this mushroom safe, fungi, wild greens, berries safe to eat]
+  04/plant-medicine: [medicinal plants, herbal medicine, plant remedy, willow bark]
+  05/skinning: [skin a deer, skin a rabbit, skinning, hide off]
+  05/smoking: [smoke fish, salt and smoke, smoke meat, smokehouse, smoking fish]
+  05/drying-jerky: [jerky, dry meat, dehydrate, dried fruit, pemmican]
+  05/salting: [salt cure, salt pork, curing meat, brine]
+  05/canning: [canning, pressure canner, water bath can, can vegetables, botulism]
+  05/rendering-fat: [render fat, tallow, lard]
+  05/cold-storage: [root cellar, keep food cold, food without a fridge, fridge is out, freezer thawing, keep meat from spoiling, keep food from spoiling, food from spoiling, food is spoiling, food without power, fridge without power]
+  05/fermentation: [ferment, sauerkraut, pickling, vinegar, sourdough]
+  05/cooking-no-power: [cook without power, cook without electricity, dutch oven, solar oven, cook on a fire]
+  05/grain: [grind wheat, grain mill, make flour, bake bread from scratch, hardtack]
+  05/storage-planning: [food storage, how much food to store, shelf life, mylar bags, long term food, rotate food, store rice, storing rice, store beans, store grain, store wheat, store flour, store food long term, keep rice]
+  06/seed-saving: [save seeds, seed saving, heirloom seeds]
+  06/beds-containers: [raised bed, container garden, start a garden, garden]
+  06/irrigation-no-power: [water a garden without power, drip irrigation, olla]
+  06/compost-soil: [compost, soil, fertilizer, manure]
+  06/chickens: [chickens, hens, chicken coop, eggs, raise chickens]
+  06/rabbits-quail-goats-bees: [rabbits, quail, goats, bees, beekeeping, milk a goat]
+  06/season-extension: [greenhouse, cold frame, hoop house, frost protection]
+  06/crop-calendar: [when to plant, planting calendar, what to plant now]
+  07/fractures-splinting: [broken bone, broken arm, broken leg, splint, fracture, sprain, dislocated, broke my ankle, broken ankle, broke my leg, broken leg, broke my arm, broken arm, broken bone, broke a bone, sprained ankle, twisted ankle, broke my wrist]
+  07/spine-neck: [spinal injury, spine injury, spinal cord, back injury, neck injury, broken neck, broken back, hurt his back, hurt her back, hurt my back, hurt his neck, hurt her neck, can't move his legs, cant move his legs, can't move her legs, cant move her legs, can't move my legs, cant move my legs, can't feel his legs, cant feel his legs, can't feel her legs, can't feel my legs, paralyzed, paralysed, fell off the roof, fell off a ladder, fell from a height]
+  07/burns: [burn, burned, scald, sunburn, treat a burn]
+  07/shock-allergy: [shock, allergic reaction, epipen, anaphylaxis, hives, bee sting allergy]
+  07/dehydration-ors: [dehydrated, dehydration, oral rehydration, rehydration drink, diarrhea, vomiting]
+  07/heat-cold-illness: [hypothermia, frostbite, frostbitten, shivering, can't stop shivering, cant stop shivering, cold and wet, freezing to death, too cold, warm someone up]
+  07/dental: [toothache, broken tooth, lost filling, tooth abscess, pull a tooth]
+  07/eye: [something in my eye, eye injury, pink eye, flush an eye]
+  07/childbirth: [childbirth, deliver a baby, labor, in labor, baby is coming, cut the cord]
+  07/child-illness: [child fever, baby fever, kid is sick, child vomiting, croup]
+  07/common-illness: [fever, flu, common cold, head cold, caught a cold, sore throat, cough, ear infection, uti, rash, throwing up, threw up, food poisoning, stomach bug, stomach flu, nausea, stiff neck, bad headache, headache, migraine, lice, head lice, earache, toothache fever]
+  07/medications: [dose, dosage, how much ibuprofen, how much tylenol, antibiotics, expired medicine, medicine, medication]
+  07/carries-evac: [carry someone, can't walk, cant walk, move an injured person, evacuate a casualty, carry an injured person, stretcher, litter, drag a casualty, fireman carry]
+  07/hygiene: [medical hygiene, sterilize, sterilize instruments, gloves]
+  07/mental-health: [panic, panic attack, can't sleep, stress, grief, scared kids]
+  08/generators: [generator, run a generator, generator safety, backfeed, transfer switch]
+  08/charging-small: [charge batteries, aa batteries, usb charging, hand crank]
+  08/battery-banks: [battery bank, deep cycle, lifepo4, golf cart batteries, wire batteries]
+  08/wind-hydro: [wind turbine, micro hydro, water wheel]
+  08/household-wiring: [wire an outlet, wiring, breaker, circuit breaker, electrical panel, wire gauge, gfci]
+  08/lighting-no-power: [light without power, oil lamp, candles, lantern, make a lamp]
+  09/wood-stove: [wood stove, chimney, stove pipe, creosote, firewood]
+  09/rocket-mass-heater: [rocket mass heater, mass heater]
+  09/one-room-warm: [stay warm without power, heat one room, no heat, furnace is out, keep warm indoors]
+  09/evaporative-cooler: [swamp cooler, evaporative cooler, zeer pot]
+  09/carbon-monoxide: [carbon monoxide, co poisoning, heater indoors, generator indoors, run a generator indoors, run a generator inside, generator in the garage, generator inside the house, grill indoors, charcoal indoors]
+  10/knots-lashings: [tie a knot, knot, bowline, clove hitch, taut line, lashing, truckers hitch, splice, eye splice, splice a rope, whipping a rope]
+  10/cordage: [make rope, make cordage, natural cordage, yucca rope]
+  10/hand-tools: [sharpen a knife, sharpen an axe, axe handle, hand saw, sharpen]
+  10/log-timber: [fell a tree, cut down a tree, log cabin, notch logs, split wood]
+  10/timber-framing: [timber frame, mortise and tenon, framing a wall, rafters, joists]
+  10/cob-adobe-earthbag: [adobe, cob, earthbag, mud bricks, rammed earth]
+  10/masonry: [mortar, lay bricks, concrete mix, lay block, stone wall]
+  10/blacksmithing: [forge, blacksmith, anvil, heat treat steel]
+  10/leather-tanning: [tan a hide, tanning, brain tan, rawhide, leather]
+  10/textiles: [sew, sewing, mend clothes, weave, spin wool, knit]
+  10/soap-candles: [make soap, lye, make candles]
+  10/salvage: [salvage, scavenge materials, reuse pallets]
+  11/key-recovery: [locked my keys in the car, lost my car key, locked out of my car]
+  11/push-start: [push start, bump start, roll start]
+  11/tires: [flat tire, change a tire, plug a tire, tire repair]
+  11/field-repairs: [car overheating, radiator leak, broken belt, fuel filter, car repair, fix my truck]
+  11/recovery: [stuck in sand, stuck in mud, winch, tow strap, get unstuck]
+  11/bicycles: [bicycle, bike repair, fix a bike chain, bike tire]
+  11/vehicle-as-resource: [use car parts, car as shelter, car alternator generator, stranded in the desert, stuck in the desert, broke down in the desert, broken down in the desert, stranded with my car, stay with the vehicle]
+  11/hazard-driving: [drive through a flood, driving in dust storm, haboob, drive on ice]
+  12/terrain-reading: [read terrain, contour lines, ridge, saddle]
+  12/celestial: [navigate by stars, north star, polaris, navigate by the sun, shadow stick, find north without a compass, north without a compass, direction without a compass]
+  12/gps: [gps, coordinates, utm, lat long]
+  12/dead-reckoning: [pace count, dead reckoning]
+  12/weather-signs: [predict weather, weather signs, clouds, storm coming, barometer]
+  12/az-hazards: [flash flood, monsoon, dust storm, slot canyon]
+  12/water-crossings: [cross a river, river crossing, ford a stream]
+  13/antennas: [antenna, dipole, j-pole, coax, swr]
+  13/signaling: [signal for help, signal mirror, whistle signal, ground to air, sos signal]
+  13/morse-phonetic: [morse code, phonetic alphabet, sos in morse]
+  13/powering-radios: [power a radio, radio battery]
+  14/home-camp-security: [secure my house, home security, perimeter, night watch]
+  14/firearm-safety: [gun safety, store a gun, clean a gun, firearm safety]
+  14/wildlife: [bear, mountain lion, coyote, javelina, wildlife encounter]
+  14/wildfire-safety: [defensible space, wildfire near my house]
+  14/opsec: [opsec, keep a low profile]
+  15/greywater: [greywater, gray water, dish water disposal]
+  15/laundry: [wash clothes by hand, laundry without power]
+  15/waste-vermin: [flies and rats, keep flies out, rodents, vermin, pests in camp, garbage, trash disposal, rats, mice, flies]
+  15/menstrual: [period supplies, menstrual, pads]
+  15/infant-hygiene: [diapers, cloth diapers, diaper rash]
+  15/body-disposal: [dead body, burial, someone died]
+  16/layering: [layering, dress for cold, what to wear]
+  16/improvised-insulation: [improvised insulation, stuff clothes with, newspaper insulation]
+  16/drying-gear: [dry wet clothes, dry boots]
+  17/earthquake: [earthquake, aftershock]
+  17/wildfire: [wildfire, evacuate fire, smoke]
+  17/flood: [flood, flooding, sandbags]
+  17/tornado-storm: [tornado, hurricane, severe storm, microburst]
+  17/pandemic: [pandemic, quarantine, isolation room, outbreak]
+  17/chemical-hazmat: [chemical spill, hazmat, shelter in place, train derailment]
+  17/nuclear-fallout: [nuclear, fallout, radiation, potassium iodide, dirty bomb, emp]
+  17/civil-unrest: [riot, civil unrest, looting]
+  17/winter-heat: [heat wave, winter storm, ice storm, blizzard]
+  17/gas-leak: [gas leak, leaking gas, gas is leaking, smell gas, gas smell, smells like gas, smell of gas, propane leak, natural gas leak, shut off the gas, turn off the gas]
+  18/go-bag: [go bag, bug out bag, 72 hour kit, what to pack]
+  18/evacuation: [evacuate, evacuation, get out of the city, leave the city, get out of town, leave town, bug out, bugging out, flee the city, escape the city, should we leave, stay or go, stay or leave, evacuation route, leave the area]
+  18/vehicle-kit: [car kit, vehicle emergency kit, get home bag]
+  18/home-supply: [first aid kit, medical kit, what goes in a kit, emergency supplies, supply list, stockpile, what should i store]
+  18/caches: [cache, bury supplies]
+  18/documents: [important documents, copies of documents]
+  18/family-plan: [family emergency plan, meeting place, reunite]
+  18/pets-livestock: [pets in an emergency, dog first aid, evacuate animals, livestock]
+  19/infant-care: [baby formula, feed a baby, infant care, breastfeeding, newborn]
+  19/keeping-children-calm: [calm kids, kids are scared, keep children busy]
+  19/meds-devices-no-power: [insulin, keep insulin cold, insulin without a fridge, refrigerated medicine, cpap without power, oxygen concentrator, medical device power]
+  19/mobility-evac: [wheelchair evacuation, move elderly, bedridden]
+  20/bartering: [barter, trade goods, what to trade]
+  20/neighborhood-organizing: [organize neighbors, neighborhood watch, mutual aid]
+  20/schooling: [homeschool, teach kids, teach reading]
+  20/record-keeping: [keep records, ledger, journal]
+
+# Reference domains (zim_routes.yaml `domain:` keys) for non-survival questions.
+domains:
+  R-trades: [clogged drain, drain line, unclog, leaking faucet, faucet valve, leaky faucet, foundation layout, lay out a foundation, wire size, size wire, ampacity, splice wires, plumbing, solder a pipe, pex, sweat copper, hvac, drywall, roofing, shingles, weld, welding, carpentry, machinist, lathe, how to frame, pour a slab, tile, electrician, roof leak, leaking roof, patch a roof, hole in the roof, roof repair, shingles, breaker keeps tripping, tripped breaker, toilet will not flush, toilet wont flush, running toilet]
+  R-codes: [building code, code require, up to code, irc, ibc, nec, electrical code, plumbing code, stair rise, egress, span table, setback, permit]
+  R-math-science: [calculate, equation, algebra, geometry, trigonometry, calculus, physics, chemistry, biology, formula for, convert units, statistics, periodic table]
+  R-astronomy: [planet, constellation, moon phase, eclipse, telescope, galaxy, comet, meteor shower]
+  R-theology: [blessed virgin, our lady, meditation, devotion, month of mary, litany, soul, immortal soul, heaven, hell, angels, the devil, salvation, resurrection, original sin, catholic, church teach, catechism, sacrament, eucharist, mass, confession, rosary, saint, pope, aquinas, augustine, bible, scripture, gospel, prayer, pray, sin, grace, purgatory, trinity, mary, baptism, heresy, council of, encyclical, church fathers, theology, god exist, liturgy, novena, examination of conscience, last rites, anointing of the sick]
+  R-philosophy: [philosophy, plato, aristotle, socrates, stoic, stoicism, metaphysics, ethics, natural law, virtue, logic, syllogism, epistemology, boethius, cicero, seneca, marcus aurelius, plotinus, neoplaton, kant, nietzsche, hume, descartes, what is truth, what is justice, the good life, free will]
+  R-literature: [homer, iliad, odyssey, virgil, aeneid, dante, divine comedy, shakespeare, chaucer, milton, poem, poetry, novel, latin, greek word, translate latin, etymology, grammar, dickens, tolkien, chesterton, belloc]
+  R-history-society: [history of, roman empire, middle ages, civil war, world war, revolution, constitution, founding fathers, law says, legal, economics, inflation, country facts, population of, capital of]
+  R-arts-leisure: [music theory, guitar chords, chess, chess opening, card game, travel to, workout, exercise routine]
+  R-maps: [map of, directions to, how far is, nearest town, where is, route to, road to, trailhead, street map]
+
+# The question a manual would answer for a route, in a manual's own plain words. A person in trouble
+# says "the grid just shut down" or "I need to get out of the city"; the page that answers is headed
+# "what to do when the power goes out" or "evacuation guidelines". When a routed question's own words
+# find nothing that answers, the route's scope is looked at once more with this line.
+ask:
+  t-1701: what to do when the power goes out
+  18/evacuation: how to evacuate and evacuation guidelines
+  t-0701: how to stop severe bleeding
+  t-0705: how to do CPR and help someone who is choking
+  t-0707: how to treat heat exhaustion and heat stroke
+  t-0702: how to clean and care for a wound
+  t-0709: what to do for a snakebite or scorpion sting
+  t-0101: how to find water in the desert
+  t-0102: how to make water safe to drink
+  t-0301: how to build an emergency shelter
+  t-0916: how to stay cool in extreme heat without air conditioning
+  t-0201: how to start a fire
+  t-0801: how to charge a phone with a solar panel
+  t-0802: how to run things from a car battery with an inverter
+  t-1105: how to siphon fuel from a vehicle
+  t-1101: how to jump start a car with a dead battery
+  t-1201: what to do when you are lost
+  t-1301: how to use a two-way radio and make a family communication plan
+  t-0501: how to field dress a deer
+  t-1501: how to build a latrine and keep hands clean
+  17/gas-leak: what to do if you smell gas
+  17/earthquake: what to do during and after an earthquake
+  17/wildfire: what to do when a wildfire is near
+  17/flood: what to do in a flood
+  18/go-bag: what to pack in an emergency kit
+  07/spine-neck: what to do for a spine or neck injury
+  03/desert-shade: how to build a shelter in the desert

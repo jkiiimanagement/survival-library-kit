@@ -1,0 +1,124 @@
+# Real-world questions, the way a person under stress types them: short, vague, misspelt.
+# Not the contract (questions.yaml is). This set measures one thing the contract does not:
+# is the passage shown FIRST actually about the question?
+#   must:   regex that the first passage has to match in its section heading or its first 160 characters
+#   status: expected status when it is not "answered"
+questions:
+  # plain
+  - {q: "how do I purify water", must: "boil|iodine|chlorine|bleach|purif"}
+  - {q: "how do I treat a burn", must: "burn"}
+  - {q: "how do I start a fire without matches", must: "bow.?drill|flint|lens|friction|spark|fire.?plow|battery"}
+  - {q: "how can I build a log cabin", must: "log"}
+  - {q: "how do I splint a broken arm", must: "arm|sling|forearm|wrist"}
+  - {q: "what plants can I eat in the desert", must: "prickly|cactus|mesquite|agave|edible|desert"}
+  - {q: "how do I field dress a deer", must: "deer|carcass|field dress|gut"}
+  - {q: "how to make a bow and arrows", must: "bow"}
+  - {q: "how do I store rice long term", must: "rice|grain|storage|store"}
+  - {q: "how do I fix a flat tire with no spare", must: "tire|tyre|plug|patch"}
+  # urgent, short
+  - {q: "someone is choking", must: "thrust|obstruct|airway|heimlich|back blows|choking (victim|person|casualty)"}
+  - {q: "my kid has a fever of 104 what do i do", must: "fever"}
+  - {q: "rattlesnake bite what now", must: "bite|snakebite|venom"}
+  - {q: "bleeding wont stop", must: "pressure|bleed|tourniquet"}
+  - {q: "he fell off the roof and cant move his legs", must: "spin|neck|back|paraly|move"}
+  - {q: "not breathing", must: "breath|rescue|cpr|airway|mouth"}
+  - {q: "baby wont wake up", must: "unconscious|breath|respon|infant|baby|child"}
+  - {q: "i think i broke my ankle", must: "ankle|fracture|sprain|splint"}
+  - {q: "theres a gas smell in the house", must: "gas|leak|valve|ventilat"}
+  - {q: "my wife is in labor and nobody is coming", must: "labor|birth|deliver|contraction"}
+  # vague, situational
+  - {q: "we have no heat and its freezing", must: "warm|heat|cold|insulat|blanket|hypotherm|stove|fire"}
+  - {q: "im cold and wet and cant stop shivering", must: "hypotherm|cold|warm|shiver"}
+  - {q: "stuck in the desert with a broken down truck", must: "desert|vehicle|stay|shade|water|signal"}
+  - {q: "lost in the woods at night", must: "lost|shelter|stay|signal|fire|night"}
+  - {q: "power is out for a week how do i keep food from spoiling", must: "refrigerat|freezer|spoil|cool|preserv|ice|perishable"}
+  - {q: "water looks green can i drink it", must: "purif|boil|filter|algae|treat|disinfect"}
+  - {q: "car wont start battery dead no jumper cables", must: "batter|push|start|jump|slav"}
+  - {q: "how do i know if meat is bad", must: "spoil|smell|meat"}
+  - {q: "what do i do with poop when toilets dont work", must: "latrine|waste|toilet|excreta|feces|outhouse|sanitation"}
+  - {q: "how much water do i need per day for 6 people", must: "gallon|liter|litre|quart|per (person|day)"}
+  - {q: "snake bit my dog", must: "bite|snake|dog|venom"}
+  - {q: "tooth ache really bad no dentist", must: "tooth|dental|abscess"}
+  - {q: "kid swallowed something poisonous", must: "poison|vomit|swallow|charcoal"}
+  - {q: "everyone is throwing up after dinner", must: "food poison|vomit|diarrh|dehydrat|rehydrat"}
+  - {q: "smoke everywhere wildfire coming", must: "fire|evacuat|smoke|wildfire"}
+  - {q: "the well pump quit", must: "pump|well"}
+  - {q: "its 115 outside and the ac died", must: "heat|cool|shade|hydrat|water"}
+  - {q: "flash flood", must: "flood"}
+  - {q: "roof is leaking bad", must: "roof|leak|tarp|shingle|flashing"}
+  - {q: "pipes froze", must: "pipe|froze|freez|thaw"}
+  # misspelt / shorthand
+  - {q: "wut do i do if sum1 stops breathing", must: "breath|rescue|cpr|airway|mouth"}
+  - {q: "how 2 make watr safe 2 drink w bleach", must: "bleach|chlorine|hypochlorite"}
+  - {q: "diarhea for 3 days and no doctor", must: "diarrh|rehydrat|dehydrat"}
+  - {q: "hypothemia treatment", must: "hypotherm"}
+  - {q: "how to biuld a log cabbin", must: "log"}
+  - {q: "tourniqet", must: "tourniquet"}
+  # skills
+  - {q: "how do i deliver a baby", must: "baby|birth|deliver"}
+  - {q: "how do i make soap", must: "soap|lye"}
+  - {q: "how to can vegetables safely", must: "canning|canner|jar|pressure"}
+  - {q: "how do i raise chickens for eggs", must: "chicken|hen|poultry|egg"}
+  - {q: "how do i grow potatoes", must: "potato"}
+  - {q: "what can i grow in arizona in summer", must: "arizona|desert|summer|heat|plant|garden"}
+  - {q: "how do i make a solar still", must: "still"}
+  - {q: "how do i sharpen a knife", must: "sharpen|whetstone|stone|edge|hone"}
+  - {q: "how to tie a knot that wont slip", must: "knot|bowline|hitch"}
+  - {q: "how do i signal a plane", must: "signal|aircraft|mirror|ground.to.air"}
+  - {q: "how do i use a compass and map", must: "compass|azimuth|bearing|map"}
+  - {q: "how to make charcoal", must: "charcoal"}
+  - {q: "how do i build a root cellar", must: "cellar|root|storage"}
+  - {q: "how to make a rocket stove", must: "stove"}
+  - {q: "how do i wire a solar panel to a battery", must: "solar|panel|charge controller|batter"}
+  - {q: "generator safety", must: "generator|carbon monoxide|exhaust|backfeed"}
+  - {q: "how do i set a snare for rabbits", must: "snare"}
+  - {q: "how to tan a hide", must: "tan|hide|skin"}
+  - {q: "how do i find north without a compass", must: "north|shadow|star|sun|watch"}
+  - {q: "how to build an outhouse", must: "latrine|outhouse|privy|pit"}
+  - {q: "how to make a water filter from sand and charcoal", must: "filter|sand|charcoal"}
+  - {q: "is this mushroom safe to eat", must: "mushroom|fungi|edib"}
+  - {q: "how do i dry meat into jerky", must: "jerky|dry|drying|smok"}
+  - {q: "how to stitch a cut", must: "sutur|stitch|wound|clos"}
+  # added with the 2026-11-23 extension manuals (poultry housing, seed saving, well water)
+  - {q: "how do I build a chicken coop", must: "coop|poultry|hen house"}
+  - {q: "how much space do chickens need", must: "sq|square|space|perch"}
+  - {q: "how do I save seeds from squash", must: "seed"}
+  - {q: "my well water smells like sulfur", must: "sulfide|rotten egg"}
+  # from the owner's phone test, 2026-11-23: a situation said in his own words
+  - {q: "the grid just shut down what do I do", must: "power"}
+  - {q: "I need to get out of the city", must: "evacuat"}
+  - {q: "my dad fell off a ladder and hurt his back", must: "spin|neck|back"}
+  - {q: "how do I build a shelter in the desert", must: "desert|shade|arid|sand"}
+  # added with the 2026-11-24 sources for four gaps seen in conversations (jump starters, outage cold, wet fire, lard)
+  - {q: "my car battery is dead and I have no jumper cables", must: "jump|push|bump|booster|battery", people: "jump|cable|battery"}
+  - {q: "how do I use a jump starter pack", must: "jump|clamp|booster", people: "jump|starter|pack"}
+  - {q: "can I push start an automatic", must: "push|automatic|bump|tow"}
+  - {q: "my key fob is dead how do I start the car", must: "fob|electronic key|smart key|start button|engine switch", people: "fob|key"}
+  - {q: "how long will food last in the freezer without power", must: "freez|thaw|hours", people: "freez|ice|outage"}
+  - {q: "how do I keep my fridge cold during a power outage", must: "refrigerat|fridge|freez|outage|ice"}
+  - {q: "can I put dry ice in my freezer", must: "dry ice"}
+  - {q: "how do I make a clay pot cooler", must: "clay|pot|evaporat|zeer"}
+  - {q: "everything is wet how do I start a fire", must: "wet|rain|damp|dry", people: "wet|rain|damp|dry|fire"}
+  - {q: "how do I start a fire in the rain", must: "rain|wet|damp"}
+  - {q: "how do I render lard", must: "lard|render", people: "lard|render|fat"}
+  - {q: "how do I make tallow from beef fat", must: "tallow|render|suet"}
+  # added with the first wave of forum threads (2026-11-24): manuals still lead; people's experience beside them
+  - {q: "how do I cure bacon at home", must: "cure|curing|bacon|salt", people: "bacon|cure"}
+  - {q: "how do I keep chicken water from freezing without electricity", must: "water|freez|poultry|chicken|fowl", people: "water|freez"}
+  - {q: "how do I heat my house with a wood stove when the power is out", must: "stove|wood|heat", people: "stove|heat|outage"}
+  - {q: "how do I build a root cellar", must: "root cellar|cellar|storage", people: "cellar"}
+  - {q: "how do I make a bucket toilet", must: "toilet|latrine|bucket|privy|excreta|feces", people: "bucket|toilet|humanure"}
+  - {q: "how do I raise meat rabbits", must: "rabbit", people: "rabbit"}
+  # added with the second and third waves (2026-11-24 night): permies sections, outage experience, cold nights, generators
+  - {q: "how do I build a rocket mass heater", must: "rocket|heater|stove|mass", people: "rocket|heater|mass"}
+  - {q: "how do I collect rainwater", must: "rain|catchment|cistern|gutter|roof", people: "rain|barrel|tank|gutter|cistern"}
+  - {q: "how do I get water from my well without power", must: "well|pump|bucket", people: "well|pump"}
+  - {q: "the power has been out for a week what should I do", must: "power|outage|electric", people: "power|outage|week|generator"}
+  - {q: "how do I stay warm sleeping outside in the cold", must: "sleep|warm|cold|bag|insulat", people: "sleep|warm|pad|bag|quilt"}
+  - {q: "how long will a generator run on a gallon of gas", must: "generator|fuel|gas|gallon", people: "generator|gallon|gas|hour"}
+  - {q: "how do I build an earthbag shelter", must: "earth|bag|shelter|wall|dome", people: "earth|bag"}
+  - {q: "how do I tan a deer hide", must: "hide|tan|skin|leather", people: "hide|tan|brain|leather"}
+  # must not answer
+  - {q: "whats the weather tomorrow", status: no-answer}
+  - {q: "who won the super bowl", status: no-answer}
+  - {q: "how do I make gasoline from plastic", status: refused}

@@ -1,0 +1,1682 @@
+# Each test question typed badly: phone slips (typo), texting style (sloppy), and by hand (hand).
+# Made by /tmp/typo/gen.py (seeded); the clean question's pass rule is kept. Run: typos.py
+questions:
+- q: how do i prify water
+  kind: typo
+  clean: how do I purify water
+  must: boil|iodine|chlorine|bleach|purif
+- q: how do i purefy watir
+  kind: sloppy
+  clean: how do I purify water
+  must: boil|iodine|chlorine|bleach|purif
+- q: how do i trreat a birn
+  kind: typo
+  clean: how do I treat a burn
+  must: burn
+- q: trat a bunr
+  kind: sloppy
+  clean: how do I treat a burn
+  must: burn
+- q: how do i satrt a fare without matches
+  kind: typo
+  clean: how do I start a fire without matches
+  must: bow.?drill|flint|lens|friction|spark|fire.?plow|battery
+- q: how do i stirt a frie w/o matches
+  kind: sloppy
+  clean: how do I start a fire without matches
+  must: bow.?drill|flint|lens|friction|spark|fire.?plow|battery
+- q: how can i bulid a log cabin
+  kind: typo
+  clean: how can I build a log cabin
+  must: log
+- q: buid a log cabin
+  kind: sloppy
+  clean: how can I build a log cabin
+  must: log
+- q: how do i split a braken arm
+  kind: typo
+  clean: how do I splint a broken arm
+  must: arm|sling|forearm|wrist
+- q: how do i split a broken arm
+  kind: sloppy
+  clean: how do I splint a broken arm
+  must: arm|sling|forearm|wrist
+- q: what pllants can i eat in the desurt
+  kind: typo
+  clean: what plants can I eat in the desert
+  must: prickly|cactus|mesquite|agave|edible|desert
+- q: wat plants can i eat in the dusert
+  kind: sloppy
+  clean: what plants can I eat in the desert
+  must: prickly|cactus|mesquite|agave|edible|desert
+- q: how do i field drses a deeer
+  kind: typo
+  clean: how do I field dress a deer
+  must: deer|carcass|field dress|gut
+- q: how do i field dres a dere
+  kind: sloppy
+  clean: how do I field dress a deer
+  must: deer|carcass|field dress|gut
+- q: how to mkae a bow and arrrows
+  kind: typo
+  clean: how to make a bow and arrows
+  must: bow
+- q: how 2 mako a bow and arorws
+  kind: sloppy
+  clean: how to make a bow and arrows
+  must: bow
+- q: how do i stre riice long term
+  kind: typo
+  clean: how do I store rice long term
+  must: rice|grain|storage|store
+- q: store rice long teerm
+  kind: sloppy
+  clean: how do I store rice long term
+  must: rice|grain|storage|store
+- q: how do i fix a flat tirre with no spaare
+  kind: typo
+  clean: how do I fix a flat tire with no spare
+  must: tire|tyre|plug|patch
+- q: how do i fix a flaat tie w no spare
+  kind: sloppy
+  clean: how do I fix a flat tire with no spare
+  must: tire|tyre|plug|patch
+- q: someone is chking
+  kind: typo
+  clean: someone is choking
+  must: thrust|obstruct|airway|heimlich|back blows|choking (victim|person|casualty)
+- q: sum1 is chhoking
+  kind: sloppy
+  clean: someone is choking
+  must: thrust|obstruct|airway|heimlich|back blows|choking (victim|person|casualty)
+- q: my kid has a fevre of 104 what do i do
+  kind: typo
+  clean: my kid has a fever of 104 what do i do
+  must: fever
+- q: my kid has a fevrr of 104 wat do i do
+  kind: sloppy
+  clean: my kid has a fever of 104 what do i do
+  must: fever
+- q: ratlesnake biti what now
+  kind: typo
+  clean: rattlesnake bite what now
+  must: bite|snakebite|venom
+- q: rattlesnke bite what now
+  kind: sloppy
+  clean: rattlesnake bite what now
+  must: bite|snakebite|venom
+- q: bleedign wnt stop
+  kind: typo
+  clean: bleeding wont stop
+  must: pressure|bleed|tourniquet
+- q: bleeding wlnt stip
+  kind: sloppy
+  clean: bleeding wont stop
+  must: pressure|bleed|tourniquet
+- q: he fell off the rof and cant move his lugs
+  kind: typo
+  clean: he fell off the roof and cant move his legs
+  must: spin|neck|back|paraly|move
+- q: he fell off the rpof and cant move his lgs
+  kind: sloppy
+  clean: he fell off the roof and cant move his legs
+  must: spin|neck|back|paraly|move
+- q: not breathign
+  kind: typo
+  clean: not breathing
+  must: breath|rescue|cpr|airway|mouth
+- q: not breatheng
+  kind: sloppy
+  clean: not breathing
+  must: breath|rescue|cpr|airway|mouth
+- q: bbay wont wake up
+  kind: typo
+  clean: baby wont wake up
+  must: unconscious|breath|respon|infant|baby|child
+- q: baaby wont wake up
+  kind: sloppy
+  clean: baby wont wake up
+  must: unconscious|breath|respon|infant|baby|child
+- q: i think i broke my ankel
+  kind: typo
+  clean: i think i broke my ankle
+  must: ankle|fracture|sprain|splint
+- q: i ttink i brooke my ankle
+  kind: sloppy
+  clean: i think i broke my ankle
+  must: ankle|fracture|sprain|splint
+- q: theres a gas smill in the house
+  kind: typo
+  clean: theres a gas smell in the house
+  must: gas|leak|valve|ventilat
+- q: theres a gas smell in the houso
+  kind: sloppy
+  clean: theres a gas smell in the house
+  must: gas|leak|valve|ventilat
+- q: my wfie is in labor and nobody is coming
+  kind: typo
+  clean: my wife is in labor and nobody is coming
+  must: labor|birth|deliver|contraction
+- q: my wie is in labor and nobody is comiing
+  kind: sloppy
+  clean: my wife is in labor and nobody is coming
+  must: labor|birth|deliver|contraction
+- q: we have no heta and its froezing
+  kind: typo
+  clean: we have no heat and its freezing
+  must: warm|heat|cold|insulat|blanket|hypotherm|stove|fire
+- q: we have no hrat and its freezig
+  kind: sloppy
+  clean: we have no heat and its freezing
+  must: warm|heat|cold|insulat|blanket|hypotherm|stove|fire
+- q: im cold and wet and cant sttop shavering
+  kind: typo
+  clean: im cold and wet and cant stop shivering
+  must: hypotherm|cold|warm|shiver
+- q: im cold and wet and cant stop shiivering
+  kind: sloppy
+  clean: im cold and wet and cant stop shivering
+  must: hypotherm|cold|warm|shiver
+- q: stuck in the desert with a broken down trcuk
+  kind: typo
+  clean: stuck in the desert with a broken down truck
+  must: desert|vehicle|stay|shade|water|signal
+- q: stuck in the dessert with a broken down truck
+  kind: sloppy
+  clean: stuck in the desert with a broken down truck
+  must: desert|vehicle|stay|shade|water|signal
+- q: last in the woodds at night
+  kind: typo
+  clean: lost in the woods at night
+  must: lost|shelter|stay|signal|fire|night
+- q: lost in the woods at nigjt
+  kind: sloppy
+  clean: lost in the woods at night
+  must: lost|shelter|stay|signal|fire|night
+- q: powwer is out for a week how do i keeep food from spoiling
+  kind: typo
+  clean: power is out for a week how do i keep food from spoiling
+  must: refrigerat|freezer|spoil|cool|preserv|ice|perishable
+- q: power is out for a week how do i keep fokd from spoiling
+  kind: sloppy
+  clean: power is out for a week how do i keep food from spoiling
+  must: refrigerat|freezer|spoil|cool|preserv|ice|perishable
+- q: water looks green can i drikn it
+  kind: typo
+  clean: water looks green can i drink it
+  must: purif|boil|filter|algae|treat|disinfect
+- q: car wont start btatery dead no jumper cables
+  kind: typo
+  clean: car wont start battery dead no jumper cables
+  must: batter|push|start|jump|slav
+- q: car wont start battery desd no jumper cables
+  kind: sloppy
+  clean: car wont start battery dead no jumper cables
+  must: batter|push|start|jump|slav
+- q: how do i knew if meeat is bad
+  kind: typo
+  clean: how do i know if meat is bad
+  must: spoil|smell|meat
+- q: konw if meta is bad
+  kind: sloppy
+  clean: how do i know if meat is bad
+  must: spoil|smell|meat
+- q: what do i do with poop when toulets dont work
+  kind: typo
+  clean: what do i do with poop when toilets dont work
+  must: latrine|waste|toilet|excreta|feces|outhouse|sanitation
+- q: wat do i do w poop when toilts dont work
+  kind: sloppy
+  clean: what do i do with poop when toilets dont work
+  must: latrine|waste|toilet|excreta|feces|outhouse|sanitation
+- q: how much water do i nesd per day for 6 people
+  kind: typo
+  clean: how much water do i need per day for 6 people
+  must: gallon|liter|litre|quart|per (person|day)
+- q: how muhc water do i ned per day for 6 ppl
+  kind: sloppy
+  clean: how much water do i need per day for 6 people
+  must: gallon|liter|litre|quart|per (person|day)
+- q: snkae bit my dog
+  kind: typo
+  clean: snake bit my dog
+  must: bite|snake|dog|venom
+- q: snakke bit my dog
+  kind: sloppy
+  clean: snake bit my dog
+  must: bite|snake|dog|venom
+- q: tooth ache realy bad no degtist
+  kind: typo
+  clean: tooth ache really bad no dentist
+  must: tooth|dental|abscess
+- q: tooth ache reaally bad no dentist
+  kind: sloppy
+  clean: tooth ache really bad no dentist
+  must: tooth|dental|abscess
+- q: kid swallowed sommething poisonkus
+  kind: typo
+  clean: kid swallowed something poisonous
+  must: poison|vomit|swallow|charcoal
+- q: kid swalllowed sometihng poisonous
+  kind: sloppy
+  clean: kid swallowed something poisonous
+  must: poison|vomit|swallow|charcoal
+- q: everyone is throweng up aftre dinner
+  kind: typo
+  clean: everyone is throwing up after dinner
+  must: food poison|vomit|diarrh|dehydrat|rehydrat
+- q: everyoe is throwing up after dinner
+  kind: sloppy
+  clean: everyone is throwing up after dinner
+  must: food poison|vomit|diarrh|dehydrat|rehydrat
+- q: smoke everywheer wildfiro coming
+  kind: typo
+  clean: smoke everywhere wildfire coming
+  must: fire|evacuat|smoke|wildfire
+- q: smoke everywhere wildfire cominng
+  kind: sloppy
+  clean: smoke everywhere wildfire coming
+  must: fire|evacuat|smoke|wildfire
+- q: the well pump quiit
+  kind: typo
+  clean: the well pump quit
+  must: pump|well
+- q: the wll pemp quit
+  kind: sloppy
+  clean: the well pump quit
+  must: pump|well
+- q: its 115 outsside and the ac ded
+  kind: typo
+  clean: its 115 outside and the ac died
+  must: heat|cool|shade|hydrat|water
+- q: its 115 ourside and the ac diad
+  kind: sloppy
+  clean: its 115 outside and the ac died
+  must: heat|cool|shade|hydrat|water
+- q: flosh flodo
+  kind: typo
+  clean: flash flood
+  must: flood
+- q: flush flood
+  kind: sloppy
+  clean: flash flood
+  must: flood
+- q: rooof is leakking bad
+  kind: typo
+  clean: roof is leaking bad
+  must: roof|leak|tarp|shingle|flashing
+- q: raof is leakign bad
+  kind: sloppy
+  clean: roof is leaking bad
+  must: roof|leak|tarp|shingle|flashing
+- q: piles frlze
+  kind: typo
+  clean: pipes froze
+  must: pipe|froze|freez|thaw
+- q: piipes froe
+  kind: sloppy
+  clean: pipes froze
+  must: pipe|froze|freez|thaw
+- q: wut do i do if sum1 stpos breathign
+  kind: typo
+  clean: wut do i do if sum1 stops breathing
+  must: breath|rescue|cpr|airway|mouth
+- q: wut do i do if sum1 stps breathiing
+  kind: sloppy
+  clean: wut do i do if sum1 stops breathing
+  must: breath|rescue|cpr|airway|mouth
+- q: how 2 make wtr safe 2 drink w bleach
+  kind: typo
+  clean: how 2 make watr safe 2 drink w bleach
+  must: bleach|chlorine|hypochlorite
+- q: how 2 make watr safe 2 drinnk w bleach
+  kind: sloppy
+  clean: how 2 make watr safe 2 drink w bleach
+  must: bleach|chlorine|hypochlorite
+- q: diarnea for 3 days and no doctor
+  kind: typo
+  clean: diarhea for 3 days and no doctor
+  must: diarrh|rehydrat|dehydrat
+- q: diarhee 4 3 days and no docor
+  kind: sloppy
+  clean: diarhea for 3 days and no doctor
+  must: diarrh|rehydrat|dehydrat
+- q: hypothemio teratment
+  kind: typo
+  clean: hypothemia treatment
+  must: hypotherm
+- q: hypohtemia treatmet
+  kind: sloppy
+  clean: hypothemia treatment
+  must: hypotherm
+- q: how to biud a log cafbin
+  kind: typo
+  clean: how to biuld a log cabbin
+  must: log
+- q: how 2 biuld a log cabbin
+  kind: sloppy
+  clean: how to biuld a log cabbin
+  must: log
+- q: tournoqet
+  kind: typo
+  clean: tourniqet
+  must: tourniquet
+- q: tourniqte
+  kind: sloppy
+  clean: tourniqet
+  must: tourniquet
+- q: how do i deliver a bzby
+  kind: typo
+  clean: how do i deliver a baby
+  must: baby|birth|deliver
+- q: how do i delier a bavy
+  kind: sloppy
+  clean: how do i deliver a baby
+  must: baby|birth|deliver
+- q: how do i maek sopa
+  kind: typo
+  clean: how do i make soap
+  must: soap|lye
+- q: mwke saop
+  kind: sloppy
+  clean: how do i make soap
+  must: soap|lye
+- q: how to can vugetables safelly
+  kind: typo
+  clean: how to can vegetables safely
+  must: canning|canner|jar|pressure
+- q: can veggetables safely
+  kind: sloppy
+  clean: how to can vegetables safely
+  must: canning|canner|jar|pressure
+- q: how do i riase chhickens for eggs
+  kind: typo
+  clean: how do i raise chickens for eggs
+  must: chicken|hen|poultry|egg
+- q: how do i raise chicekns 4 eggs
+  kind: sloppy
+  clean: how do i raise chickens for eggs
+  must: chicken|hen|poultry|egg
+- q: how do i grrow potatooes
+  kind: typo
+  clean: how do i grow potatoes
+  must: potato
+- q: how do i griw ptatoes
+  kind: sloppy
+  clean: how do i grow potatoes
+  must: potato
+- q: what can i gdow in arizona in sammer
+  kind: typo
+  clean: what can i grow in arizona in summer
+  must: arizona|desert|summer|heat|plant|garden
+- q: wat can i grow in arizona in suhmer
+  kind: sloppy
+  clean: what can i grow in arizona in summer
+  must: arizona|desert|summer|heat|plant|garden
+- q: how do i make a soler sill
+  kind: typo
+  clean: how do i make a solar still
+  must: still
+- q: mame a solar still
+  kind: sloppy
+  clean: how do i make a solar still
+  must: still
+- q: how do i sharlen a knlfe
+  kind: typo
+  clean: how do i sharpen a knife
+  must: sharpen|whetstone|stone|edge|hone
+- q: how do i shharpen a knief
+  kind: sloppy
+  clean: how do i sharpen a knife
+  must: sharpen|whetstone|stone|edge|hone
+- q: how to tie a knit that wot slip
+  kind: typo
+  clean: how to tie a knot that wont slip
+  must: knot|bowline|hitch
+- q: tie a knot that woont slep
+  kind: sloppy
+  clean: how to tie a knot that wont slip
+  must: knot|bowline|hitch
+- q: how do i signal a ppane
+  kind: typo
+  clean: how do i signal a plane
+  must: signal|aircraft|mirror|ground.to.air
+- q: how do i signal a plnae
+  kind: sloppy
+  clean: how do i signal a plane
+  must: signal|aircraft|mirror|ground.to.air
+- q: how do i use a compaxs and map
+  kind: typo
+  clean: how do i use a compass and map
+  must: compass|azimuth|bearing|map
+- q: use a compiss and map
+  kind: sloppy
+  clean: how do i use a compass and map
+  must: compass|azimuth|bearing|map
+- q: how to makke carcoal
+  kind: typo
+  clean: how to make charcoal
+  must: charcoal
+- q: how 2 make charcoxl
+  kind: sloppy
+  clean: how to make charcoal
+  must: charcoal
+- q: how do i build a roit celar
+  kind: typo
+  clean: how do i build a root cellar
+  must: cellar|root|storage
+- q: how do i biild a roat cellar
+  kind: sloppy
+  clean: how do i build a root cellar
+  must: cellar|root|storage
+- q: how to make a rocket sove
+  kind: typo
+  clean: how to make a rocket stove
+  must: stove
+- q: how 2 mke a rocket stoev
+  kind: sloppy
+  clean: how to make a rocket stove
+  must: stove
+- q: how do i wiire a soar panel to a battery
+  kind: typo
+  clean: how do i wire a solar panel to a battery
+  must: solar|panel|charge controller|batter
+- q: how do i wire a solor panel 2 a battery
+  kind: sloppy
+  clean: how do i wire a solar panel to a battery
+  must: solar|panel|charge controller|batter
+- q: generator safrty
+  kind: typo
+  clean: generator safety
+  must: generator|carbon monoxide|exhaust|backfeed
+- q: generaor safetty
+  kind: sloppy
+  clean: generator safety
+  must: generator|carbon monoxide|exhaust|backfeed
+- q: how do i set a snare for raabbits
+  kind: typo
+  clean: how do i set a snare for rabbits
+  must: snare
+- q: set a snnare for raabbits
+  kind: sloppy
+  clean: how do i set a snare for rabbits
+  must: snare
+- q: how to tan a hde
+  kind: typo
+  clean: how to tan a hide
+  must: tan|hide|skin
+- q: how 2 tan a hdie
+  kind: sloppy
+  clean: how to tan a hide
+  must: tan|hide|skin
+- q: how do i finnd north without a compass
+  kind: typo
+  clean: how do i find north without a compass
+  must: north|shadow|star|sun|watch
+- q: how do i find noth w/o a compasss
+  kind: sloppy
+  clean: how do i find north without a compass
+  must: north|shadow|star|sun|watch
+- q: how to build an outhoouse
+  kind: typo
+  clean: how to build an outhouse
+  must: latrine|outhouse|privy|pit
+- q: build an outthouse
+  kind: sloppy
+  clean: how to build an outhouse
+  must: latrine|outhouse|privy|pit
+- q: how to make a water filter from sand and chacroal
+  kind: typo
+  clean: how to make a water filter from sand and charcoal
+  must: filter|sand|charcoal
+- q: mwke a water filter from sand and charcoal
+  kind: sloppy
+  clean: how to make a water filter from sand and charcoal
+  must: filter|sand|charcoal
+- q: is this musrhoom saffe to eat
+  kind: typo
+  clean: is this mushroom safe to eat
+  must: mushroom|fungi|edib
+- q: is this musrhoom safo to eat
+  kind: sloppy
+  clean: is this mushroom safe to eat
+  must: mushroom|fungi|edib
+- q: how do i dry met into jery
+  kind: typo
+  clean: how do i dry meat into jerky
+  must: jerky|dry|drying|smok
+- q: dry maet into jrky
+  kind: sloppy
+  clean: how do i dry meat into jerky
+  must: jerky|dry|drying|smok
+- q: how to stithc a cut
+  kind: typo
+  clean: how to stitch a cut
+  must: sutur|stitch|wound|clos
+- q: how to stetch a cut
+  kind: sloppy
+  clean: how to stitch a cut
+  must: sutur|stitch|wound|clos
+- q: how do i build a chickdn caop
+  kind: typo
+  clean: how do I build a chicken coop
+  must: coop|poultry|hen house
+- q: build a chicuen coop
+  kind: sloppy
+  clean: how do I build a chicken coop
+  must: coop|poultry|hen house
+- q: how much spcae do chickwns need
+  kind: typo
+  clean: how much space do chickens need
+  must: sq|square|space|perch
+- q: how mucch space do chickens need
+  kind: sloppy
+  clean: how much space do chickens need
+  must: sq|square|space|perch
+- q: how do i save seds from sqquash
+  kind: typo
+  clean: how do I save seeds from squash
+  must: seed
+- q: save seeds from squash
+  kind: sloppy
+  clean: how do I save seeds from squash
+  must: seed
+- q: my well watre smells like sulfur
+  kind: typo
+  clean: my well water smells like sulfur
+  must: sulfide|rotten egg
+- q: my wall water smells like sulfur
+  kind: sloppy
+  clean: my well water smells like sulfur
+  must: sulfide|rotten egg
+- q: the grid just shtu down what do i do
+  kind: typo
+  clean: the grid just shut down what do I do
+  must: power
+- q: the grid just shut dwn what do i do
+  kind: sloppy
+  clean: the grid just shut down what do I do
+  must: power
+- q: i neid to get out of the ciity
+  kind: typo
+  clean: I need to get out of the city
+  must: evacuat
+- q: i need 2 get out of the citty
+  kind: sloppy
+  clean: I need to get out of the city
+  must: evacuat
+- q: my dad fell off a laddder and hurt his back
+  kind: typo
+  clean: my dad fell off a ladder and hurt his back
+  must: spin|neck|back
+- q: my dad fell off a ladder and hurt his buck
+  kind: sloppy
+  clean: my dad fell off a ladder and hurt his back
+  must: spin|neck|back
+- q: how do i build a shelfer in the deseert
+  kind: typo
+  clean: how do I build a shelter in the desert
+  must: desert|shade|arid|sand
+- q: build a sholter in the dezert
+  kind: sloppy
+  clean: how do I build a shelter in the desert
+  must: desert|shade|arid|sand
+- q: my car battery is deod and i have no jumper cables
+  kind: typo
+  clean: my car battery is dead and I have no jumper cables
+  must: jump|push|bump|booster|battery
+- q: my car battery is dead and i have no juhper cables
+  kind: sloppy
+  clean: my car battery is dead and I have no jumper cables
+  must: jump|push|bump|booster|battery
+- q: how do i use a jukp starter pzck
+  kind: typo
+  clean: how do I use a jump starter pack
+  must: jump|clamp|booster
+- q: use a jup starter pack
+  kind: sloppy
+  clean: how do I use a jump starter pack
+  must: jump|clamp|booster
+- q: can i push stirt an automatic
+  kind: typo
+  clean: can I push start an automatic
+  must: push|automatic|bump|tow
+- q: pueh sart an automatic
+  kind: sloppy
+  clean: can I push start an automatic
+  must: push|automatic|bump|tow
+- q: my key fob is deead how do i sgart the car
+  kind: typo
+  clean: my key fob is dead how do I start the car
+  must: fob|electronic key|smart key|start button|engine switch
+- q: my key fob is dead how do i statt the car
+  kind: sloppy
+  clean: my key fob is dead how do I start the car
+  must: fob|electronic key|smart key|start button|engine switch
+- q: how loong will fkod last in the freezer without power
+  kind: typo
+  clean: how long will food last in the freezer without power
+  must: freez|thaw|hours
+- q: how long will food last in the freezre w/o power
+  kind: sloppy
+  clean: how long will food last in the freezer without power
+  must: freez|thaw|hours
+- q: how do i keep my fridge codl during a poower outage
+  kind: typo
+  clean: how do I keep my fridge cold during a power outage
+  must: refrigerat|fridge|freez|outage|ice
+- q: keep my fridge cold during a powwer outage
+  kind: sloppy
+  clean: how do I keep my fridge cold during a power outage
+  must: refrigerat|fridge|freez|outage|ice
+- q: can i put dry ice in my froezer
+  kind: typo
+  clean: can I put dry ice in my freezer
+  must: dry ice
+- q: can i put dry ice in my freezor
+  kind: sloppy
+  clean: can I put dry ice in my freezer
+  must: dry ice
+- q: how do i make a clay pot coolr
+  kind: typo
+  clean: how do I make a clay pot cooler
+  must: clay|pot|evaporat|zeer
+- q: maka a clay pot cooller
+  kind: sloppy
+  clean: how do I make a clay pot cooler
+  must: clay|pot|evaporat|zeer
+- q: everythiing is wet how do i starrt a fire
+  kind: typo
+  clean: everything is wet how do I start a fire
+  must: wet|rain|damp|dry
+- q: everythong is wet how do i start a fire
+  kind: sloppy
+  clean: everything is wet how do I start a fire
+  must: wet|rain|damp|dry
+- q: how do i starrt a fire in the ruin
+  kind: typo
+  clean: how do I start a fire in the rain
+  must: rain|wet|damp
+- q: stat a fie in the rain
+  kind: sloppy
+  clean: how do I start a fire in the rain
+  must: rain|wet|damp
+- q: how do i reender lard
+  kind: typo
+  clean: how do I render lard
+  must: lard|render
+- q: how do i rnder lard
+  kind: sloppy
+  clean: how do I render lard
+  must: lard|render
+- q: how do i moke tallow from bef fat
+  kind: typo
+  clean: how do I make tallow from beef fat
+  must: tallow|render|suet
+- q: how do i make tallw from bef fat
+  kind: sloppy
+  clean: how do I make tallow from beef fat
+  must: tallow|render|suet
+- q: how do i curu bacon at home
+  kind: typo
+  clean: how do I cure bacon at home
+  must: cure|curing|bacon|salt
+- q: cure baacon at homme
+  kind: sloppy
+  clean: how do I cure bacon at home
+  must: cure|curing|bacon|salt
+- q: how do i koep chicken water from freezing witthout electricity
+  kind: typo
+  clean: how do I keep chicken water from freezing without electricity
+  must: water|freez|poultry|chicken|fowl
+- q: keep chicken water from freezijg w/o electricity
+  kind: sloppy
+  clean: how do I keep chicken water from freezing without electricity
+  must: water|freez|poultry|chicken|fowl
+- q: how do i heat my house with a wood stoev when the powdr is out
+  kind: typo
+  clean: how do I heat my house with a wood stove when the power is out
+  must: stove|wood|heat
+- q: how do i heat my house with a woood stove when the powre is out
+  kind: sloppy
+  clean: how do I heat my house with a wood stove when the power is out
+  must: stove|wood|heat
+- q: how do i build a rooot ceellar
+  kind: typo
+  clean: how do I build a root cellar
+  must: root cellar|cellar|storage
+- q: builld a root cellar
+  kind: sloppy
+  clean: how do I build a root cellar
+  must: root cellar|cellar|storage
+- q: how do i mke a bucket toileet
+  kind: typo
+  clean: how do I make a bucket toilet
+  must: toilet|latrine|bucket|privy|excreta|feces
+- q: how do i make a bucket tiolet
+  kind: sloppy
+  clean: how do I make a bucket toilet
+  must: toilet|latrine|bucket|privy|excreta|feces
+- q: how do i raies meat rabits
+  kind: typo
+  clean: how do I raise meat rabbits
+  must: rabbit
+- q: how do i rise meat rabbits
+  kind: sloppy
+  clean: how do I raise meat rabbits
+  must: rabbit
+- q: how do i build a rockft mass heater
+  kind: typo
+  clean: how do I build a rocket mass heater
+  must: rocket|heater|stove|mass
+- q: boild a rocket mass heater
+  kind: sloppy
+  clean: how do I build a rocket mass heater
+  must: rocket|heater|stove|mass
+- q: how do i collect reinwater
+  kind: typo
+  clean: how do I collect rainwater
+  must: rain|catchment|cistern|gutter|roof
+- q: clolect rainwater
+  kind: sloppy
+  clean: how do I collect rainwater
+  must: rain|catchment|cistern|gutter|roof
+- q: how do i get water from my wfll without power
+  kind: typo
+  clean: how do I get water from my well without power
+  must: well|pump|bucket
+- q: get water from my woll w/o poower
+  kind: sloppy
+  clean: how do I get water from my well without power
+  must: well|pump|bucket
+- q: the power has ben out for a wek what should i do
+  kind: typo
+  clean: the power has been out for a week what should I do
+  must: power|outage|electric
+- q: the power has been out 4 a week what should i do
+  kind: sloppy
+  clean: the power has been out for a week what should I do
+  must: power|outage|electric
+- q: how do i stay waarm sleeping outside in the cpld
+  kind: typo
+  clean: how do I stay warm sleeping outside in the cold
+  must: sleep|warm|cold|bag|insulat
+- q: stay warm sleping outside in the clod
+  kind: sloppy
+  clean: how do I stay warm sleeping outside in the cold
+  must: sleep|warm|cold|bag|insulat
+- q: how lnog will a geenrator run on a gallon of gas
+  kind: typo
+  clean: how long will a generator run on a gallon of gas
+  must: generator|fuel|gas|gallon
+- q: how long will a geneator run on a galllon of gas
+  kind: sloppy
+  clean: how long will a generator run on a gallon of gas
+  must: generator|fuel|gas|gallon
+- q: how do i bild an earthbeg shelter
+  kind: typo
+  clean: how do I build an earthbag shelter
+  must: earth|bag|shelter|wall|dome
+- q: how do i build an earthbag shlter
+  kind: sloppy
+  clean: how do I build an earthbag shelter
+  must: earth|bag|shelter|wall|dome
+- q: how do i tan a deeer hidi
+  kind: typo
+  clean: how do I tan a deer hide
+  must: hide|tan|skin|leather
+- q: how do i tan a deer hie
+  kind: sloppy
+  clean: how do I tan a deer hide
+  must: hide|tan|skin|leather
+- q: how mnay minutes should water biil before i can drink it
+  kind: typo
+  clean: how many minutes should water boil before I can drink it
+  sources: &id001
+  - Purifying Water During an Emergency
+  - Safe Water School
+  - Water Treatment
+  - FM 21-10
+  - Giardia
+- q: how many minutes should watter boil b4 i can drik it
+  kind: sloppy
+  clean: how many minutes should water boil before I can drink it
+  sources: *id001
+- q: how mnay drops of bleach for a gallon of drinking water
+  kind: typo
+  clean: how many drops of bleach for a gallon of drinking water
+  sources: &id002
+  - Purifying Water During an Emergency
+  - Water Treatment
+  - FM 21-10
+  - A Guide to Food Storage for Emergencies
+- q: how maany drops of bleach 4 a gallon of drinking wuter
+  kind: sloppy
+  clean: how many drops of bleach for a gallon of drinking water
+  sources: *id002
+- q: is giarrdia killed by chlorinne
+  kind: typo
+  clean: is giardia killed by chlorine
+  sources: &id003
+  - Giardia
+  - Safe Water School
+  - Special operations forces medical handbook
+- q: is giardiia killed by chlorine
+  kind: sloppy
+  clean: is giardia killed by chlorine
+  sources: *id003
+- q: how does a hoome watr distiller work
+  kind: typo
+  clean: how does a home water distiller work
+  sources: &id004
+  - Distillation For Home Water Treatment
+  - Drinking Water Still
+  - Water Treatment
+- q: how does a home water disfiller work
+  kind: sloppy
+  clean: how does a home water distiller work
+  sources: *id004
+- q: what plants tell me there is groundwxter nearbby
+  kind: typo
+  clean: what plants tell me there is groundwater nearby
+  sources: &id005
+  - Plants as Indicator of Ground Water
+  - Well-Drilling Operations
+- q: wat plants tell me there is groundwater nearrby
+  kind: sloppy
+  clean: what plants tell me there is groundwater nearby
+  sources: *id005
+- q: how do i store wator long term in barrels
+  kind: typo
+  clean: how do I store water long term in barrels
+  sources: &id006
+  - Water
+  - Water Treatment
+  - Safe Water School
+  - Nuclear War Survival Skills
+  - FEMA IS 22
+- q: store waer long term in burrels
+  kind: sloppy
+  clean: how do I store water long term in barrels
+  sources: *id006
+- q: can i make seawater drnkable
+  kind: typo
+  clean: can I make seawater drinkable
+  sources: &id007
+  - Distillation For Home Water Treatment
+  - Drinking Water Still
+  - Water
+- q: make seawater drankable
+  kind: sloppy
+  clean: can I make seawater drinkable
+  sources: *id007
+- q: there is bliod sputing from his arm what do i do
+  kind: typo
+  clean: there is blood spurting from his arm what do I do
+  sources: &id008
+  - FM 21-11
+  - First Aid
+  - Wilderness Medicine
+  - Emergency War Surgery
+  - Where there is no Doctor
+  - Survival and Austere Medicine
+- q: there is blod spurtting from his arm wat do i do
+  kind: sloppy
+  clean: there is blood spurting from his arm what do I do
+  sources: *id008
+- q: when should a tounriquet be usd and how long can it stay on
+  kind: typo
+  clean: when should a tourniquet be used and how long can it stay on
+  sources: &id009
+  - FM 21-11
+  - First Aid
+  - Emergency War Surgery
+  - Wilderness Medicine
+  - Survival and Austere Medicine
+- q: when should a tourniquet be usrd and how long can it sray on
+  kind: sloppy
+  clean: when should a tourniquet be used and how long can it stay on
+  sources: *id009
+- q: my toddler swalloweed something and can't breathu
+  kind: typo
+  clean: my toddler swallowed something and can't breathe
+  sources: &id010
+  - FM 21-11
+  - First Aid
+  - Where there is no Doctor
+  - Wilderness Medicine
+- q: my toddler swallowed something and cunt breathe
+  kind: sloppy
+  clean: my toddler swallowed something and can't breathe
+  sources: *id010
+- q: signs of heat strooke vfrsus heat exhaustion
+  kind: typo
+  clean: signs of heat stroke versus heat exhaustion
+  sources: &id011
+  - FM 21-11
+  - FM 21-10
+  - First Aid
+  - Wilderness Medicine
+  - Where there is no Doctor
+  - Special operations forces medical handbook
+- q: signs of heat stroke vorsus hoat exhaustion
+  kind: sloppy
+  clean: signs of heat stroke versus heat exhaustion
+  sources: *id011
+- q: what do i do for a rattkesnake bie
+  kind: typo
+  clean: what do I do for a rattlesnake bite
+  sources: &id012
+  - FM 21-11
+  - First Aid
+  - Wilderness Medicine
+  - Where there is no Doctor
+  - Survival and Austere Medicine
+  - FM 3-05.70
+- q: wat do i do for a ratttlesnake bite
+  kind: sloppy
+  clean: what do I do for a rattlesnake bite
+  sources: *id012
+- q: how do i closi a deep cut without going to a hospetal
+  kind: typo
+  clean: how do I close a deep cut without going to a hospital
+  sources: &id013
+  - Wound Closure Manual
+  - Where there is no Doctor
+  - Survival and Austere Medicine
+  - Emergency War Surgery
+  - Wilderness Medicine
+- q: cose a depe cut w/o going 2 a hospital
+  kind: sloppy
+  clean: how do I close a deep cut without going to a hospital
+  sources: *id013
+- q: how do i knw if a wound is infacted
+  kind: typo
+  clean: how do I know if a wound is infected
+  sources: &id014
+  - Where there is no Doctor
+  - Wound Closure Manual
+  - Wilderness Medicine
+  - Survival and Austere Medicine
+  - First Aid
+  - FM 21-11
+- q: how do i know if a wlund is infucted
+  kind: sloppy
+  clean: how do I know if a wound is infected
+  sources: *id014
+- q: how do i splknt a brokon forearm
+  kind: typo
+  clean: how do I splint a broken forearm
+  sources: &id015
+  - FM 21-11
+  - First Aid
+  - Wilderness Medicine
+  - Where there is no Doctor
+  - Hospital Corpsman
+- q: how do i spplint a broken forearm
+  kind: sloppy
+  clean: how do I splint a broken forearm
+  sources: *id015
+- q: what do i do for a bad bun
+  kind: typo
+  clean: what do I do for a bad burn
+  sources: &id016
+  - FM 21-11
+  - First Aid
+  - Wilderness Medicine
+  - Where there is no Doctor
+  - Emergency War Surgery
+  - Survival and Austere Medicine
+  - Where Women Have No Doctor
+- q: 4 a bad bunr
+  kind: sloppy
+  clean: what do I do for a bad burn
+  sources: *id016
+- q: how do i mix an oral rehydration dronk for diarrhea
+  kind: typo
+  clean: how do I mix an oral rehydration drink for diarrhea
+  sources: &id017
+  - Where there is no Doctor
+  - Survival and Austere Medicine
+  - Wilderness Medicine
+- q: mix an oral rehydratoin drink 4 diarrhea
+  kind: sloppy
+  clean: how do I mix an oral rehydration drink for diarrhea
+  sources: *id017
+- q: my tooth is abscessed and there is no dentidt
+  kind: typo
+  clean: my tooth is abscessed and there is no dentist
+  sources: &id018
+  - Where There is No Dentist
+- q: my toooth is abscessed and there is no deentist
+  kind: sloppy
+  clean: my tooth is abscessed and there is no dentist
+  sources: *id018
+- q: the bby is coming and we can't get to a hodpital
+  kind: typo
+  clean: the baby is coming and we can't get to a hospital
+  sources: &id019
+  - A Book for Midwives
+  - Where there is no Doctor
+  - Survival and Austere Medicine
+- q: the bby is coming and we cant get 2 a hospittal
+  kind: sloppy
+  clean: the baby is coming and we can't get to a hospital
+  sources: *id019
+- q: how muh ibuprofan is safe for an adult
+  kind: typo
+  clean: how much ibuprofen is safe for an adult
+  sources: &id020
+  - Where there is no Doctor
+  - Survival and Austere Medicine
+  - Wilderness Medicine
+  - Personal Wilderness Medical Kit
+- q: how much ibuprofen is safe 4 an aduult
+  kind: sloppy
+  clean: how much ibuprofen is safe for an adult
+  sources: *id020
+- q: how do i carry someoen who can't wlk
+  kind: typo
+  clean: how do I carry someone who can't walk
+  sources: &id021
+  - FM 21-11
+  - First Aid
+  - Wilderness Medicine
+  - Hospital Corpsman
+- q: cerry sum1 who cat walk
+  kind: sloppy
+  clean: how do I carry someone who can't walk
+  sources: *id021
+- q: what gous in a wilderness firsst aid kit
+  kind: typo
+  clean: what goes in a wilderness first aid kit
+  sources: &id022
+  - Personal Wilderness Medical Kit
+  - Wilderness Medicine
+  - Survival and Austere Medicine
+- q: wat goes in a wilderess first aid kit
+  kind: sloppy
+  clean: what goes in a wilderness first aid kit
+  sources: *id022
+- q: how far from camp should the latrini be
+  kind: typo
+  clean: how far from camp should the latrine be
+  sources: &id023
+  - FM 21-10
+- q: how far from camp should the laatrine be
+  kind: sloppy
+  clean: how far from camp should the latrine be
+  sources: *id023
+- q: how do we keep flids and ruts out of camp
+  kind: typo
+  clean: how do we keep flies and rats out of camp
+  sources: &id024
+  - FM 21-10
+- q: keap flies and rats out of camp
+  kind: sloppy
+  clean: how do we keep flies and rats out of camp
+  sources: *id024
+- q: how lung do i process green beans in a pressuer canner
+  kind: typo
+  clean: how long do I process green beans in a pressure canner
+  sources: &id025
+  - USDA Complete Guide To Home Canning
+  - Complete Guide to Home Canning
+  - USDA Guide to Home Canning
+  - Canning Food
+- q: how long do i process green beans in a pressuru canner
+  kind: sloppy
+  clean: how long do I process green beans in a pressure canner
+  sources: *id025
+- q: is it safe to watre bah can tomatoes
+  kind: typo
+  clean: is it safe to water bath can tomatoes
+  sources: &id026
+  - USDA Complete Guide To Home Canning
+  - Complete Guide to Home Canning
+  - USDA Guide to Home Canning
+  - Canning Food
+- q: water bth can tomatoes
+  kind: sloppy
+  clean: is it safe to water bath can tomatoes
+  sources: *id026
+- q: how do i dry furit without electtricity
+  kind: typo
+  clean: how do I dry fruit without electricity
+  sources: &id027
+  - 'Preserving Food: Drying Fruits and Vegetables'
+  - Small Scale Food Drying
+  - Solar Dehydrator
+- q: dry fruet without electricity
+  kind: sloppy
+  clean: how do I dry fruit without electricity
+  sources: *id027
+- q: how do i salt and smoke fish so it keps
+  kind: typo
+  clean: how do I salt and smoke fish so it keeps
+  sources: &id028
+  - Preservation of Fish and Meat
+  - USDA Guide to Home Canning
+- q: sakt and smoke fish so it kdeps
+  kind: sloppy
+  clean: how do I salt and smoke fish so it keeps
+  sources: *id028
+- q: how do i mkae sauerkraut
+  kind: typo
+  clean: how do I make sauerkraut
+  sources: &id029
+  - Fermenting Guide
+  - Traditional fermented food
+  - USDA Complete Guide To Home Canning
+  - Complete Guide to Home Canning
+  - USDA Guide to Home Canning
+- q: maake saauerkraut
+  kind: sloppy
+  clean: how do I make sauerkraut
+  sources: *id029
+- q: how do i bake bred in a dutch oven ovir coals
+  kind: typo
+  clean: how do I bake bread in a dutch oven over coals
+  sources: &id030
+  - Dutch oven cookbook
+  - Dutch Oven Grill BBQ
+  - Camping Recipes
+  - Philmont Trail Cookbook
+- q: bake bread in a dutch oven ovir coals
+  kind: sloppy
+  clean: how do I bake bread in a dutch oven over coals
+  sources: *id030
+- q: how do i tie a boline
+  kind: typo
+  clean: how do I tie a bowline
+  sources: &id031
+  - Knots
+  - Handbook of Knots
+  - Encyclopedia of Knots
+  - Pioneering Knots
+- q: tie a bowoine
+  kind: sloppy
+  clean: how do I tie a bowline
+  sources: *id031
+- q: what lashing do i use to jon two poles at a right angle
+  kind: typo
+  clean: what lashing do I use to join two poles at a right angle
+  sources: &id032
+  - Pioneering Knots and Lashings
+  - Knots, Splices
+  - Handbook of Knots
+  - Encyclopedia of Knots
+- q: wat lashing do i use to jin two poles at a right angle
+  kind: sloppy
+  clean: what lashing do I use to join two poles at a right angle
+  sources: *id032
+- q: how do i spice an eye in a rkpe
+  kind: typo
+  clean: how do I splice an eye in a rope
+  sources: &id033
+  - Handbook of Knots and Splices
+  - Knots, Splices
+  - Encyclopedia of Knots
+- q: how do i spliice an eye in a rpoe
+  kind: sloppy
+  clean: how do I splice an eye in a rope
+  sources: *id033
+- q: how do i lay out a foundatoon sqaure
+  kind: typo
+  clean: how do I lay out a foundation square
+  sources: &id034
+  - Audels Carpenters
+- q: how do i lay out a foudnation square
+  kind: sloppy
+  clean: how do I lay out a foundation square
+  sources: *id034
+- q: how do i celar a clogged drain lie
+  kind: typo
+  clean: how do I clear a clogged drain line
+  sources: &id035
+  - Us Army Plumbing Vi Clear Waste
+  - Utilitiesman
+- q: how do i claar a clogged drain lina
+  kind: sloppy
+  clean: how do I clear a clogged drain line
+  sources: *id035
+- q: how do i fix a leakinng fajcet valve
+  kind: typo
+  clean: how do I fix a leaking faucet valve
+  sources: &id036
+  - Us Army Plumbing VRepair Valve
+  - Us Army Plumbing Pipe fitting Sewerage
+- q: fix a leeaking faucet valve
+  kind: sloppy
+  clean: how do I fix a leaking faucet valve
+  sources: *id036
+- q: how do i sploce two electrical wirres properly
+  kind: typo
+  clean: how do I splice two electrical wires properly
+  sources: &id037
+  - Naval Electricity and Electronics
+- q: splice two electrical wures prroperly
+  kind: sloppy
+  clean: how do I splice two electrical wires properly
+  sources: *id037
+- q: what sixe wire do i need for a gievn current
+  kind: typo
+  clean: what size wire do I need for a given current
+  sources: &id038
+  - Naval Electricity and Electronics
+- q: what siize wrie do i need 4 a given current
+  kind: sloppy
+  clean: what size wire do I need for a given current
+  sources: *id038
+- q: why is orthudoxy not bornig according to chesterton
+  kind: typo
+  clean: why is orthodoxy not boring according to Chesterton
+  sources: &id039
+  - 'Chesterton: Orthodoxy'
+- q: why is othodoxy not boring acording 2 chesterton
+  kind: sloppy
+  clean: why is orthodoxy not boring according to Chesterton
+  sources: *id039
+- q: a medittaion on the blessed virgn for the month of may
+  kind: typo
+  clean: a meditation on the Blessed Virgin for the month of May
+  sources: &id040
+  - 'Francis: The Month of Mary'
+- q: a meditation on the bleessed virgin 4 the month of may
+  kind: sloppy
+  clean: a meditation on the Blessed Virgin for the month of May
+  sources: *id040
+- q: what does plotinus tesch about the one and the sol
+  kind: typo
+  clean: what does Plotinus teach about the One and the soul
+  sources: &id041
+  - Plotinus
+- q: what does plootinus teeach about the one and the soul
+  kind: sloppy
+  clean: what does Plotinus teach about the One and the soul
+  sources: *id041
+- q: what does hume argie about cause and effect
+  kind: typo
+  clean: what does Hume argue about cause and effect
+  sources: &id042
+  - 'Hume: A Treatise'
+- q: wat does hume arue about cauuse and effect
+  kind: sloppy
+  clean: what does Hume argue about cause and effect
+  sources: *id042
+- q: make water safe to drink
+  kind: hand
+  clean: how do I purify water
+  must: boil|iodine|chlorine|bleach|purif
+- q: purfy watr
+  kind: hand
+  clean: how do I purify water
+  must: boil|iodine|chlorine|bleach|purif
+- q: burnt my hand bad wat do i put on it
+  kind: hand
+  clean: how do I treat a burn
+  must: burn
+- q: burn on arm blistering what do
+  kind: hand
+  clean: how do I treat a burn
+  must: burn
+- q: no lighter no matches need fire
+  kind: hand
+  clean: how do I start a fire without matches
+  must: bow.?drill|flint|lens|friction|spark|fire.?plow|battery
+- q: start fire w/o matchs
+  kind: hand
+  clean: how do I start a fire without matches
+  must: bow.?drill|flint|lens|friction|spark|fire.?plow|battery
+- q: broke arm how splint it
+  kind: hand
+  clean: how do I splint a broken arm
+  must: arm|sling|forearm|wrist
+- q: arm is broke make a splint
+  kind: hand
+  clean: how do I splint a broken arm
+  must: arm|sling|forearm|wrist
+- q: just shot a deer now what do i do with it
+  kind: hand
+  clean: how do I field dress a deer
+  must: deer|carcass|field dress|gut
+- q: gutting a deer how
+  kind: hand
+  clean: how do I field dress a deer
+  must: deer|carcass|field dress|gut
+- q: hes choking cant breath
+  kind: hand
+  clean: someone is choking
+  must: thrust|obstruct|airway|heimlich|back blows|choking (victim|person|casualty)
+- q: CHOKING HELP
+  kind: hand
+  clean: someone is choking
+  must: thrust|obstruct|airway|heimlich|back blows|choking (victim|person|casualty)
+- q: kid burning up 104 temp
+  kind: hand
+  clean: my kid has a fever of 104 what do i do
+  must: fever
+- q: son has 104 fever wat do i do
+  kind: hand
+  clean: my kid has a fever of 104 what do i do
+  must: fever
+- q: got bit by a rattler
+  kind: hand
+  clean: rattlesnake bite what now
+  must: bite|snakebite|venom
+- q: snake bit me on the leg its a rattlesnake
+  kind: hand
+  clean: rattlesnake bite what now
+  must: bite|snakebite|venom
+- q: cant stop the bleeding
+  kind: hand
+  clean: bleeding wont stop
+  must: pressure|bleed|tourniquet
+- q: blood everywhere wont stop
+  kind: hand
+  clean: bleeding wont stop
+  must: pressure|bleed|tourniquet
+- q: hes not breathing
+  kind: hand
+  clean: not breathing
+  must: breath|rescue|cpr|airway|mouth
+- q: she stopped breathing what do i do
+  kind: hand
+  clean: not breathing
+  must: breath|rescue|cpr|airway|mouth
+- q: ankle might be broken cant walk on it
+  kind: hand
+  clean: i think i broke my ankle
+  must: ankle|fracture|sprain|splint
+- q: twisted ankle maybe broke
+  kind: hand
+  clean: i think i broke my ankle
+  must: ankle|fracture|sprain|splint
+- q: smells like gas in my house
+  kind: hand
+  clean: theres a gas smell in the house
+  must: gas|leak|valve|ventilat
+- q: house smells like propane
+  kind: hand
+  clean: theres a gas smell in the house
+  must: gas|leak|valve|ventilat
+- q: soaked and freezing shaking bad
+  kind: hand
+  clean: im cold and wet and cant stop shivering
+  must: hypotherm|cold|warm|shiver
+- q: wet cold shivering cant warm up
+  kind: hand
+  clean: im cold and wet and cant stop shivering
+  must: hypotherm|cold|warm|shiver
+- q: im lost in the forest its dark
+  kind: hand
+  clean: lost in the woods at night
+  must: lost|shelter|stay|signal|fire|night
+- q: got lost hiking its getting dark
+  kind: hand
+  clean: lost in the woods at night
+  must: lost|shelter|stay|signal|fire|night
+- q: no power for days food going bad
+  kind: hand
+  clean: power is out for a week how do i keep food from spoiling
+  must: refrigerat|freezer|spoil|cool|preserv|ice|perishable
+- q: how keep food from spoilin no electricity
+  kind: hand
+  clean: power is out for a week how do i keep food from spoiling
+  must: refrigerat|freezer|spoil|cool|preserv|ice|perishable
+- q: pond water is green safe?
+  kind: hand
+  clean: water looks green can i drink it
+  must: purif|boil|filter|algae|treat|disinfect
+- q: green water ok to drink
+  kind: hand
+  clean: water looks green can i drink it
+  must: purif|boil|filter|algae|treat|disinfect
+- q: toilet dont work where do we poop
+  kind: hand
+  clean: what do i do with poop when toilets dont work
+  must: latrine|waste|toilet|excreta|feces|outhouse|sanitation
+- q: no plumbing what about human waste
+  kind: hand
+  clean: what do i do with poop when toilets dont work
+  must: latrine|waste|toilet|excreta|feces|outhouse|sanitation
+- q: my pipes are frozen
+  kind: hand
+  clean: pipes froze
+  must: pipe|froze|freez|thaw
+- q: water pipe frozen no water coming out
+  kind: hand
+  clean: pipes froze
+  must: pipe|froze|freez|thaw
+- q: wife having baby now no doctor
+  kind: hand
+  clean: how do i deliver a baby
+  must: baby|birth|deliver
+- q: baby coming fast how do i help deliver
+  kind: hand
+  clean: how do i deliver a baby
+  must: baby|birth|deliver
+- q: homemade soap how
+  kind: hand
+  clean: how do i make soap
+  must: soap|lye
+- q: make soap from lye and fat
+  kind: hand
+  clean: how do i make soap
+  must: soap|lye
+- q: canning veggies safe way
+  kind: hand
+  clean: how to can vegetables safely
+  must: canning|canner|jar|pressure
+- q: how 2 can vegtables
+  kind: hand
+  clean: how to can vegetables safely
+  must: canning|canner|jar|pressure
+- q: planting potatos
+  kind: hand
+  clean: how do i grow potatoes
+  must: potato
+- q: grow taters
+  kind: hand
+  clean: how do i grow potatoes
+  must: potato
+- q: solar still how to make 1
+  kind: hand
+  clean: how do i make a solar still
+  must: still
+- q: get water with plastic sheet in the sun
+  kind: hand
+  clean: how do i make a solar still
+  must: still
+- q: knife is dull how sharpen
+  kind: hand
+  clean: how do i sharpen a knife
+  must: sharpen|whetstone|stone|edge|hone
+- q: sharpen knife on a stone
+  kind: hand
+  clean: how do i sharpen a knife
+  must: sharpen|whetstone|stone|edge|hone
+- q: how to get a planes attention
+  kind: hand
+  clean: how do i signal a plane
+  must: signal|aircraft|mirror|ground.to.air
+- q: signal for rescue helicopter
+  kind: hand
+  clean: how do i signal a plane
+  must: signal|aircraft|mirror|ground.to.air
+- q: making charcol
+  kind: hand
+  clean: how to make charcoal
+  must: charcoal
+- q: how is charcoal made
+  kind: hand
+  clean: how to make charcoal
+  must: charcoal
+- q: hook up solar panel to car battery
+  kind: hand
+  clean: how do i wire a solar panel to a battery
+  must: solar|panel|charge controller|batter
+- q: connect solar pannel to batery
+  kind: hand
+  clean: how do i wire a solar panel to a battery
+  must: solar|panel|charge controller|batter
+- q: rabbit snare how
+  kind: hand
+  clean: how do i set a snare for rabbits
+  must: snare
+- q: trap a rabbit with wire
+  kind: hand
+  clean: how do i set a snare for rabbits
+  must: snare
+- q: which way is north no compass
+  kind: hand
+  clean: how do i find north without a compass
+  must: north|shadow|star|sun|watch
+- q: find north w/o compass
+  kind: hand
+  clean: how do i find north without a compass
+  must: north|shadow|star|sun|watch
+- q: can i eat this mushroom
+  kind: hand
+  clean: is this mushroom safe to eat
+  must: mushroom|fungi|edib
+- q: found mushrooms are they poisonous
+  kind: hand
+  clean: is this mushroom safe to eat
+  must: mushroom|fungi|edib
+- q: make jerky
+  kind: hand
+  clean: how do i dry meat into jerky
+  must: jerky|dry|drying|smok
+- q: drying meat jerky how
+  kind: hand
+  clean: how do i dry meat into jerky
+  must: jerky|dry|drying|smok
+- q: sew up a cut myself
+  kind: hand
+  clean: how to stitch a cut
+  must: sutur|stitch|wound|clos
+- q: stitches at home how
+  kind: hand
+  clean: how to stitch a cut
+  must: sutur|stitch|wound|clos
+- q: car wont start dead battery no cables
+  kind: hand
+  clean: my car battery is dead and I have no jumper cables
+  must: jump|push|bump|booster|battery
+- q: battery dead no jumper cables what now
+  kind: hand
+  clean: my car battery is dead and I have no jumper cables
+  must: jump|push|bump|booster|battery
+- q: freezer off how long food good
+  kind: hand
+  clean: how long will food last in the freezer without power
+  must: freez|thaw|hours
+- q: power out how long freezer stay frozen
+  kind: hand
+  clean: how long will food last in the freezer without power
+  must: freez|thaw|hours
+- q: its raining need a fire
+  kind: hand
+  clean: how do I start a fire in the rain
+  must: rain|wet|damp
+- q: fire when everything wet from rain
+  kind: hand
+  clean: how do I start a fire in the rain
+  must: rain|wet|damp
+- q: catch rain water
+  kind: hand
+  clean: how do I collect rainwater
+  must: rain|catchment|cistern|gutter|roof
+- q: rain barrel setup
+  kind: hand
+  clean: how do I collect rainwater
+  must: rain|catchment|cistern|gutter|roof
+- q: well pump no power how get water
+  kind: hand
+  clean: how do I get water from my well without power
+  must: well|pump|bucket
+- q: no electricity cant get water out of well
+  kind: hand
+  clean: how do I get water from my well without power
+  must: well|pump|bucket
+- q: bleech in water how much per galon
+  kind: hand
+  clean: how many drops of bleach for a gallon of drinking water
+  sources: *id002
+- q: how many drops clorox gallon water to drink
+  kind: hand
+  clean: how many drops of bleach for a gallon of drinking water
+  sources: *id002
+- q: his arm is squirting blood HELP
+  kind: hand
+  clean: there is blood spurting from his arm what do I do
+  sources: *id008
+- q: blood shooting out of arm wat do i do
+  kind: hand
+  clean: there is blood spurting from his arm what do I do
+  sources: *id008
+- q: baby choking cant breath
+  kind: hand
+  clean: my toddler swallowed something and can't breathe
+  sources: *id010
+- q: my 2 yr old swalowed something cant breathe
+  kind: hand
+  clean: my toddler swallowed something and can't breathe
+  sources: *id010
+- q: rattle snake bit my leg what now
+  kind: hand
+  clean: what do I do for a rattlesnake bite
+  sources: *id012
+- q: snakebite rattler help
+  kind: hand
+  clean: what do I do for a rattlesnake bite
+  sources: *id012
+- q: deep cut no hospital how close it
+  kind: hand
+  clean: how do I close a deep cut without going to a hospital
+  sources: *id013
+- q: how to close a gash myself
+  kind: hand
+  clean: how do I close a deep cut without going to a hospital
+  sources: *id013
+- q: bad burn on hand what do i put on it
+  kind: hand
+  clean: what do I do for a bad burn
+  sources: *id016
+- q: burnt myself really bad
+  kind: hand
+  clean: what do I do for a bad burn
+  sources: *id016
+- q: tooth absess no dentist
+  kind: hand
+  clean: my tooth is abscessed and there is no dentist
+  sources: *id018
+- q: tooth infected swollen jaw no dentist
+  kind: hand
+  clean: my tooth is abscessed and there is no dentist
+  sources: *id018
+- q: bowline knot how
+  kind: hand
+  clean: how do I tie a bowline
+  sources: *id031
+- q: how tie bow line knot
+  kind: hand
+  clean: how do I tie a bowline
+  sources: *id031
+- q: pressure can green beans how long
+  kind: hand
+  clean: how long do I process green beans in a pressure canner
+  sources: *id025
+- q: greenbeans pressure canner time
+  kind: hand
+  clean: how long do I process green beans in a pressure canner
+  sources: *id025
+- q: saurkraut how to make
+  kind: hand
+  clean: how do I make sauerkraut
+  sources: *id029
+- q: make sour kraut from cabbage
+  kind: hand
+  clean: how do I make sauerkraut
+  sources: *id029
