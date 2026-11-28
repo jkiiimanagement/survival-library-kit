@@ -429,7 +429,12 @@ function renderHist(){const h=$("hist");h.textContent="";const list=chats.filter
     const x=btn("x",null,()=>{chats=chats.filter(z=>z!==c);if(c===cur)newChat();save();renderHist()});x.setAttribute("aria-label","Delete chat");x.appendChild(svg(ICON.x,16));r.appendChild(x);h.appendChild(r)})}
 async function box(){const f=$("dfoot");f.textContent="";
   if(!navigator.standalone&&!matchMedia("(display-mode: standalone)").matches)f.appendChild(el("div","tip","Add this to your home screen: tap Share, then Add to Home Screen."));
-  let s=null;try{s=await(await fetch("/api/maintenance")).json()}catch(e){}if(!s||!s.available)return;
+  let s=null;try{s=await(await fetch("/api/maintenance")).json()}catch(e){}if(!s)return;
+  if(s.off){const o=btn("dl",null,()=>{if(!o.dataset.sure){o.dataset.sure=1;ot.textContent="Tap again to turn the box off";return}
+    fetch("/api/maintenance",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"off"})}).catch(()=>{});
+    ot.textContent="Turning off. Wait one minute, then unplug. Plug it back in to turn it on.";o.disabled=true});
+    const ot=el("span",null,"Turn the box off safely");o.appendChild(svg(ICON.x,20));o.appendChild(ot);f.appendChild(o)}
+  if(!s.available)return;
   const home=s.mode==="home",b=btn("dl",null,()=>{if(!b.dataset.sure){b.dataset.sure=1;t.textContent=home?"Tap again to switch back":"Tap again: this page will disconnect";return}
     fetch("/api/maintenance",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:home?"hotspot":"home"})}).catch(()=>{});
     t.textContent=home?"Switching. Join “"+s.hotspot+"” in about a minute.":"Switching. If “"+s.home+"” is out of reach, the box's own Wi-Fi comes back within a minute.";b.disabled=true});

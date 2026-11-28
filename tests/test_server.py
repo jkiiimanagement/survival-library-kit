@@ -305,3 +305,36 @@ def test_chat_sends_the_answer_first_and_people_s_experience_after_it(with_peopl
     box.recent.clear()
     first = box.ask(q, steps=False, later=True)
     assert first["more"] and box.more(q)["passages"] and not box.ask(q, steps=False)["more"]
+
+
+def test_turning_the_box_off_needs_setup_to_have_allowed_it(tmp_path):
+    helper = tmp_path / "sbox-wifi"
+    asked = tmp_path / "asked"
+    helper.write_text(f"#!/bin/sh\necho \"$1\" >> {asked}\n")
+    helper.chmod(0o755)
+    sudo = tmp_path / "sudo"
+    sudo.write_text("#!/bin/sh\nshift\nexec \"$@\"\n")
+    sudo.chmod(0o755)
+    wifi_only = tmp_path / "a.conf"
+    wifi_only.write_text('HOME_CONNECTION="HomeNet"\nHOTSPOT_CONNECTION="BoxNet"\n')
+    m = server.Maintenance(helper, wifi_only, "nmcli")
+    assert m.can_off is False and m.switch("off") is False and "off" not in m.status()      # a box set up before the button existed
+
+    off_only = tmp_path / "b.conf"
+    off_only.write_text('POWER_OFF="yes"\n')
+    m = server.Maintenance(helper, off_only, "nmcli")
+    assert m.status() == {"available": False, "off": True} and m.switch("home") is False     # no home Wi-Fi: only the off button
+    import os
+    import time
+    old = os.environ["PATH"]
+    os.environ["PATH"] = f"{tmp_path}:{old}"
+    try:
+        assert m.switch("off") is True
+        for _ in range(50):
+            if asked.exists():
+                break
+            time.sleep(0.1)
+        assert asked.read_text().split() == ["off"]
+    finally:
+        os.environ["PATH"] = old
+    assert server.Maintenance(tmp_path / "missing", off_only, "nmcli").can_off is False       # no helper, no button

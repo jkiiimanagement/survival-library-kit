@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Offline Survival Library: Build Guide 1</title>
+<style>
+
+* { box-sizing: border-box; }
+body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #1e1d19; margin: 0; }
+h1 { font-size: 27pt; line-height: 1.15; margin: 0 0 10px; }
+h2 { font-size: 17pt; margin: 0 0 8px; padding-top: 4px; break-after: avoid; color: #1f4d30; }
+h3 { font-size: 12.5pt; margin: 18px 0 6px; break-after: avoid; }
+p { margin: 0 0 9px; }
+.sub { font-size: 13pt; color: #55524a; margin-bottom: 18px; }
+.page { margin-top: 22px; } .page.first { break-before: page; margin-top: 0; }
+.box { border: 1px solid #d9d4c6; border-radius: 8px; padding: 10px 14px; margin: 12px 0; background: #f7f5ef; break-inside: avoid; }
+.warn { border-color: #e3b48f; background: #fbeadd; }
+.box b.t { display: block; margin-bottom: 3px; }
+pre { font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace; font-size: 9.6pt; line-height: 1.45; background: #1e1d19; color: #f2f0e8; padding: 10px 12px; border-radius: 7px; margin: 6px 0 4px; white-space: pre-wrap; word-break: break-word; break-inside: avoid; }
+pre.out { background: #ecebe3; color: #33312b; }
+code { font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace; font-size: 9.6pt; background: #ecebe3; padding: 1px 4px; border-radius: 3px; }
+.cap { font-size: 9.3pt; color: #6b675c; margin: 0 0 10px; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 12px; font-size: 10pt; }
+tr { break-inside: avoid; }
+th { text-align: left; border-bottom: 2px solid #1f4d30; padding: 5px 8px 5px 0; font-size: 9.5pt; }
+td { border-bottom: 1px solid #e0dccf; padding: 6px 8px 6px 0; vertical-align: top; }
+.step { display: flex; gap: 12px; margin: 14px 0 4px; }
+.num { flex: none; width: 30px; height: 30px; border-radius: 50%; background: #2f6b44; color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 12pt; }
+.step > div:last-child { flex: 1; }
+.step h3 { margin: 3px 0 4px; }
+.what { font-size: 10pt; color: #55524a; margin: 2px 0 8px; }
+.what b { color: #1e1d19; }
+.shots { display: flex; gap: 14px; margin: 10px 0; break-inside: avoid; }
+.shots figure { margin: 0; flex: 1; }
+.shots img { width: 100%; border: 1px solid #d9d4c6; border-radius: 10px; }
+figcaption { font-size: 9pt; color: #6b675c; margin-top: 4px; }
+.shots, .photo, .step h3 + p { break-inside: avoid; } h2, h3 { break-after: avoid; }
+.photo { border: 2px dashed #b9b3a2; border-radius: 8px; padding: 22px 14px; text-align: center; color: #6b675c; font-size: 10pt; margin: 10px 0; break-inside: avoid; }
+.tree { background: #f7f5ef; color: #1e1d19; border: 1px solid #d9d4c6; }
+ul { margin: 4px 0 10px 20px; padding: 0; } li { margin-bottom: 4px; }
+.foot { font-size: 9pt; color: #6b675c; }
+.cover { padding-top: 0.7in; }
+.tag { display: inline-block; background: #e6f0e8; color: #1f4d30; font-weight: 700; font-size: 9.5pt; padding: 3px 10px; border-radius: 999px; margin-bottom: 14px; letter-spacing: .03em; }
+</style><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>@media screen {
+ body { background: #faf9f5; max-width: 760px; margin: 0 auto; padding: 14px 16px 60px; font-size: 16px; }
+ .cover { padding-top: 8px; } .page.first { margin-top: 22px; }
+ pre { font-size: 13px; } .step > div:last-child { min-width: 0; } .step { gap: 9px; } img { max-width: 100%; height: auto; }
+ table { display: block; overflow-x: auto; } .photo { display: none; }
+ .shots { flex-wrap: wrap; } .shots figure { flex: 1 1 200px; margin: 0; }
+ .webnav { font-size: 14px; margin: 4px 0 10px; } .webnav a { color: #1f4d30; font-weight: 600; }
+}
+@media print { .webnav { display: none; } }</style></head><body>
+<div class="webnav"><a href="./">Offline Survival Library</a> · <a href="parts.html">Parts list</a> · <a href="Survival-Library-Build-Guide-1.pdf">Download as PDF</a></div>
+
+<div class="cover">
+<span class="tag">BUILD GUIDE 1 OF 3</span>
+<h1>Offline Survival Library</h1>
+<div class="sub">The library on a computer you already own. No AI computer needed.</div>
+<div class="by" style="font-size:10.5pt;color:#55524a;margin:-10px 0 16px">By Joseph Swingle</div>
+<p>You will build a library that answers questions from manuals you choose, and shows the page each answer came from. It works with no internet. Phones and tablets on the same Wi-Fi can use it in a web browser.</p>
+
+<svg viewBox="0 0 700 190" width="100%" style="margin:14px 0 6px">
+  <g font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e1d19">
+    <rect x="10" y="40" width="170" height="110" rx="10" fill="#f7f5ef" stroke="#b9b3a2"/>
+    <text x="95" y="72" text-anchor="middle" font-weight="700">Manuals you pick</text>
+    <text x="95" y="94" text-anchor="middle" font-size="11.5" fill="#55524a">PDF and text files</text>
+    <text x="95" y="112" text-anchor="middle" font-size="11.5" fill="#55524a">+ Wikipedia and other</text>
+    <text x="95" y="128" text-anchor="middle" font-size="11.5" fill="#55524a">offline reference files</text>
+    <rect x="265" y="25" width="180" height="140" rx="10" fill="#e6f0e8" stroke="#2f6b44"/>
+    <text x="355" y="58" text-anchor="middle" font-weight="700">Your computer</text>
+    <text x="355" y="82" text-anchor="middle" font-size="11.5" fill="#33312b">reads the manuals once</text>
+    <text x="355" y="100" text-anchor="middle" font-size="11.5" fill="#33312b">builds a search index</text>
+    <text x="355" y="118" text-anchor="middle" font-size="11.5" fill="#33312b">answers with the manual's</text>
+    <text x="355" y="134" text-anchor="middle" font-size="11.5" fill="#33312b">own words and page</text>
+    <rect x="530" y="40" width="160" height="110" rx="10" fill="#f7f5ef" stroke="#b9b3a2"/>
+    <text x="610" y="78" text-anchor="middle" font-weight="700">Phone, tablet,</text>
+    <text x="610" y="96" text-anchor="middle" font-weight="700">laptop</text>
+    <text x="610" y="120" text-anchor="middle" font-size="11.5" fill="#55524a">a web browser, same Wi-Fi</text>
+    <g stroke="#2f6b44" stroke-width="2.2" fill="none"><path d="M182 95 H258"/><path d="M250 89 l8 6 -8 6"/><path d="M447 95 H523"/><path d="M515 89 l8 6 -8 6"/></g>
+  </g>
+</svg>
+<p class="cap">How the pieces fit. Everything stays on your computer.</p>
+
+<div class="box"><b class="t">Which guide do I need?</b>
+<b>Guide 1 (this one):</b> the library and its search, on a laptop or desktop you already have. Cheapest. Shows the manual's own words, the key lines and the page.<br>
+<b>Guide 2:</b> the full box: a small Jetson computer with its own Wi-Fi and an AI that writes numbered steps from the manuals. Typed by hand, no AI helper.<br>
+<b>Guide 3:</b> the same box as Guide 2, built with Claude doing the typing.</div>
+
+<div class="box warn"><b class="t">What has been tested</b>
+Every command in this guide was run on a clean Linux computer on November 28, 2026, from the same download you will use. The Mac steps were not run on a Mac. We did check that every piece the kit installs has a Mac version, which is why Step 2 asks for Python 3.13. A Raspberry Pi has not been tried yet. Windows is not covered.</div>
+<p class="foot">Version 1.1 · November 28, 2026 · This library is a reference. It is not a doctor, an electrician or an engineer. Check a second source before you act on anything important.</p>
+</div>
+
+<div class="page first">
+<h2>What you need</h2>
+<table>
+<tr><th style="width:27%">Thing</th><th style="width:43%">What it is for</th><th>Cost</th></tr>
+<tr><td><b>A computer</b><br>Mac or Linux, made in the last 10 years or so</td><td>Runs the library. It needs about 4 GB of memory and Python 3.10 or newer (Step 2 checks this).</td><td>$0 if you have one</td></tr>
+<tr><td><b>Free disk space</b></td><td>The kit and its search models take about 1 GB. Manuals take what they take: our own manuals folder is about 12 GB. Wikipedia without pictures is 53 GB.</td><td>$0 to start</td></tr>
+<tr><td><b>Internet, one time</b></td><td>To download the kit, the tools and the manuals. After that the library never needs it.</td><td>—</td></tr>
+<tr><td><b>An external drive</b> (optional)</td><td>A second copy of your library, or room for the big reference files.</td><td>Check today's price</td></tr>
+</table>
+<h3>If you do not have a spare computer</h3>
+<table>
+<tr><th style="width:27%">Option</th><th style="width:43%">Notes</th><th>Cost</th></tr>
+<tr><td>Used laptop or mini PC</td><td>Any that runs Linux or macOS with 4 GB of memory. Usually the cheapest way to get a screen, keyboard and battery in one.</td><td>Varies. Check local listings.</td></tr>
+<tr><td>Raspberry Pi 5, 4 GB</td><td>Small and low power. Not tested with this kit yet. Also needs a power supply, a microSD card or SSD, and a case.</td><td>$85 list price in February 2026, and prices have risen since. Check today's price.</td></tr>
+<tr><td>Jetson Orin Nano Super</td><td>Only needed for the AI in Guides 2 and 3.</td><td>$399 list price since July 2026 (it was $249).</td></tr>
+</table>
+<p class="foot">Prices are from news reports and seller pages read on November 24, 2026. Memory prices moved a lot in 2026, so check before you buy.</p>
+
+<h2 style="margin-top:22px">Words you will see</h2>
+<table>
+<tr><td style="width:22%"><b>Terminal</b></td><td>A window where you type commands instead of clicking. Every computer has one.</td></tr>
+<tr><td><b>Command</b></td><td>One line you type (or paste) into the terminal, then press <b>Enter</b>. In this guide commands are in dark boxes.</td></tr>
+<tr><td><b>Folder</b></td><td>The same thing as a directory. <code>cd</code> means "go into this folder".</td></tr>
+<tr><td><b>Kit</b></td><td>The folder of programs you download in Step 3. It holds no manuals. You add those.</td></tr>
+<tr><td><b>Index</b></td><td>A file the computer builds so it can search every page of every manual in about a second.</td></tr>
+<tr><td><b>PDF</b></td><td>The file type most manuals come in.</td></tr>
+<tr><td><b>sudo</b></td><td>A word at the front of a command that means "do this as the person in charge of the computer". It asks for the computer's login password.</td></tr>
+<tr><td><b>Ctrl+C</b></td><td>Hold the Ctrl key and tap C. In the terminal this stops the program that is running. It does not copy.</td></tr>
+<tr><td><b>Address</b></td><td>What you type in a web browser to open the library, like <code>http://localhost:8080</code>. "localhost" means "this same computer".</td></tr>
+</table>
+<div class="box"><b class="t">How to copy and paste a command</b>
+Select the text in the dark box, copy it, click in the terminal, paste, press <b>Enter</b>. Paste with <b>Cmd+V</b> on a Mac. On Linux use <b>Ctrl+Shift+V</b>. Run one box at a time and wait for it to finish before the next one. A line that starts with <code>#</code> is a note, not a command.</div>
+</div>
+
+<div class="page">
+<h2>Part 1: Get the computer ready</h2>
+
+<div class="step"><div class="num">1</div><div>
+<h3>Open the terminal</h3>
+<p><b>Mac:</b> press <b>Cmd+Space</b>, type <code>Terminal</code>, press Enter.<br><b>Linux:</b> press <b>Ctrl+Alt+T</b>, or find "Terminal" in the apps menu.</p>
+<p>A window opens with a blinking cursor. That is where commands go.</p>
+</div></div>
+
+<div class="step"><div class="num">2</div><div>
+<h3>Install the helper tools</h3>
+<p>The kit needs three free tools: <b>Python</b> (runs the programs), <b>poppler</b> (reads the text inside PDFs) and <b>curl</b> (downloads files).</p>
+<p><b>Linux</b> (Ubuntu, Debian, Mint):</p>
+<pre>sudo apt update
+sudo apt install -y python3 python3-venv poppler-utils curl</pre>
+<p class="what"><b>What this does:</b> <code>sudo</code> means "do this as the computer's administrator", so it asks for the password you use to log in to this computer. If it is not your computer, ask its owner to type it. As the password is typed nothing shows on screen. That is normal. Press Enter when it is typed. <code>apt update</code> refreshes the list of software. <code>apt install</code> installs the tools. <code>-y</code> answers "yes" for you.</p>
+<p><b>Mac:</b> first install Homebrew, the free tool installer for Macs. Go to <b>brew.sh</b>, copy the one install line at the top of that page, paste it into the terminal and press Enter. Then:</p>
+<pre>brew install python@3.13 poppler</pre>
+<p class="what"><b>What this does:</b> installs Python (version 3.13) and poppler. Macs already have curl. We ask for 3.13 by name because older Macs with an Intel chip cannot use a newer Python with this kit. Those Macs also need macOS 13 or newer.</p>
+<p>On Linux, now check Python:</p>
+<pre>python3 --version</pre>
+<pre class="out">Python 3.12.3</pre>
+<p class="what">Any number from <b>3.10</b> up is fine. If it is lower, update your system or ask someone for help before going on. On a Mac you can skip this check. Step 4 checks for you.</p>
+</div></div>
+
+<div class="step"><div class="num">3</div><div>
+<h3>Download the kit and open it</h3>
+<p>Paste these lines one at a time. Press Enter after each one and wait for it to finish.</p>
+<pre>cd ~
+curl -L -o kit.tar.gz https://github.com/jkiiimanagement/survival-library-kit/archive/refs/heads/main.tar.gz
+tar -xzf kit.tar.gz
+mv survival-library-kit-main survival-library-kit
+cd survival-library-kit
+ls</pre>
+<p class="what"><b>What this does:</b> <code>cd ~</code> goes to your home folder (<code>~</code> means "my home folder"). <code>curl</code> downloads the kit as one packed file called <code>kit.tar.gz</code>. <code>tar</code> unpacks it. <code>mv</code> renames the unpacked folder to the shorter name this guide uses. The second <code>cd</code> goes into that folder. <code>ls</code> lists what is in it.</p>
+<pre class="out">LICENSE  README.md  app  box  build  build-library.sh  docs  jetson  kit  library  meta  pipeline  requirements.txt  setup.sh  start.sh  tests</pre>
+<p>If you see that list, you are in the right place. <b>Every command from here on is typed inside this folder.</b> If you close the terminal, come back with <code>cd ~/survival-library-kit</code>.</p>
+</div></div>
+</div>
+
+<div class="page">
+<div class="step"><div class="num">4</div><div>
+<h3>Run the one-time setup</h3>
+<pre>./setup.sh</pre>
+<p class="what"><b>What this does:</b> three things. It makes a private folder called <code>.venv</code> so the kit's Python pieces do not touch the rest of your computer. It installs five small Python packages. It downloads the two search models (about 225 MB) and checks each download is complete and unchanged. It took about 16 seconds on a fast connection. On home internet expect a few minutes.</p>
+<p>The last line should be:</p>
+<pre class="out">Setup finished. Next: put PDF manuals in library/manuals/ and run ./build-library.sh</pre>
+</div></div>
+
+<h2 style="margin-top:20px">What is in the kit</h2>
+<pre class="tree">survival-library-kit/
+├── setup.sh             one-time setup (Step 4)
+├── build-library.sh     reads your manuals, builds the index (Step 6)
+├── start.sh             starts the library (Step 7)
+├── library/             YOUR CONTENT GOES HERE
+│   ├── manuals/
+│   │   └── general/     put PDFs here, or make more shelves (Step 5)
+│   ├── zim/             Wikipedia and other reference files (Part 3)
+│   └── videos/          your own videos, if you have any
+├── build/               the search index (made for you)
+├── models/              the two search models. Made by setup.sh.
+├── app/                 the page your phone opens
+├── box/                 the program that answers questions
+├── pipeline/            the programs that read manuals
+├── docs/                the kit's small website. You can ignore it.
+├── meta/                topics, word lists, and a list of free sources with links
+└── tests/               checks for people who change the code</pre>
+<p>You only ever put files in <code>library/</code>. Leave the rest alone.</p>
+
+<div class="photo">PHOTO: the computer you are using, with the terminal open on the kit folder.</div>
+</div>
+
+<div class="page">
+<h2>Part 2: Build your library</h2>
+
+<div class="step"><div class="num">5</div><div>
+<h3>Add manuals</h3>
+<p>Put PDF files (or plain <code>.txt</code> files) into shelf folders inside <code>library/manuals/</code>. The shelf name tells the library what a manual is about, so a water question looks on the water shelf first.</p>
+<table>
+<tr><th style="width:20%">Shelf folder</th><th>Put here</th></tr>
+<tr><td><code>general</code></td><td>Manuals that cover many things, like a survival handbook. <b>If you are not sure, use this one.</b></td></tr>
+<tr><td><code>water</code> <code>fire</code> <code>shelter</code> <code>food</code></td><td>Finding and cleaning water. Fire and heat. Shelter and clothing. Wild food, preserving, gardening and animals.</td></tr>
+<tr><td><code>medical</code></td><td>First aid and health guides.</td></tr>
+<tr><td><code>power</code> <code>building</code></td><td>Electricity, solar, generators. Carpentry, plumbing, tools.</td></tr>
+<tr><td><code>vehicles</code> <code>navigation</code> <code>radio</code></td><td>Your own vehicle's manuals. Maps and compass. Radio and signaling.</td></tr>
+<tr><td><code>safety</code> <code>sanitation</code> <code>codes</code></td><td>Disasters and planning. Toilets and hygiene. Building codes.</td></tr>
+</table>
+<p>Make a shelf like this (this one makes <code>medical</code>):</p>
+<pre>mkdir -p library/manuals/medical</pre>
+<p class="what"><b>What this does:</b> <code>mkdir</code> makes a folder. <code>-p</code> means "do not complain if it already exists".</p>
+<p>Then drag PDFs into the shelf folders with your normal file window (Finder on a Mac, Files on Linux).</p>
+</div></div>
+
+<h3>A starter set of free manuals</h3>
+<p>These are in our own library. Each line is the page at the Internet Archive (archive.org) where the file can be downloaded. Open the page, choose <b>PDF</b> under "Download options", and save it into the shelf shown.</p>
+<table>
+<tr><th style="width:36%">Manual</th><th style="width:13%">Shelf</th><th style="width:9%">Size</th><th>Page</th></tr>
+<tr><td>FM 3-05.70 Survival (US Army, 2002)</td><td>general</td><td>21 MB</td><td>archive.org/details/fm-3-05.70-survival-2002</td></tr>
+<tr><td>FM 21-11 First Aid for Soldiers</td><td>medical</td><td>4 MB</td><td>archive.org/details/FM21-11FirstAidforSoldiers</td></tr>
+<tr><td>Where There Is No Doctor (Werner)</td><td>medical</td><td>9 MB</td><td>archive.org/details/WhereThereIsNoDoctor-English-DavidWerner</td></tr>
+<tr><td>USDA Complete Guide to Home Canning</td><td>food</td><td>17 MB</td><td>archive.org/details/usda-guide-home-canning</td></tr>
+<tr><td>FM 5-426 Carpentry</td><td>building</td><td>5 MB</td><td>archive.org/details/FM5-426</td></tr>
+<tr><td>TM 5-810-5 Plumbing</td><td>building</td><td>1 MB</td><td>archive.org/details/TM5-810-5</td></tr>
+<tr><td>Basic Electricity, NAVPERS 10086</td><td>power</td><td>143 MB</td><td>archive.org/details/BasicElectricity10086</td></tr>
+</table>
+<p>The kit's file <code>meta/reference_library.csv</code> lists about 830 more documents (manuals and national park maps) and 147 reference files with their links and licenses. Open it with any spreadsheet program.</p>
+<div class="box warn"><b class="t">Only add what you are allowed to keep</b>
+US government manuals are public domain. Other books have their own rules: "Where There Is No Doctor" is published by Hesperian, who also offer it on hesperian.org under their own terms. Read the license on the page you download from. Buy books that are for sale. Do not download from pirate sites.</div>
+</div>
+
+<div class="page">
+<div class="step"><div class="num">6</div><div>
+<h3>Build the search index</h3>
+<pre>./build-library.sh</pre>
+<p class="what"><b>What this does:</b> it reads every manual, cuts the text into short passages (each one remembers its manual, chapter and page), builds a keyword index, then builds a "meaning" layer so a question can find a passage that uses different words.</p>
+<p>You will see something like this. Your numbers will differ.</p>
+<pre class="out">== 1 of 3: reading 4 documents
+4 documents, 1491 chunks; scan: 1, text: 3
+needs OCR: 1  → build/manuals/ocr_needed.tsv
+== 2 of 3: building the keyword index
+docs: 4, chunks: 1491, code_sections: 0, edges: 345, unrouted_docs: 0 → build/search.db.new (3.0 MB)
+== 3 of 3: building the meaning-based layer (the slow step; safe to stop and run again)
+  800 of 1,491 passages  (13 a second, about 1 minutes left)
+vectors: 1,491 passages in build/vectors.f16.new (1.1 MB)
+Library built. Start it with ./start.sh</pre>
+<p><b>How long?</b> Four manuals (1,447 pages, one of them a scan that was skipped) took 2 minutes on a small 2-core computer. The part marked "3 of 3" is the slow one: about 13 passages a second on that computer. A few hundred manuals can take a night. You can stop it with <b>Ctrl+C</b> and run the same command later. It keeps the reading it already did.</p>
+<table>
+<tr><th style="width:36%">If you want…</th><th>Run</th></tr>
+<tr><td>A quick build without the meaning layer</td><td><code>./build-library.sh --fast</code></td></tr>
+<tr><td>To read scanned manuals too (see below)</td><td><code>./build-library.sh --ocr</code></td></tr>
+</table>
+<div class="box"><b class="t">"needs OCR" means a manual is a scan</b>
+Some PDFs are photos of pages with no text inside. The line <code>needs OCR: 1</code> counts them, and <code>build/manuals/ocr_needed.tsv</code> names them. To read them the computer has to recognize the letters, which is slow (minutes per manual). Install the reader once (<code>sudo apt install -y tesseract-ocr</code> on Linux, <code>brew install tesseract</code> on a Mac), then run <code>./build-library.sh --ocr</code>. Machine-read numbers can be wrong. The library says so on those passages.</div>
+<p><b>Every time you add or remove manuals, run <code>./build-library.sh</code> again.</b></p>
+</div></div>
+
+<div class="step"><div class="num">7</div><div>
+<h3>Start the library</h3>
+<pre>./start.sh</pre>
+<pre class="out">survival box on http://0.0.0.0:8080  search: keyword + meaning + re-ranker  model:
+practical shelves in memory: 1491 passages</pre>
+<p class="what"><b>What this does:</b> starts the library program. It keeps running in this terminal window. Leave the window open. To stop the library, click the window and press <b>Ctrl+C</b>.</p>
+<p>Now open a web browser <b>on the same computer</b> and go to:</p>
+<pre>http://localhost:8080</pre>
+</div></div>
+</div>
+
+<div class="page">
+<h2>Using it</h2>
+<div class="shots">
+<figure><img src="img/app-home.png"><figcaption>The first screen. Tap an emergency button or type a question in your own words.</figcaption></figure>
+<figure><img src="img/app-answer.png"><figcaption>An answer. "Key lines" are the manual's own lines that answer. The full passage is below, with those lines marked.</figcaption></figure>
+<figure><img src="img/app-source.png"><figcaption>Tap a numbered source to read the whole passage and see which manual and page it came from.</figcaption></figure>
+</div>
+<ul>
+<li><b>Spelling does not have to be right.</b> "how do i purfy watr" works.</li>
+<li><b>"That's not in the library"</b> means none of your manuals cover it. Add a manual that does, then rebuild.</li>
+<li><b>"See the printed page"</b> shows a picture of the real page, for PDF manuals.</li>
+<li><b>On water, food, medical and electrical answers</b> the manual's own words always come first, and the passage's own warnings are shown with the key lines.</li>
+</ul>
+
+<div class="step"><div class="num">8</div><div>
+<h3>Use it from a phone or tablet</h3>
+<p>The phone must be on the <b>same Wi-Fi</b> as the computer. First find the computer's address:</p>
+<pre># Linux
+hostname -I
+
+# Mac
+ipconfig getifaddr en0</pre>
+<p class="what"><b>What this does:</b> prints the computer's address on your Wi-Fi. It looks like <code>192.168.1.23</code>. If Linux prints more than one, use the first. If the Mac line prints nothing, try <code>ipconfig getifaddr en1</code>. Open a second terminal window for this so the library keeps running in the first.</p>
+<p>On the phone, open the browser and type that address, then <code>:8080</code>. For example:</p>
+<pre>http://192.168.1.23:8080</pre>
+<p>If the page does not open, the computer's firewall may be blocking it. On a Mac, click Allow when it asks about "python". On Linux with the ufw firewall turned on, run <code>sudo ufw allow 8080</code>. The address can change when the computer reconnects, so check it again if it stops working.</p>
+<div class="photo">PHOTO: a phone showing the library next to the computer that is running it.</div>
+</div></div>
+</div>
+
+<div class="page">
+<h2>Part 3: Add the big reference shelf (optional)</h2>
+<p>Manuals answer "how do I". A reference shelf answers "what is". The free <b>Kiwix</b> project packs whole websites, like Wikipedia, into single files that end in <code>.zim</code>. Put them in <code>library/zim/</code> and the library offers matching articles as extra reading under an answer. Manuals always come first.</p>
+
+<div class="step"><div class="num">9</div><div>
+<h3>Download reference files</h3>
+<p>Go to <b>download.kiwix.org/zim</b> in a browser, or use the links in <code>meta/reference_library.csv</code>. Save the files into <code>library/zim/</code>. Good ones to start with:</p>
+<table>
+<tr><th style="width:38%">File</th><th style="width:12%">Size</th><th>What it is</th></tr>
+<tr><td>WikiMed Medical Encyclopedia</td><td>1.0 GB</td><td>The medical articles of Wikipedia</td></tr>
+<tr><td>MedlinePlus</td><td>1.9 GB</td><td>US National Library of Medicine health pages</td></tr>
+<tr><td>Appropedia</td><td>0.6 GB</td><td>Low-cost, do-it-yourself technology</td></tr>
+<tr><td>iFixit</td><td>3.6 GB</td><td>Repair guides</td></tr>
+<tr><td>Wikibooks</td><td>4.7 GB</td><td>Free textbooks</td></tr>
+<tr><td>Wikipedia, no pictures</td><td>53 GB</td><td>All of English Wikipedia, text only</td></tr>
+<tr><td>Wikipedia, with pictures</td><td>127 GB</td><td>All of English Wikipedia</td></tr>
+</table>
+<p class="foot">Sizes are the files in our library, dated between late 2025 and October 2026. Newer files will be a little different. Each site has its own license. Wikipedia's is Creative Commons BY-SA.</p>
+<p>No rebuild is needed for these. Stop the library with Ctrl+C and run <code>./start.sh</code> again. A file you just copied is picked up once it has sat untouched for two minutes, so a half-finished download is never read.</p>
+</div></div>
+
+<div class="step"><div class="num">10</div><div>
+<h3>Read whole articles</h3>
+<p>The library shows the start of a matching article. To read all of it, install the free Kiwix reader:</p>
+<pre># Linux
+sudo apt install -y kiwix-tools</pre>
+<p class="what"><b>What this does:</b> installs <code>kiwix-serve</code>, a small program that serves the <code>.zim</code> files as web pages. <code>start.sh</code> starts it by itself when it is installed, and the "Open the full article" button then works.</p>
+<p>On a Mac, or if you would rather click than type, install the free <b>Kiwix</b> app from kiwix.org and open your <code>.zim</code> files with it.</p>
+<div class="box warn"><b class="t">Not re-tested in the kit</b>Our own box runs <code>kiwix-serve</code> on port 8090 this way. The kit's version of that one line was not run on the test computer, because the tool could not be installed there. If the button does not work, use the Kiwix app.</div>
+</div></div>
+
+<h2 style="margin-top:20px">Keep a second copy</h2>
+<p>Copy the whole <code>survival-library-kit</code> folder to an external drive. That one folder is everything: programs, manuals and index. On another computer, run Steps 1, 2 and 4, then <code>./start.sh</code>.</p>
+</div>
+
+<div class="page">
+<h2>When something goes wrong</h2>
+<table>
+<tr><th style="width:38%">What you see</th><th>What to do</th></tr>
+<tr><td><code>command not found: ./setup.sh</code> or <code>No such file or directory</code></td><td>You are not inside the kit folder. Run <code>cd ~/survival-library-kit</code> and try again.</td></tr>
+<tr><td><code>Permission denied</code> on a <code>.sh</code> file</td><td>Run <code>chmod +x setup.sh build-library.sh start.sh</code> once. It marks the three files as programs.</td></tr>
+<tr><td><code>This Mac has an Intel chip and Python 3.14</code></td><td>Run <code>brew install python@3.13</code>, then <code>./setup.sh</code> again.</td></tr>
+<tr><td><code>Python 3.10 or newer is needed</code></td><td>Your Python is too old. Update your system, or on a Mac run <code>brew install python@3.13</code>.</td></tr>
+<tr><td><code>checksum mismatch</code> during setup</td><td>A download was cut off. Run <code>./setup.sh</code> again.</td></tr>
+<tr><td><code>Run ./setup.sh first.</code></td><td>Do Step 4.</td></tr>
+<tr><td><code>No PDF or text files in library/manuals/ yet.</code></td><td>Do Step 5. Files must be inside <code>library/manuals/</code>, in a shelf folder.</td></tr>
+<tr><td><code>pdftotext failed</code></td><td>poppler is missing. Do Step 2 again.</td></tr>
+<tr><td><code>Run ./build-library.sh first.</code></td><td>Do Step 6.</td></tr>
+<tr><td><code>Address already in use</code></td><td>The library is already running in another window, or another program uses port 8080. Close the other one, or start on another port: <code>SBOX_PORT=8081 ./start.sh</code> and open <code>http://localhost:8081</code>.</td></tr>
+<tr><td>A manual never shows up in answers</td><td>It may be a scan. Look in <code>build/manuals/ocr_needed.tsv</code> and see the OCR box in Step 6.</td></tr>
+<tr><td>The first question is slow</td><td>Normal. The models load on the first question. Later ones took 1.5 seconds on the test computer.</td></tr>
+</table>
+
+<h2 style="margin-top:18px">What this library will and will not do</h2>
+<ul>
+<li>It answers only from what you put in it. It does not make things up to fill a gap. It says when nothing matches.</li>
+<li>It has no live information: no weather, news or prices.</li>
+<li>It will not serve instructions for making weapons or explosives, for defeating anti-theft systems on vehicles, or for "plastic to fuel" drum methods (they do not make usable fuel and are a fire and fume hazard).</li>
+<li>Guide 1 has no AI writing. It shows the manual's own words. Guides 2 and 3 add an AI that writes numbered steps from those words, each tied to its source.</li>
+</ul>
+
+<h2 style="margin-top:18px">Doing Guide 1 with Claude instead</h2>
+<p>If you use Claude with access to your computer's terminal (Claude Code, or the Claude desktop app with a folder connected), you can hand it the typing. Do Step 3 yourself, then say:</p>
+<div class="box">"The survival-library-kit folder is in my home folder. Read its README, install the tools it needs, run setup.sh, and tell me when it is ready for manuals. Explain each command before you run it."</div>
+<p>After you have put manuals in <code>library/manuals/</code>:</p>
+<div class="box">"Run build-library.sh and start.sh in the survival-library-kit folder. Tell me the address to open on this computer and on my phone. If any manual needs OCR, tell me which ones and how long it would take."</div>
+<p>Type passwords yourself. Do not give them to Claude.</p>
+</div>
+</body></html>

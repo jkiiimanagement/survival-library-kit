@@ -183,7 +183,7 @@ def small_talk(text: str) -> str | None:
 
 
 class Maintenance:
-    """Switches the one Wi-Fi radio between the box's own hotspot and the owner's home network.
+    """Switches the one Wi-Fi radio between the box's own hotspot and the owner's home network, and shuts the box down.
 
     The switch itself is a root-owned helper behind one sudoers rule (box/tools/sbox-wifi). This
     class only reports which mode is active and asks the helper for the other one. Where the helper
@@ -193,18 +193,23 @@ class Maintenance:
     def __init__(self, helper: Path = Path("/usr/local/sbin/sbox-wifi"), conf: Path = Path("/etc/survivalbox/wifi.conf"),
                  nmcli: str = "nmcli") -> None:
         self.helper, self.nmcli, self.names = helper, nmcli, {}
+        power_off = False
         try:
             for line in conf.read_text().splitlines():
                 key, _, value = line.partition("=")
                 if key.strip() in ("HOME_CONNECTION", "HOTSPOT_CONNECTION"):
                     self.names[key.strip()] = value.strip().strip('"')
+                elif key.strip() == "POWER_OFF":
+                    power_off = value.strip().strip('"') == "yes"
         except OSError:
             pass
         self.available = helper.exists() and len(self.names) == 2
+        # A clean shutdown from the page: the board has no power button. Only where setup allowed it.
+        self.can_off = helper.exists() and power_off
 
     def status(self) -> dict:
         if not self.available:
-            return {"available": False}
+            return {"available": False, "off": True} if self.can_off else {"available": False}
         mode = "unknown"
         try:
             active = subprocess.run([self.nmcli, "-t", "-f", "NAME", "con", "show", "--active"],
@@ -215,10 +220,14 @@ class Maintenance:
                 mode = "home"
         except (OSError, subprocess.SubprocessError):
             pass
-        return {"available": True, "mode": mode, "home": self.names["HOME_CONNECTION"], "hotspot": self.names["HOTSPOT_CONNECTION"]}
+        return {"available": True, "mode": mode, "home": self.names["HOME_CONNECTION"], "hotspot": self.names["HOTSPOT_CONNECTION"],
+                **({"off": True} if self.can_off else {})}
 
     def switch(self, mode: str) -> bool:
-        if not self.available or mode not in ("home", "hotspot"):
+        if mode == "off":
+            if not self.can_off:
+                return False
+        elif not self.available or mode not in ("home", "hotspot"):
             return False
         # Detached: the helper waits a moment, then the network under this very request changes.
         subprocess.Popen(["sudo", "-n", str(self.helper), mode], stdin=subprocess.DEVNULL,

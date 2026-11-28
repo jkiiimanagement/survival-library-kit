@@ -31,16 +31,18 @@ unset P1 P2
 nmcli -t -f NAME,TYPE con show | awk -F: -v n="$NAME" '$2=="802-11-wireless" && $1!=n{print $1}' | while read -r n; do
   nmcli con modify "$n" connection.autoconnect no
 done
-# Maintenance button in the app: switch between the box's own Wi-Fi and your home Wi-Fi.
+# The app's own controls: a safe "turn the box off" button, and (if the box was on a home Wi-Fi) the Maintenance
+# button that switches between the box's own Wi-Fi and your home Wi-Fi. Both go through one small root-owned helper.
+install -o root -g root -m 755 "$(dirname "$0")/../box/tools/sbox-wifi" /usr/local/sbin/sbox-wifi
+mkdir -p /etc/survivalbox
+printf 'POWER_OFF="yes"\n' > /etc/survivalbox/wifi.conf
+[ -z "$HOME_CON" ] || printf 'HOME_CONNECTION="%s"\nHOTSPOT_CONNECTION="%s"\n' "$HOME_CON" "$NAME" >> /etc/survivalbox/wifi.conf
+chmod 644 /etc/survivalbox/wifi.conf
+T=$(mktemp)
+echo "${SUDO_USER:-$(logname 2>/dev/null || id -un)} ALL=(root) NOPASSWD: /usr/local/sbin/sbox-wifi home, /usr/local/sbin/sbox-wifi hotspot, /usr/local/sbin/sbox-wifi off" > "$T"
+visudo -cf "$T" > /dev/null && install -o root -g root -m 440 "$T" /etc/sudoers.d/survivalbox-wifi
+rm -f "$T"
 if [ -n "$HOME_CON" ]; then
-  install -o root -g root -m 755 "$(dirname "$0")/../box/tools/sbox-wifi" /usr/local/sbin/sbox-wifi
-  mkdir -p /etc/survivalbox
-  printf 'HOME_CONNECTION="%s"\nHOTSPOT_CONNECTION="%s"\n' "$HOME_CON" "$NAME" > /etc/survivalbox/wifi.conf
-  chmod 644 /etc/survivalbox/wifi.conf
-  T=$(mktemp)
-  echo "${SUDO_USER:-$(logname 2>/dev/null || id -un)} ALL=(root) NOPASSWD: /usr/local/sbin/sbox-wifi home, /usr/local/sbin/sbox-wifi hotspot" > "$T"
-  visudo -cf "$T" > /dev/null && install -o root -g root -m 440 "$T" /etc/sudoers.d/survivalbox-wifi
-  rm -f "$T"
   echo "Maintenance button set up (home Wi-Fi: the one this box was joined to)."
 else
   echo "The box was not on a home Wi-Fi, so the app's Maintenance button is not set up. Use the cable to reach it."

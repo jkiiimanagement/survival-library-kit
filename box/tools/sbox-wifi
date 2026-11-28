@@ -1,5 +1,5 @@
 #!/bin/bash
-# sbox-wifi home|hotspot
+# sbox-wifi home|hotspot|off
 #
 # The box has one Wi-Fi radio. Normally it broadcasts its own network (the hotspot). For maintenance
 # it joins the owner's home network instead, so a build machine on that network can reach it.
@@ -9,8 +9,14 @@
 # connection is saved with autoconnect off.
 set -u
 CONF=/etc/survivalbox/wifi.conf
-HOME_CONNECTION=""; HOTSPOT_CONNECTION=""
+HOME_CONNECTION=""; HOTSPOT_CONNECTION=""; POWER_OFF=""
 [ -r "$CONF" ] && . "$CONF"
+# "off" shuts the box down cleanly (the board has no power button; power comes back on when it is plugged in again).
+if [ "${1:-}" = off ]; then
+  [ "$POWER_OFF" = yes ] || { echo "not configured: $CONF" >&2; exit 2; }
+  sleep 3                                     # let the page receive its reply first
+  exec systemctl poweroff
+fi
 [ -n "$HOME_CONNECTION" ] && [ -n "$HOTSPOT_CONNECTION" ] || { echo "not configured: $CONF" >&2; exit 2; }
 
 case "${1:-}" in
@@ -23,5 +29,5 @@ case "${1:-}" in
   hotspot)
     sleep 3
     nmcli --wait 40 con up "$HOTSPOT_CONNECTION" ;;
-  *) echo "usage: sbox-wifi home|hotspot" >&2; exit 2 ;;
+  *) echo "usage: sbox-wifi home|hotspot|off" >&2; exit 2 ;;
 esac
