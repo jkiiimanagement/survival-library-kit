@@ -17,11 +17,14 @@ fi
 DEV=$1
 [ -b "$DEV" ] || { echo "STOP: $DEV is not a drive."; exit 1; }
 [ "$DEV" != "$ROOTDEV" ] || { echo "STOP: $DEV is the drive the Jetson starts from."; exit 1; }
-if lsblk -no MOUNTPOINT "$DEV" | grep -q .; then echo "STOP: $DEV is in use (mounted). Unplug and replug it, or restart, then try again."; exit 1; fi
 mountpoint -q /data && { echo "STOP: /data is already set up."; exit 1; }
+if lsblk -no MOUNTPOINT "$DEV" | grep -q -E "^/(boot.*|data.*)?$"; then echo "STOP: $DEV holds part of the running system."; exit 1; fi
 echo "About to ERASE EVERYTHING on: $DEV  $(lsblk -dno SIZE,MODEL "$DEV")"
 read -r -p "Type ERASE in capital letters to go on: " OK
 [ "$OK" = "ERASE" ] || { echo "Nothing was changed."; exit 1; }
+# The desktop opens a plugged-in drive by itself. Close it so it can be erased.
+lsblk -lnpo NAME,MOUNTPOINT "$DEV" | awk '$2!=""{print $1}' | while read -r p; do umount "$p" || true; done
+if lsblk -no MOUNTPOINT "$DEV" | grep -q .; then echo "STOP: $DEV is still in use. Close any file windows showing it, then try again. Nothing was erased."; exit 1; fi
 command -v parted > /dev/null || { apt-get update -qq && apt-get install -y -qq parted; }
 blkdiscard -f "$DEV" 2>/dev/null || wipefs -a "$DEV"
 parted -s "$DEV" mklabel gpt mkpart data ext4 1MiB 100%

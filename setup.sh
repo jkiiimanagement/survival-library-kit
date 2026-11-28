@@ -6,11 +6,26 @@
 set -eu
 cd "$(dirname "$0")"
 sha256() { if command -v sha256sum > /dev/null; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }
-PY=${PYTHON:-python3}
-$PY -c 'import sys; assert sys.version_info >= (3, 10), "Python 3.10 or newer is needed"'
+# Pick a Python. Macs with an Intel chip need 3.10 to 3.13 (one package has no Intel Mac build for newer ones).
+PY=${PYTHON:-}
+if [ -z "$PY" ]; then
+  PY=python3
+  if [ "$(uname -s)" = Darwin ] && [ "$(uname -m)" = x86_64 ]; then
+    for c in python3.13 python3.12 python3.11 python3.10; do command -v $c > /dev/null && { PY=$c; break; }; done
+  fi
+fi
+command -v "$PY" > /dev/null || { echo "Python is not installed. Do Step 2 of the guide first."; exit 1; }
+$PY -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)' || { echo "Python 3.10 or newer is needed. This computer has $($PY --version 2>&1)."; exit 1; }
+if [ "$(uname -s)" = Darwin ] && [ "$(uname -m)" = x86_64 ] && ! $PY -c 'import sys; sys.exit(0 if sys.version_info < (3, 14) else 1)'; then
+  echo "This Mac has an Intel chip and $($PY --version 2>&1). Run:  brew install python@3.13   then run ./setup.sh again."; exit 1
+fi
+echo "Using $($PY --version 2>&1)"
+V='import sys; print("%d.%d" % sys.version_info[:2])'
+# Rebuild the private folder if it was made by a different Python than the one picked above.
+if [ -x .venv/bin/python ] && [ "$(.venv/bin/python -c "$V" 2>/dev/null)" != "$($PY -c "$V")" ]; then rm -rf .venv; fi
 [ -d .venv ] || $PY -m venv .venv
 .venv/bin/pip install --quiet --upgrade pip
-.venv/bin/pip install --quiet -r requirements.txt
+.venv/bin/pip install --quiet -r requirements.txt || { echo "A package did not install. Check the internet connection and run ./setup.sh again."; exit 1; }
 get() {   # get <url> <file> <sha256>
   if [ -f "$2" ] && echo "$3  $2" | sha256 -c --status 2>/dev/null; then echo "have $2"; return; fi
   echo "downloading $2"; mkdir -p "$(dirname "$2")"; curl -L --fail --retry 3 -o "$2.part" "$1"
