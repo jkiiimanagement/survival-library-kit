@@ -4,7 +4,7 @@
 #   sudo bash jetson/4-services.sh            sudo bash jetson/4-services.sh --keep-desktop
 set -eu
 [ "$(id -u)" = 0 ] || { echo "Run me with: sudo bash jetson/4-services.sh"; exit 1; }
-OWNER=${SUDO_USER:-$(logname)}
+OWNER=${SUDO_USER:-$(logname 2>/dev/null || id -un)}
 KIT=$(cd "$(dirname "$0")/.." && pwd)
 MODEL=${SBOX_MODEL:-gemma4:e2b}
 [ -x /data/ollama/bin/ollama ] || { echo "STOP: run jetson/3-install.sh first."; exit 1; }

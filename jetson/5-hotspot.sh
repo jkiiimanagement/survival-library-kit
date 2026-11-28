@@ -38,7 +38,7 @@ if [ -n "$HOME_CON" ]; then
   printf 'HOME_CONNECTION="%s"\nHOTSPOT_CONNECTION="%s"\n' "$HOME_CON" "$NAME" > /etc/survivalbox/wifi.conf
   chmod 644 /etc/survivalbox/wifi.conf
   T=$(mktemp)
-  echo "${SUDO_USER:-$(logname)} ALL=(root) NOPASSWD: /usr/local/sbin/sbox-wifi home, /usr/local/sbin/sbox-wifi hotspot" > "$T"
+  echo "${SUDO_USER:-$(logname 2>/dev/null || id -un)} ALL=(root) NOPASSWD: /usr/local/sbin/sbox-wifi home, /usr/local/sbin/sbox-wifi hotspot" > "$T"
   visudo -cf "$T" > /dev/null && install -o root -g root -m 440 "$T" /etc/sudoers.d/survivalbox-wifi
   rm -f "$T"
   echo "Maintenance button set up (home Wi-Fi: the one this box was joined to)."

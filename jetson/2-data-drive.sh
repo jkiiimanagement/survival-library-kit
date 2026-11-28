@@ -4,8 +4,10 @@
 #   sudo bash jetson/2-data-drive.sh /dev/nvme0n1 erases that drive after you type ERASE
 set -eu
 [ "$(id -u)" = 0 ] || { echo "Run me with: sudo bash jetson/2-data-drive.sh"; exit 1; }
-OWNER=${SUDO_USER:-$(logname)}
-ROOTDEV=/dev/$(lsblk -no PKNAME "$(findmnt -no SOURCE /)" | head -1)
+OWNER=${SUDO_USER:-$(logname 2>/dev/null || id -un)}
+ROOTSRC=$(findmnt -no SOURCE /)
+ROOTDEV=/dev/$(lsblk -no PKNAME "$ROOTSRC" 2>/dev/null | head -1)
+[ "$ROOTDEV" != /dev/ ] || ROOTDEV=$ROOTSRC
 if [ $# -eq 0 ]; then
   echo "Drives on this computer (the one marked SYSTEM is what the Jetson starts from: never pick it):"
   lsblk -dno NAME,SIZE,MODEL,TRAN | while read -r n rest; do
