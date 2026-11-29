@@ -5,7 +5,9 @@
 # 3. downloads the two small search models (about 225 MB together) into models/.
 set -eu
 cd "$(dirname "$0")"
-sha256() { if command -v sha256sum > /dev/null; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }
+# Prints a file's SHA-256. Tools differ between Linux and Mac (and in which options they take), so only the
+# 64-character fingerprint itself is read from whichever one is here.
+sha256() { { if command -v shasum > /dev/null; then shasum -a 256 "$1"; else sha256sum "$1"; fi; } 2>/dev/null | grep -oE '[0-9a-f]{64}' | head -1; }
 # Pick a Python. Macs with an Intel chip need 3.10 to 3.13 (one package has no Intel Mac build for newer ones).
 PY=${PYTHON:-}
 if [ -z "$PY" ]; then
@@ -27,9 +29,9 @@ if [ -x .venv/bin/python ] && [ "$(.venv/bin/python -c "$V" 2>/dev/null)" != "$(
 .venv/bin/pip install --quiet --upgrade pip
 .venv/bin/pip install --quiet -r requirements.txt || { echo "A package did not install. Check the internet connection and run ./setup.sh again."; exit 1; }
 get() {   # get <url> <file> <sha256>
-  if [ -f "$2" ] && echo "$3  $2" | sha256 -c --status 2>/dev/null; then echo "have $2"; return; fi
+  if [ -f "$2" ] && [ "$(sha256 "$2")" = "$3" ]; then echo "have $2"; return; fi
   echo "downloading $2"; mkdir -p "$(dirname "$2")"; curl -L --fail --retry 3 -o "$2.part" "$1"
-  echo "$3  $2.part" | sha256 -c --status || { echo "checksum mismatch for $2: delete $2.part and run setup.sh again"; exit 1; }
+  [ "$(sha256 "$2.part")" = "$3" ] || { echo "checksum mismatch for $2: delete $2.part and run setup.sh again"; exit 1; }
   mv "$2.part" "$2"
 }
 HF=https://huggingface.co
