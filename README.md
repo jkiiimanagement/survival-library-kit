@@ -39,6 +39,23 @@ Without a language model the library shows the manual's own words: the passage, 
 [Ollama](https://ollama.com) running on the same computer it also writes short numbered steps from those passages,
 each tied to its source: `SBOX_MODEL=<model name> ./start.sh`.
 
+## Answer styles, and how they were tested
+
+With a model running, the app offers three styles from a switch above the message box: **Quick steps** (short cited
+steps), **Talk it through** (a written reply from the same passages) and **Deep** (the model also chooses one more
+search). In all three the manual's own words are shown first, the library's refusals run before any model, a reply
+that cites nothing is marked, and a figure that is in none of the passages shown is called out.
+
+The designs were measured on a Jetson Orin Nano Super (8 GB) with two models before any of this was built in. The
+write-up, including what did not work, is `docs/ai-design-log.html` (also on the kit's site). The test program is
+`pipeline/experiments/ai_stages.py`; each run's summary is under `pipeline/experiments/runs/`. It only asks
+questions of a running box, so you can repeat it on your own library:
+
+```
+python3 pipeline/experiments/export_questions.py --out questions.json
+python3 pipeline/experiments/ai_stages.py --questions questions.json --out runs/mine --model <your model>
+```
+
 ## Rules the library follows
 
 - The manual's own words are shown above anything the AI writes. A step with no source is marked.

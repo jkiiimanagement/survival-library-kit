@@ -27,6 +27,7 @@ import re
 import subprocess
 import sys
 import threading
+import urllib.request
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -261,6 +262,8 @@ class Box:
         self.follower = sm.OllamaFollowup(model, ollama) if model else None
         self.plainer = sm.OllamaPlain(model, ollama) if model else None
         self.judge = sm.OllamaJudge(model, ollama) if model else None
+        self.talker = sm.OllamaTalker(model, ollama) if model else None
+        self.ollama_url, self.model_file = ollama.rstrip("/"), None
         self.embedder = self.index = None
         self.search_mode = "keyword"
         if vectors and embed_model and vectors.exists() and embed_model.exists():
@@ -295,6 +298,41 @@ class Box:
             except Exception as e:
                 print(f"second re-ranker off: {e}", flush=True)
         self.local = threading.local()
+
+    # Models that fit on an 8 GB board beside the search stack (docs/MODEL-BAKEOFF.md, docs/AI-DESIGN-LOG.md). Larger
+    # ones froze the board, so the page is only ever offered these.
+    MODELS = {"gemma4:e2b": "Fast", "qwen3.5:4b": "Thorough, about three times slower"}
+
+    def model_choices(self) -> dict:
+        have: set = set()
+        try:
+            with urllib.request.urlopen(f"{self.ollama_url}/api/tags", timeout=3) as r:
+                have = {m.get("name", "") for m in json.load(r).get("models") or []}
+        except Exception:
+            pass
+        return {"model": self.model, "choices": [{"name": n, "label": label} for n, label in self.MODELS.items() if n in have or n == self.model]}
+
+    def set_model(self, name: str) -> bool:
+        """Every model call on the box moves to `name` (the board holds one model at a time). Remembered across restarts."""
+        if not self.model or name not in self.MODELS or not any(c["name"] == name for c in self.model_choices()["choices"]):
+            return False
+        self.model = name
+        for helper in (self.summarizer, self.rewriter, self.follower, self.plainer, self.judge, self.talker):
+            if helper is not None:
+                helper.model = name
+        if self.model_file is not None:
+            try:
+                self.model_file.write_text(name + "\n")
+            except OSError:
+                pass
+        threading.Thread(target=self.warm_model, daemon=True).start()
+        return True
+
+    def warm_model(self) -> None:
+        try:
+            self.summarizer.generate("ready?", [an.Passage("warm", "warm", "The box is starting.", "manual", "", "")])
+        except Exception as e:
+            print(f"model warm-up skipped: {e}", flush=True)
 
     def search_label(self) -> str:
         """How this box searches right now; a second re-ranker served on the graphics chip counts once it answers."""
@@ -336,10 +374,7 @@ class Box:
             print(f"vectors stay on disk: {e}", flush=True)
         if self.summarizer is None:
             return
-        try:
-            self.summarizer.generate("ready?", [an.Passage("warm", "warm", "The box is starting.", "manual", "", "")])
-        except Exception as e:
-            print(f"model warm-up skipped: {e}", flush=True)
+        self.warm_model()
 
     def _pdf_of(self, source: str) -> Path | None:
         """The PDF behind a passage: a file under the library folder, or one stored inside a ZIM
@@ -419,12 +454,13 @@ class Box:
                     yield {"retract": True} if step is None else {"step": dataclasses.asdict(step)}
         yield {"done": True, "seconds": round(time.time() - t, 2)}
 
-    def chat(self, messages: list, step: str = ""):
+    def chat(self, messages: list, step: str = "", style: str = "quick"):
         """One turn of a conversation, as JSON-able events for the chat page, in order:
         {"status": "understanding"} and {"understood": q} when earlier messages are carried into this one,
         {"status": "searching"}, {"answer": {...}} (the same as /api/ask), then, when there is a model and
         something to write from, {"status": "writing"} and the steps_stream events ending in {"done": ...}.
-        The retrieval protocol is unchanged: the conversation only decides WHAT is looked up."""
+        The retrieval protocol is unchanged: the conversation only decides WHAT is looked up.
+        style "talk" and "deep" replace the numbered steps with a written reply (see written_reply)."""
         t = time.time()
         said = [str(m).strip()[:400] for m in (messages or []) if str(m).strip()][-8:]
         if not said:
@@ -462,7 +498,13 @@ class Box:
                 ps, notes = [], []
             return {"more": {"passages": [dataclasses.asdict(p) for p in ps], "notices": notes}}
         manual = any(p.get("layer") == "manual" for p in d.get("passages") or [])
-        if self.summarizer is not None and manual and d.get("status") in ("answered", "reading-only"):
+        if style in ("talk", "deep") and self.talker is not None and a is not None and d.get("status") != "refused" and not step:
+            for event in self.written_reply(now, earlier, a, style):
+                if pending is not None and pending.done():
+                    yield more()
+                    pending = None
+                yield event
+        elif self.summarizer is not None and manual and d.get("status") in ("answered", "reading-only"):
             yield {"status": "writing"}
             for event in self.steps_stream(q, partial=True):
                 if pending is not None and pending.done():
@@ -473,6 +515,50 @@ class Box:
         if pending is not None:
             yield more()
         yield {"done": True, "seconds": round(time.time() - t, 2)}
+
+    def written_reply(self, now: str, earlier: list[str], a: an.Answer, style: str):
+        """The reply for the "talk" and "deep" styles, as events. The search has already been done the box's own way and
+        its passages are on the person's screen; the library's refusals were applied before this is reached.
+          talk: the model answers in its own voice from those passages.
+          deep: the model first chooses search words (or asks a question back); the box searches those too and adds what
+                is new BEHIND its own results, so the model can gain passages but not lose the ones plain search found.
+        Events: {"status": ...}, {"more": {...}} for added passages, {"talk": text so far}, and last
+        {"reply": {"text", "refs": {"2": cite}, "sourced", "asks", "loose", "style"}}."""
+        said = ("Earlier the person said: " + " / ".join(e for e in earlier if not e.startswith("They are on this step:")) + "\n") if earlier else ""
+        use = [p for p in a.passages if not p.community][: 4]
+        own = len(use)
+        if style == "deep":
+            yield {"status": "thinking"}
+            act = (self.talker.once(sm.LEAD_ACT_SYSTEM, f"{said}The person says: {now}", 40).splitlines() or [""])[0].strip()
+            if act.upper().startswith("ASK:") and act[4:].strip():
+                yield {"reply": {"text": act[4:].strip(), "refs": {}, "sourced": False, "asks": True, "loose": [], "style": style}}
+                return
+            words = sm.clean_rewrite(re.sub(r"^\s*SEARCH:\s*", "", act, flags=re.I)) if act else ""
+            if words:
+                plain, _ = self.answerers()
+                try:
+                    extra = plain.answer(words, later=True)
+                    have = {p.cite for p in a.passages}
+                    new = [p for p in extra.passages if not p.community and p.cite not in have and extra.status in ("answered", "reading-only")][:2]
+                except Exception:
+                    new = []
+                if new:
+                    a.passages = a.passages + new
+                    use = use + new
+                    yield {"more": {"passages": [dataclasses.asdict(p) for p in new], "notices": []}}
+        use = use[: sm.TALK_PASSAGES]
+        yield {"status": "writing"}
+        text, last = "", 0.0
+        for text in self.talker.stream(sm.TALK_SYSTEM, f"{sm.talk_context(use, own)}\n\n{said}The person says: {now}"):
+            if time.time() - last > 0.2:
+                last = time.time()
+                yield {"talk": text}
+        text = text.strip()
+        if not text:
+            return
+        if a.status == "answered" and not a.weak:
+            text = sm.trim_tail_question(text)
+        yield {"reply": {"text": text, **sm.check_reply(text, use), "style": style}}
 
     def followup(self, earlier: list[str], now: str) -> dict:
         """One question that carries what was said before. The model restates when it is there; without it
@@ -624,6 +710,8 @@ def handler(box: Box, page: bytes, static: dict | None = None):
                 return self._send(200, json.dumps({"ok": True, "search": box.search_label(), "model": box.model}).encode(), "application/json")
             if self.path == "/api/maintenance":
                 return self._send(200, json.dumps(box.maintenance.status()).encode(), "application/json")
+            if self.path == "/api/model":
+                return self._send(200, json.dumps(box.model_choices()).encode(), "application/json")
             if self.path.startswith("/api/videos?"):
                 q = (parse_qs(urlparse(self.path).query).get("q") or [""])[0][:400]
                 return self._send(200, json.dumps({"videos": box.videos.find(box.normalizer.clean(q))}).encode(), "application/json")
@@ -657,6 +745,14 @@ def handler(box: Box, page: bytes, static: dict | None = None):
                     mode = ""
                 ok = box.maintenance.switch(mode)
                 return self._send(200 if ok else 400, json.dumps({"ok": ok}).encode(), "application/json")
+            if self.path == "/api/model":
+                n = min(int(self.headers.get("Content-Length") or 0), 200)
+                try:
+                    name = str(json.loads(self.rfile.read(n) or b"{}").get("model", ""))
+                except ValueError:
+                    name = ""
+                ok = box.set_model(name)
+                return self._send(200 if ok else 400, json.dumps({"ok": ok, "model": box.model}).encode(), "application/json")
             if self.path == "/api/followup":
                 try:
                     n = min(int(self.headers.get("Content-Length") or 0), 6000)
@@ -674,6 +770,7 @@ def handler(box: Box, page: bytes, static: dict | None = None):
                     body = json.loads(self.rfile.read(n) or b"{}")
                     messages = body.get("messages") if isinstance(body.get("messages"), list) else []
                     step = str(body.get("step") or "")
+                    style = str(body.get("style") or "quick")
                 except ValueError:
                     return self._send(400, b'{"error":"bad request"}', "application/json")
                 if not any(str(m).strip() for m in messages):
@@ -684,7 +781,7 @@ def handler(box: Box, page: bytes, static: dict | None = None):
                 self.send_header("X-Accel-Buffering", "no")
                 self.end_headers()
                 try:
-                    for event in box.chat(messages, step):
+                    for event in box.chat(messages, step, style if style in ("quick", "talk", "deep") else "quick"):
                         self.wfile.write(json.dumps(event).encode() + b"\n")
                         self.wfile.flush()
                 except (BrokenPipeError, ConnectionResetError):
@@ -740,11 +837,17 @@ def main() -> None:
     ap.add_argument("--videos", type=Path, help="folder of videos on the plugged-in drive (searched by title)")
     ap.add_argument("--cache", type=Path, default=Path("/tmp/survivalbox-pages"), help="where rendered page pictures are kept")
     ap.add_argument("--model", default="gemma4:e2b")
+    ap.add_argument("--model-file", type=Path, help="remembers the model picked in the app's menu; when it names one, that wins over --model")
     ap.add_argument("--ollama", default="http://127.0.0.1:11434")
     ap.add_argument("--host", default="0.0.0.0")
     ap.add_argument("--port", type=int, default=8080)
     a = ap.parse_args()
+    if a.model and a.model_file and a.model_file.exists():
+        picked = a.model_file.read_text().strip()
+        if picked in Box.MODELS:
+            a.model = picked
     box = Box(a.meta, a.db, a.vectors, a.embed_model, a.model, a.ollama, a.reranker, a.zims, a.library, a.cache, a.videos, a.orderer)
+    box.model_file = a.model_file
     threading.Thread(target=box.warm, daemon=True).start()
     page = (HERE.parent / "app" / "ask.html").read_bytes()
     print(f"survival box on http://{a.host}:{a.port}  search: {box.search_label()}  model: {a.model}"

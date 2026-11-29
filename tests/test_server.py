@@ -338,3 +338,104 @@ def test_turning_the_box_off_needs_setup_to_have_allowed_it(tmp_path):
     finally:
         os.environ["PATH"] = old
     assert server.Maintenance(tmp_path / "missing", off_only, "nmcli").can_off is False       # no helper, no button
+
+
+# ---- answer styles: "talk it through" and "deep" (docs/AI-DESIGN-LOG.md, designs E2 and F2) ----
+import summarize as sm  # noqa: E402
+
+
+def _passage(cite, text, community=False):
+    return server.an.Passage(cite, f"Manual › {cite}", text, "manual", "official", f"Manual: {cite}", "", 1, community)
+
+
+def test_a_written_reply_is_checked_against_the_passages_it_was_given():
+    ps = [_passage("m#1", "Boil water for 1 minute at a rolling boil."), _passage("m#2", "Store water in clean containers.")]
+    ok = sm.check_reply("Boil it for 1 minute [1]. Keep it covered [2, 9].", ps)
+    assert ok["refs"] == {"1": "m#1", "2": "m#2"} and ok["sourced"] and ok["loose"] == [] and not ok["asks"]       # [9] names no passage
+    bad = sm.check_reply("Boil it for 12 minutes.", ps)
+    assert bad["sourced"] is False and bad["loose"] == ["12"]                    # a figure in no passage is called out
+    assert sm.check_reply("Is the water cloudy, smelly, or salty?", ps)["asks"] is True
+    assert sm.check_reply("1. Boil it [1].\n2. Cool it [1].", ps)["loose"] == []  # list numbering is not a figure
+
+
+def test_a_trailing_question_is_dropped_only_after_a_real_answer():
+    full = ("Boil the water for one full minute at a rolling boil and let it cool before you drink it, keeping the pot "
+            "covered so nothing falls in while it cools [1].\n\nWhat is the source of your water?")
+    assert sm.trim_tail_question(full).endswith("[1].")
+    assert sm.trim_tail_question("Is it cloudy, smelly, or salty?") == "Is it cloudy, smelly, or salty?"       # a question back stays
+    assert sm.trim_tail_question("Short answer [1].\n\nAnything else?") == "Short answer [1].\n\nAnything else?"  # too little before it
+
+
+class _Talker:
+    def __init__(self, act="", reply=""):
+        self.model, self.act, self.reply, self.seen = "m", act, reply, []
+
+    def once(self, system, user, num_predict=40):
+        self.seen.append(("once", user))
+        return self.act
+
+    def stream(self, system, user, num_predict=500):
+        self.seen.append(("stream", user))
+        yield self.reply
+
+
+def _box_for_reply(talker, extra=None):
+    box = server.Box.__new__(server.Box)
+    box.talker = talker
+
+    class Plain:
+        def answer(self, q, later=False):
+            return extra
+    box.answerers = lambda: (Plain(), None)
+    return box
+
+
+def _answer(passages, status="answered", weak=False):
+    a = server.an.Answer.__new__(server.an.Answer)
+    a.passages, a.status, a.weak = passages, status, weak
+    return a
+
+
+def test_talk_style_answers_from_the_boxs_own_passages_and_leaves_community_posts_out():
+    t = _Talker(reply="Boil it for 1 minute [1].")
+    a = _answer([_passage("m#1", "Boil water for 1 minute."), _passage("f#1", "I never boil mine.", community=True)])
+    events = list(_box_for_reply(t).written_reply("is it safe", ["the creek water"], a, "talk"))
+    assert events[0] == {"status": "writing"} and events[-1]["reply"]["refs"] == {"1": "m#1"} and events[-1]["reply"]["style"] == "talk"
+    sent = t.seen[0][1]
+    assert t.seen[0][0] == "stream" and "I never boil mine" not in sent and "Earlier the person said: the creek water" in sent
+
+
+def test_deep_style_adds_what_the_models_search_found_behind_the_boxs_own_results():
+    t = _Talker(act="SEARCH: water purification boiling time", reply="Boil it [1]. Or use bleach [2].")
+    a = _answer([_passage("m#1", "Boil water for 1 minute.")])
+    extra = _answer([_passage("m#1", "Boil water for 1 minute."), _passage("m#7", "Add bleach.")])
+    events = list(_box_for_reply(t, extra).written_reply("how do I clean water", [], a, "deep"))
+    assert events[0] == {"status": "thinking"}
+    assert [p["cite"] for p in events[1]["more"]["passages"]] == ["m#7"]            # only what is new, and after the box's own
+    assert [p.cite for p in a.passages] == ["m#1", "m#7"] and events[-1]["reply"]["refs"] == {"1": "m#1", "2": "m#7"}
+
+
+def test_deep_style_can_ask_a_question_back_without_searching_or_writing_an_answer():
+    t = _Talker(act="ASK: Is the water cloudy, smelly, or salty?")
+    events = list(_box_for_reply(t).written_reply("something is wrong with the water", [], _answer([], "no-answer"), "deep"))
+    assert events[-1]["reply"]["asks"] is True and events[-1]["reply"]["text"].startswith("Is the water") and all(k != "stream" for k, _ in t.seen)
+
+
+def test_the_model_can_only_be_switched_to_one_that_fits_and_is_installed(tmp_path):
+    box = server.Box.__new__(server.Box)
+    box.model, box.model_file = "gemma4:e2b", tmp_path / "model.txt"
+    box.summarizer = box.rewriter = box.follower = box.plainer = box.judge = None
+    box.talker = _Talker()
+    box.warm_model = lambda: None
+    box.model_choices = lambda: {"model": box.model, "choices": [{"name": "gemma4:e2b", "label": "Fast"}, {"name": "qwen3.5:4b", "label": "Thorough"}]}
+    assert box.set_model("granite4.1:8b") is False and box.set_model("anything") is False and box.model == "gemma4:e2b"
+    assert box.set_model("qwen3.5:4b") is True and box.model == "qwen3.5:4b" and box.talker.model == "qwen3.5:4b"
+    assert (tmp_path / "model.txt").read_text().strip() == "qwen3.5:4b"
+
+
+def test_passages_the_models_own_search_added_are_marked_as_extra():
+    ps = [_passage("m#1", "Boil water."), _passage("m#2", "Use bleach.")]
+    assert "(extra" not in sm.talk_context(ps)
+    marked = sm.talk_context(ps, own=1)
+    assert marked.index("[2] (extra, from a second search)") > marked.index("[1] Manual") and "[1] (extra" not in marked
+    assert sm.talk_context([]) == "(the library found no passages)"

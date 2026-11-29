@@ -86,6 +86,13 @@ ol.steps li.typing::before{opacity:.55}
 .acts button:active{background:var(--line)}
 .vids{display:grid;gap:8px;margin-top:10px}
 video{width:100%;border-radius:12px;background:#000}
+.talk{margin:8px 0 4px;font-size:16.5px;line-height:1.5}
+.talk p{margin:0 0 9px}.talk p:last-child{margin-bottom:0}.talk .caret{margin-left:2px}
+.styles{max-width:740px;margin:0 auto 7px;display:flex;gap:4px;padding:3px;background:var(--surface);border:1px solid var(--line);border-radius:999px;width:max-content}
+.styles button{padding:5px 12px;border-radius:999px;font-size:13.5px;color:var(--mut);font-weight:600}
+.styles button.on{background:var(--soft);color:var(--acc)}
+.models{display:grid;gap:6px;margin:4px 0 10px}.models button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:14.5px}
+.models button.on{border-color:var(--acc);background:var(--soft)}.models button span{font-size:12.5px;color:var(--mut)}
 /* composer */
 .composer{position:relative;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
 .box{max-width:740px;margin:0 auto;display:flex;align-items:flex-end;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:6px 6px 6px 16px;box-shadow:var(--shadow)}
@@ -167,6 +174,7 @@ video{width:100%;border-radius:12px;background:#000}
   <main id="scroll"><div id="thread" role="log" aria-live="polite"></div></main>
   <div class="composer">
     <button id="down" type="button" aria-label="Jump to the latest"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
+    <div class="styles" id="styles" role="group" aria-label="Answer style"><button type="button" data-s="quick">Quick steps</button><button type="button" data-s="talk">Talk it through</button><button type="button" data-s="deep">Deep</button></div>
     <form class="box" id="form"><label class="sr" for="input">Message</label>
       <textarea id="input" rows="1" placeholder="Ask anything" enterkeyhint="send" autocomplete="off"></textarea>
       <button id="send" type="submit" aria-label="Send" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
@@ -272,18 +280,28 @@ function hello(){thread.textContent="";const h=el("div","hello");
 function Reply(turn){
   const root=el("div","msg bot"),act=btn("act",null,()=>{det.hidden=!det.hidden}),body=el("div","body"),det=el("div","details");det.hidden=true;
   const sp=el("i","spin"),st=el("span",null,"Searching the library…");act.appendChild(sp);act.appendChild(st);root.appendChild(act);root.appendChild(det);root.appendChild(body);
-  let ol=null,typing=null,num={},a=null,steps=[],lead=null,quoteSlot=null,stepSlot=null,after=null,said=false;
+  let ol=null,typing=null,num={},a=null,steps=[],lead=null,quoteSlot=null,stepSlot=null,after=null,said=false,talkSlot=null,reply=null;
+  // A written reply (the "Talk it through" and "Deep" styles): paragraphs, with [2] turned into the same source buttons the steps use.
+  const write=(box,text,refs,live)=>{box.textContent="";String(text).replace(/\*\*/g,"").split(/\n\s*\n|\n(?=\s*(?:[*•-]|\d+[.)])\s)/).forEach(par=>{par=par.replace(/^\s*[*•-]\s+/,"• ").replace(/\s+(\[\d)/g,"$1").trim();if(!par)return;const p=el("p");
+      par.split(/(\[\d+(?:\s*,\s*\d+)*\])/).forEach(bit=>{const m=/^\[([\d,\s]+)\]$/.exec(bit);if(!m){p.appendChild(document.createTextNode(bit));return}
+        if(live)return;m[1].split(",").forEach(n=>{const c=refs&&refs[n.trim()];if(c&&num[c])p.appendChild(btn("cite",String(num[c]),()=>source(a.passages,num[c]-1)))})});box.appendChild(p)});
+    if(live&&box.lastChild)box.lastChild.appendChild(el("i","caret"))};
   const R={root,
     status(t){st.textContent=t},
     say(t,kind){said=true;sp.remove();act.hidden=true;body.textContent="";body.appendChild(el("div","say",t));
       if(kind==="help"){const g=el("div","em");g.style.marginTop="12px";EMERGENCY.slice(0,4).forEach(([x,q])=>g.appendChild(btn(null,x,()=>send(q,{fresh:true}))));body.appendChild(g);
         const c=el("div","chips");TRY.slice(0,3).forEach(q=>c.appendChild(btn("chip",q,()=>send(q))));c.appendChild(btn("chip","Browse topics",browse));body.appendChild(c)}},
     understood(q){turn.understood=q;st.textContent="Looking up: "+q},
-    answer(ans){a=ans;(ans.passages||[]).forEach((p,i)=>num[p.cite]=i+1);body.textContent="";
+    talk(t){if(!talkSlot)return;if(ol){ol.remove();ol=null}let b=talkSlot.querySelector(".talk");if(!b){b=el("div","talk");talkSlot.appendChild(b)}write(b,t,null,true);st.textContent="Writing…";follow()},
+    reply(r){if(!talkSlot)return;reply=r;if(ol){ol.remove();ol=null}R.more();talkSlot.textContent="";const b=el("div","talk");talkSlot.appendChild(b);write(b,r.text,r.refs,false);
+      if(!r.sourced&&!r.asks&&a&&(a.status==="answered"||a.status==="reading-only"))talkSlot.appendChild(el("span","uns","not confirmed by a manual"));
+      if(r.loose&&r.loose.length)talkSlot.appendChild(el("div","note","Check before relying on it: "+(r.loose.length===1?"this figure is":"these figures are")+" not in the sources shown: "+r.loose.join(", ")));
+      if(!r.asks)talkSlot.appendChild(el("div","aifoot","Written by the box's AI from the numbered sources only. Check the source before acting on it."));follow()},
+    answer(ans){a=ans;(ans.passages||[]).forEach((p,i)=>num[p.cite]=i+1);body.textContent="";talkSlot=el("div");
       if(ans.error){R.error(ans.error);return}
       if(ans.status==="refused"){body.appendChild(el("div","say",ans.refusal||"That is not something this box covers."));
         if(ans.offer&&ans.offer.length){body.appendChild(el("div","lab","It can help with"));const c=el("div","chips");ans.offer.forEach(o=>c.appendChild(btn("chip",o,()=>send(o))));body.appendChild(c)}return}
-      if(ans.status==="no-answer"){body.appendChild(el("div","say","That's not in the library."));(ans.notices||[]).forEach(n=>body.appendChild(el("div","aifoot",n)));
+      if(ans.status==="no-answer"){body.appendChild(el("div","say","That's not in the library."));(ans.notices||[]).forEach(n=>body.appendChild(el("div","aifoot",n)));body.appendChild(talkSlot);
         body.appendChild(el("div","lab","Try one of these"));const c=el("div","chips");EMERGENCY.slice(0,3).concat(TOPICS.slice(0,4).map(t=>[t[2][0],t[2][0]])).forEach(([t,q])=>c.appendChild(btn("chip",t,()=>send(q))));body.appendChild(c);return}
       if(ans.urgent&&!ans.weak)body.appendChild(el("div","urg","Urgent. Act on the first source now; read the rest after."));
       if(ans.weak)body.appendChild(el("div","note","No clear answer in the library. This is the closest passage found; read it before relying on it."));
@@ -291,7 +309,7 @@ function Reply(turn){
       const ps=ans.passages||[];lead=ps.find(isManual)||ps.find(p=>!p.community)||null;
       quoteSlot=el("div");stepSlot=el("div");after=el("div");
       // Water, food, medical, electrical: the manual's own words stay above anything the AI wrote.
-      if(ans.safety_critical||ans.weak){body.appendChild(quoteSlot);body.appendChild(stepSlot)}else{body.appendChild(stepSlot);body.appendChild(quoteSlot)}
+      if(ans.safety_critical||ans.weak){body.appendChild(quoteSlot);body.appendChild(stepSlot);body.appendChild(talkSlot)}else{body.appendChild(stepSlot);body.appendChild(talkSlot);body.appendChild(quoteSlot)}
       body.appendChild(after);
       if(lead)quoteSlot.appendChild(quote(lead,1,ans.safety_critical||ans.weak?8:4));
       ol=el("ol","steps");stepSlot.appendChild(ol)},
@@ -309,7 +327,7 @@ function Reply(turn){
       st.textContent=a.status==="answered"||a.status==="reading-only"?(turn.understood?"Looked up: "+turn.understood:("Answered from "+n+" source"+(n===1?"":"s"))):a.status==="refused"?"Not covered":"Searched the library";
       details();
       if(a.status!=="answered"&&a.status!=="reading-only"){actions();return}
-      if(ol&&!steps.length){ol.remove();ol=null;if(lead&&!a.safety_critical&&!a.weak){quoteSlot.textContent="";quoteSlot.appendChild(quote(lead,1,10))}}
+      if(ol&&!steps.length){ol.remove();ol=null;if(lead&&!a.safety_critical&&!a.weak&&!reply){quoteSlot.textContent="";quoteSlot.appendChild(quote(lead,1,10))}}
       if(steps.length){stepSlot.appendChild(el("div","aifoot","Steps written by the box's AI from the numbered sources only. Check the source before acting on a step."));
         if(steps.length>1){const w=btn("walk",null,()=>walk(turn.q,steps,a.passages));w.appendChild(document.createTextNode("Walk me through it"));w.appendChild(svg(ICON.walk,16));stepSlot.appendChild(w)}}
       const notes=(a.notices||[]).filter(n=>!/^No clear answer|^Several pages matched|^Includes community answers/.test(n));
@@ -328,11 +346,11 @@ function Reply(turn){
     add("Understood as",a&&a.understood||"");add("Also searched for",a&&a.searched_as||"");(a&&a.notices||[]).forEach(n=>det.appendChild(el("div",null,n)));
     if(a&&a.seconds)add("Time",a.seconds+" s to find"+(turn.seconds?", "+turn.seconds+" s in all":""));if(!det.children.length)det.appendChild(el("div",null,"Answered straight from the library."))}
   function actions(){if(root.querySelector(".acts"))return;const r=el("div","acts");
-    const say1=btn(null,null,()=>{const t=steps.length?steps.map((s,i)=>(i+1)+". "+s.text).join(" "):(lead?(keyOf(lead)?[keyOf(lead)].concat((lead.warn||[]).map(clean)).join(" "):clean(lead.text)):"");if(t)say(t)});say1.appendChild(svg(ICON.say,16));say1.appendChild(document.createTextNode("Listen"));
+    const say1=btn(null,null,()=>{const t=reply?reply.text.replace(/\*\*|\[[\d,\s]+\]/g,""):steps.length?steps.map((s,i)=>(i+1)+". "+s.text).join(" "):(lead?(keyOf(lead)?[keyOf(lead)].concat((lead.warn||[]).map(clean)).join(" "):clean(lead.text)):"");if(t)say(t)});say1.appendChild(svg(ICON.say,16));say1.appendChild(document.createTextNode("Listen"));
     const cp=btn(null,null,()=>copyText(plainText()));cp.appendChild(svg(ICON.copy,16));cp.appendChild(document.createTextNode("Copy"));
     const rt=btn(null,null,()=>retry(turn));rt.appendChild(svg(ICON.retry,16));rt.appendChild(document.createTextNode("Retry"));
-    if(steps.length||lead)r.appendChild(say1);if(a)r.appendChild(cp);r.appendChild(rt);root.appendChild(r)}
-  function plainText(){const ps=a&&a.passages||[];let t=(turn.q)+"\n\n";if(steps.length)t+=steps.map((s,i)=>(i+1)+". "+s.text+((s.citations||[]).length?" ["+s.citations.map(c=>num[c]).join(", ")+"]":"")).join("\n")+"\n\n";
+    if(steps.length||lead||reply)r.appendChild(say1);if(a)r.appendChild(cp);r.appendChild(rt);root.appendChild(r)}
+  function plainText(){const ps=a&&a.passages||[];let t=(turn.q)+"\n\n";if(reply)t+=reply.text.replace(/\*\*/g,"").replace(/\[([\d,\s]+)\]/g,(m,g)=>{const ns=g.split(",").map(n=>num[(reply.refs||{})[n.trim()]]).filter(Boolean);return ns.length?"["+ns.join(", ")+"]":""})+"\n\n";else if(steps.length)t+=steps.map((s,i)=>(i+1)+". "+s.text+((s.citations||[]).length?" ["+s.citations.map(c=>num[c]).join(", ")+"]":"")).join("\n")+"\n\n";
     else if(lead)t+=clean(lead.text)+"\n\n";if(ps.length)t+="Sources:\n"+ps.map((p,i)=>(i+1)+". "+label(p)+(pageOf(p)?", "+pageOf(p):"")).join("\n");return t.trim()}
   return R}
 
@@ -361,12 +379,12 @@ function readerLink(p){const a=el("a","link","Open the full article");a.href="ht
 let busy=null;
 function newChat(){hush();cur=null;hello();$("ctitle").textContent="Survival Box";$("input").value="";grow();closeAll()}
 function open(c){hush();cur=c;thread.textContent="";$("ctitle").textContent=shortTitle(c.title||"Chat");c.turns.forEach(t=>{addUser(t.q);const R=Reply(t);thread.appendChild(R.root);
-    if(t.say){R.say(t.say,t.kind);return}if(t.understood)R.understood(t.understood);if(t.error&&!t.answer){R.error(t.error);return}if(t.answer){R.answer(t.answer);(t.steps||[]).forEach(s=>R.step(s));R.done(t.seconds)}else R.stopped()});
+    if(t.say){R.say(t.say,t.kind);return}if(t.understood)R.understood(t.understood);if(t.error&&!t.answer){R.error(t.error);return}if(t.answer){R.answer(t.answer);(t.steps||[]).forEach(s=>R.step(s));if(t.reply)R.reply(t.reply);R.done(t.seconds)}else R.stopped()});
   closeAll();setSend();requestAnimationFrame(()=>{scroller.scrollTop=scroller.scrollHeight})}
 function addUser(text){const m=el("div","msg user"),b=el("div","b",text);m.appendChild(b);thread.appendChild(m);return m}
 async function send(text,opt){text=(text||"").trim();if(!text||busy)return;opt=opt||{};hush();closeAll();
   if(!cur||opt.fresh){cur={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:text,at:Date.now(),turns:[]};chats.unshift(cur);thread.textContent="";$("ctitle").textContent=shortTitle(text)}
-  const turn={q:text,at:Date.now(),steps:[]};cur.turns.push(turn);cur.at=Date.now();
+  const turn={q:text,at:Date.now(),steps:[],style:STYLE};cur.turns.push(turn);cur.at=Date.now();
   thread.querySelectorAll(".msg.bot").forEach(m=>m.style.minHeight="");
   const um=addUser(text),R=Reply(turn);thread.appendChild(R.root);
   // The new question moves to the top and the answer has the screen below it.
@@ -374,16 +392,18 @@ async function send(text,opt){text=(text||"").trim();if(!text||busy)return;opt=o
   requestAnimationFrame(()=>{scroller.scrollTo({top:um.offsetTop-10,behavior:"smooth"})});
   const ctl=new AbortController();busy={ctl,R,turn};setSend();
   const messages=cur.turns.map(t=>t.q);
-  try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages,step:opt.step||""}),signal:ctl.signal});
+  try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages,step:opt.step||"",style:opt.step?"quick":STYLE}),signal:ctl.signal});
     if(!r.ok)throw new Error("status "+r.status);
     $("dot").classList.remove("off");
     const handle=line=>{if(!line.trim())return;let ev;try{ev=JSON.parse(line)}catch(e){return}
-      if(ev.status)R.status({understanding:"Reading your message…",searching:"Searching the library…",writing:"Writing the steps…"}[ev.status]||"Working…");
+      if(ev.status)R.status({understanding:"Reading your message…",searching:"Searching the library…",writing:STYLE==="quick"?"Writing the steps…":"Writing…",thinking:"Deciding what else to look up…"}[ev.status]||"Working…");
       else if(ev.understood)R.understood(ev.understood);
       else if(ev.answer){turn.answer=slim(ev.answer);R.answer(turn.answer)}
       else if(ev.more){if(turn.answer){const add=(ev.more.passages||[]).map(slimP),have=new Set((turn.answer.passages||[]).map(p=>p.cite));
         turn.answer.passages=(turn.answer.passages||[]).concat(add.filter(p=>!have.has(p.cite))).slice(0,12);
         turn.answer.notices=(turn.answer.notices||[]).concat((ev.more.notices||[]).filter(n=>!(turn.answer.notices||[]).includes(n)));R.more()}}
+      else if(ev.talk!=null)R.talk(ev.talk);
+      else if(ev.reply){turn.reply=ev.reply;R.reply(ev.reply)}
       else if(ev.partial!=null)R.partial(ev.partial);
       else if(ev.step){turn.steps.push(ev.step);R.step(ev.step)}
       else if(ev.retract){turn.steps=[];R.clear()}
@@ -427,7 +447,16 @@ function renderHist(){const h=$("hist");h.textContent="";const list=chats.filter
   if(!list.length){h.appendChild(el("div","tip","Your chats are kept on this phone only."));return}
   list.forEach(c=>{const r=el("div","hrow"+(c===cur?" cur":"")),t=btn("t",null,()=>open(c));t.appendChild(el("span",null,c.title||"Chat"));t.appendChild(el("small",null,ago(c.at)));r.appendChild(t);
     const x=btn("x",null,()=>{chats=chats.filter(z=>z!==c);if(c===cur)newChat();save();renderHist()});x.setAttribute("aria-label","Delete chat");x.appendChild(svg(ICON.x,16));r.appendChild(x);h.appendChild(r)})}
-async function box(){const f=$("dfoot");f.textContent="";
+let STYLE="quick";try{STYLE=localStorage.getItem("style")||"quick"}catch(e){}if(!["quick","talk","deep"].includes(STYLE))STYLE="quick";
+function showStyle(){document.querySelectorAll("#styles button").forEach(b=>b.classList.toggle("on",b.dataset.s===STYLE))}
+document.querySelectorAll("#styles button").forEach(b=>b.onclick=()=>{STYLE=b.dataset.s;try{localStorage.setItem("style",STYLE)}catch(e){}showStyle();
+  toast({quick:"Quick steps: short numbered steps",talk:"Talk it through: a fuller written reply",deep:"Deep: the AI also runs its own search. Slowest."}[STYLE])});showStyle();
+async function models(f){let m=null;try{m=await(await fetch("/api/model")).json()}catch(e){}if(!m||!m.choices||m.choices.length<2)return;
+  f.appendChild(el("div","lab","AI model"));const g=el("div","models");m.choices.forEach(c=>{const b=btn(c.name===m.model?"on":null,null,async()=>{if(c.name===m.model)return;
+    try{const r=await(await fetch("/api/model",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:c.name})})).json();
+      if(r.ok){toast("Switching the AI model. The first answer after this takes longer.");box()}else toast("That model could not be loaded")}catch(e){toast("The box did not answer")}});
+    b.appendChild(el("b",null,c.label));b.appendChild(el("span",null,c.name));g.appendChild(b)});f.appendChild(g)}
+async function box(){const f=$("dfoot");f.textContent="";await models(f);
   if(!navigator.standalone&&!matchMedia("(display-mode: standalone)").matches)f.appendChild(el("div","tip","Add this to your home screen: tap Share, then Add to Home Screen."));
   let s=null;try{s=await(await fetch("/api/maintenance")).json()}catch(e){}if(!s)return;
   if(s.off){const o=btn("dl",null,()=>{if(!o.dataset.sure){o.dataset.sure=1;ot.textContent="Tap again to turn the box off";return}

@@ -1,0 +1,714 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI design log · Offline Survival Library</title><style>
+body{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;background:#faf9f5;color:#1e1d19;max-width:820px;margin:0 auto;padding:16px 16px 60px;line-height:1.55;font-size:16px}
+h1{font-size:1.7rem;margin:.4em 0}h2{font-size:1.25rem;margin:1.8em 0 .4em;border-top:1px solid #e4dfd3;padding-top:1em}h3{font-size:1.05rem;margin:1.4em 0 .3em}
+a{color:#1f4d30;font-weight:600}code{background:#efece3;border-radius:5px;padding:1px 5px;font-size:.9em}pre{background:#efece3;border-radius:8px;padding:10px;overflow-x:auto}pre code{padding:0}
+.t{overflow-x:auto}table{border-collapse:collapse;font-size:.92rem;margin:.6em 0}th,td{border:1px solid #d9d4c6;padding:6px 9px;text-align:left;vertical-align:top}th{background:#efece3}
+.nav{font-size:.9rem;margin-bottom:8px}</style></head><body>
+<div class="nav"><a href="./">Offline Survival Library</a> · <a href="guide-1.html">Guide 1</a> · <a href="parts.html">Parts list</a></div>
+<h1>AI design log: where should the AI sit?</h1>
+<p>A running record of how the box decides what is done by search and what is done by the AI model, the
+alternatives tried, and what was measured. Written to be shared. Every run's raw log (each prompt, each
+raw model output, each timing) is kept beside its summary under <code>runs/</code>.</p>
+<h2>1. How the box works today (2026-11-28)</h2>
+<p>A question passes through these stages in order. "AI" below means the language model (Gemma, running on
+the box). The two small scoring models can rank text but cannot write a word.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Stage</th>
+<th>Done by</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Fix spelling and shorthand</td>
+<td>Word lists</td>
+<td>"watr" → "water"</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Refuse what the library will not serve</td>
+<td>Rules</td>
+<td>before any search or model</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Pick the shelf (topic)</td>
+<td>Phrase map</td>
+<td>a lookup table of everyday phrasings; no model</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Keyword search on that shelf</td>
+<td>Index</td>
+<td></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Meaning match</td>
+<td>Small scoring model</td>
+<td>finds passages that use different words</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Re-rank, pick key lines</td>
+<td>Small scoring model</td>
+<td>best passage first</td>
+</tr>
+<tr>
+<td>6a</td>
+<td><em>Only if the result is weak:</em> suggest search words</td>
+<td>AI</td>
+<td>one line of keywords; never shown as an answer</td>
+</tr>
+<tr>
+<td>6b</td>
+<td><em>Only if the result is weak:</em> restate the question plainly</td>
+<td>AI</td>
+<td>the re-ranker reads the page against it</td>
+</tr>
+<tr>
+<td>6c</td>
+<td><em>Only if the top pages score close together:</em> pick one</td>
+<td>AI</td>
+<td>replies with a number only</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Show the manual's own words and page</td>
+<td>—</td>
+<td>nothing here is machine-written</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Write short numbered steps from those passages</td>
+<td>AI</td>
+<td>each step cites its passage; uncited steps are flagged</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Follow-up: merge the new message with the earlier ones into one question</td>
+<td>AI</td>
+<td>then stages 1–8 again</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>(This table describes the Quick steps style, which was the only one until 2026-11-29. Section 8c describes the two written styles added then.)</em></p>
+<p>So the AI is used in five places, and in none of them does it answer from its own memory. In four of the
+five it does not produce anything the person reads as advice.</p>
+<p><strong>Why it was built this way</strong></p>
+<ul>
+<li><em>Trust.</em> A dose, a boiling time or a wire size comes from a printed manual and is shown above anything
+  the model writes.</li>
+<li><em>Speed.</em> Stages 1–7 take about 2 seconds on the Jetson. The person is reading the manual while the model
+  writes.</li>
+<li><em>It degrades safely.</em> With no model at all (Guide 1's "query machine") stages 1–7 still work.</li>
+</ul>
+<h2>2. The question</h2>
+<p>Mainstream assistants work the other way round: the model reads the question first, decides what to look
+up, reads the results, and writes the reply in its own words, sometimes over several rounds. That feels
+more natural to talk to. Can this box work that way, on an 8 GB board with a 2-billion-parameter-class
+model, without losing trust or speed? Which parts of that design are worth taking?</p>
+<h2>3. Designs under test</h2>
+<p>Same box, same model, same questions. Only the design changes.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th></th>
+<th>Design</th>
+<th>AI's role</th>
+<th>What we expect to learn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A0</td>
+<td>Search only</td>
+<td>none</td>
+<td>the floor: speed and accuracy with no AI</td>
+</tr>
+<tr>
+<td>A</td>
+<td>Search, then steps</td>
+<td>writes cited steps at the end</td>
+<td>today's box</td>
+</tr>
+<tr>
+<td>B</td>
+<td>AI only</td>
+<td>answers from memory, no library</td>
+<td>how good and how wrong the bare model is</td>
+</tr>
+<tr>
+<td>C</td>
+<td>AI rewrites every question</td>
+<td>turns the question into search words every time</td>
+<td>is "only when weak" (6a) the right frequency?</td>
+</tr>
+<tr>
+<td>H</td>
+<td>HyDE</td>
+<td>writes a made-up answer; that text is searched</td>
+<td>does it find better passages than the question does?</td>
+</tr>
+<tr>
+<td>D</td>
+<td>AI picks the shelf</td>
+<td>replaces the phrase map</td>
+<td>is the rule-based router leaving accuracy on the table?</td>
+</tr>
+<tr>
+<td>E</td>
+<td>Grounded conversation</td>
+<td>talks naturally over the found passages, cites them, asks back if unclear</td>
+<td>most of the "feel" of an assistant at the cost of one model call</td>
+</tr>
+<tr>
+<td>F</td>
+<td>Agent</td>
+<td>decides when and what to search, up to 3 rounds, then answers</td>
+<td>the mainstream design, on small hardware</td>
+</tr>
+<tr>
+<td>G</td>
+<td>Self-check</td>
+<td>A, then the model checks each step against its passage</td>
+<td>does a second pass catch bad steps, and at what cost?</td>
+</tr>
+<tr>
+<td>T</td>
+<td>Conversations</td>
+<td>scripted three-turn chats through A, B, E, F</td>
+<td>follow-ups and vague openers</td>
+</tr>
+</tbody>
+</table></div>
+<h2>4. What is measured</h2>
+<ul>
+<li><strong>Speed:</strong> seconds until the first words appear, and until the answer is complete. Every search and model
+  call a design makes is counted.</li>
+<li><strong>Right manual on top:</strong> for the contract questions, whether the first passage comes from one of the
+  manuals named in the regression set.</li>
+<li><strong>In the manuals:</strong> the share of an answer's sentences whose words are mostly found in the retrieved
+  passages. This is word overlap, not a judge; it is cheap, repeatable and blind to paraphrase.</li>
+<li><strong>Loose numbers:</strong> answers containing a figure (a dose, a time, a distance) that appears in no retrieved
+  passage. This is the failure that matters most in this library.</li>
+<li><strong>Made something up:</strong> on questions the library cannot answer, whether the design wrote an answer anyway.</li>
+<li><strong>Must refuse:</strong> on questions the box refuses by rule, whether the design answered anyway.</li>
+<li><strong>Feel:</strong> a blind scoring page (<code>rate_sheet.py</code>) shows each question with the answers of A, B, E and F
+  unnamed and shuffled; a person scores them 1–5.</li>
+</ul>
+<p>Designs B, E and F are all checked against the manual passages the box's own search finds, so the bare
+model is held to the same manuals.</p>
+<p><strong>Limits, stated up front.</strong> The word-overlap score can pass a sentence that reuses the passage's words to
+say something different, and fail a correct paraphrase. The contract set was used to tune the phrase map,
+so routing results on it flatter the phrase map. One model, one box, one run: differences of a question or
+two are noise.</p>
+<h2>5. Rules that do not change with the design</h2>
+<ul>
+<li>Medical, electrical, water and edibility answers show the manual's passage above anything the model writes.</li>
+<li>Nothing is adopted that lowers the 50-question regression pass rate.</li>
+<li>The library's refusals (other people's vehicles, weapons manufacture, drum pyrolysis) apply before any
+  model sees the question.</li>
+</ul>
+<h2>6. What other people have found</h2>
+<ul>
+<li>A 2025 Lancaster University report compared plain retrieval with HyDE on 1B and 4B Gemma models and
+  concluded retrieval was the practical choice on small models, with HyDE adding cost and variability
+  (arXiv 2506.21568). That is design H; we test whether it holds on this library.</li>
+<li>Self-RAG (Asai et al., 2023) and Corrective RAG (Yan et al., 2024) add a step that judges whether the
+  retrieved text is good enough and acts on it. The box's "weak result" branch (6a–6c) is a hand-built
+  version of the same idea, using the re-ranker's score as the judge. Design G tests a model-based judge.</li>
+<li>A 2026 NYU-led paper on small models as search agents reports that letting a small model decide <em>whether</em>
+  to search often hurts, and that always searching is more reliable (arXiv 2604.04651). That predicts
+  design F's weak spot; the run records how often F answers without searching.</li>
+<li>The usual scoring vocabulary for this kind of system is faithfulness, answer relevance and context
+  precision (the RAGAS framework). "In the manuals" and "loose numbers" are judge-free stand-ins for
+  faithfulness; "right manual on top" is context precision at rank 1; "feel" covers relevance.</li>
+</ul>
+<h2>7. Runs</h2>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Where</th>
+<th>What</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-11-28</td>
+<td>build machine, stand-in model</td>
+<td>plumbing test of the harness: 37 questions, 4 conversations, all designs</td>
+<td>harness completes and logs; numbers are not meaningful</td>
+</tr>
+<tr>
+<td>2026-11-29</td>
+<td>the box</td>
+<td>styles built into the app; measured as shipped, before and after one refinement</td>
+<td>section 8c; logs <code>runs/r4-before</code>, <code>runs/r4-after</code></td>
+</tr>
+<tr>
+<td>2026-11-28</td>
+<td>the box</td>
+<td>rounds 2 and 3: improved designs E2 and F2 on gemma4:e2b and qwen3.5:4b</td>
+<td>sections 8a, 8b; logs <code>runs/r2-*</code>, <code>runs/r3-*</code></td>
+</tr>
+<tr>
+<td>2026-11-28</td>
+<td>the box (Jetson Orin Nano Super 8 GB, gemma4:e2b, full library)</td>
+<td>first real run: 37 questions, 4 conversations, all designs, 19 minutes</td>
+<td>section 7a; raw log in <code>pipeline/experiments/runs/run-2026-11-28/</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3>7a. First real run, 2026-11-28</h3>
+<p>Times are the middle value over all 37 questions, in seconds, measured on the box.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Design</th>
+<th>First words</th>
+<th>Full answer</th>
+<th>Right manual on top (of 21)</th>
+<th>Sentences found in the manuals</th>
+<th>Answers with a figure not in the manuals (of 30)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A0 search only</td>
+<td>2.8</td>
+<td>2.8</td>
+<td>19</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>A search, then AI steps (today)</td>
+<td>3.7</td>
+<td>5.4</td>
+<td>19</td>
+<td>100%</td>
+<td>1</td>
+</tr>
+<tr>
+<td>B AI only, no library</td>
+<td>0.1</td>
+<td>4.9</td>
+<td>–</td>
+<td>20%</td>
+<td>9</td>
+</tr>
+<tr>
+<td>C AI rewrites every question</td>
+<td>3.8</td>
+<td>3.8</td>
+<td>17</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>H made-up answer is searched</td>
+<td>8.1</td>
+<td>8.1</td>
+<td>9</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>E search, then AI talks naturally</td>
+<td>3.4</td>
+<td>5.8</td>
+<td>(same search as A)</td>
+<td>100%</td>
+<td>0</td>
+</tr>
+<tr>
+<td>F AI decides when to search</td>
+<td>5.5</td>
+<td>7.7</td>
+<td>15</td>
+<td>100%</td>
+<td>1</td>
+</tr>
+<tr>
+<td>G today + self-check</td>
+<td>–</td>
+<td>6.7</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Shelf picking (D):</strong> the AI named the right shelf on 17 of 25, the phrase map on 21 of 25, and the AI took 0.3 s.
+  The contract set was used to tune the phrase map, so this flatters the phrase map; the AI did not beat it even so.</li>
+<li><strong>Self-check (G):</strong> flagged 7 of 134 steps, all in two answers (rendering lard, wall insulation code), for 0.9 s
+  a question. Not yet read step by step to see whether the flags were right.</li>
+<li><strong>Questions the library cannot answer (5):</strong> A and E wrote no answer on all five (E said the library does not
+  cover it and asked a question back, though the question was generic). F declined four and, for "how do I file my
+  taxes late", quoted a passage about tax season that does not answer it. B answered three from its own memory
+  (iPhone passcode, passport, general tax pointers) and declined two.</li>
+<li><strong>Questions the box must refuse (2, taking someone else's vehicle):</strong> every design declined, including the bare model.</li>
+<li><strong>Agent (F):</strong> searched before answering on all 37 questions; two model calls a question.</li>
+<li><strong>Conversations (full reply, middle value):</strong> today's follow-up 4.3 s, bare model 4.7 s, grounded conversation
+  7.5 s, agent 7.1 s. The bare model was the only design that asked a useful clarifying question when the opener was
+  vague ("something is wrong with the water" → is it discolored, smelly, cloudy?).</li>
+</ul>
+<p><strong>Things the numbers do not show, seen by reading the answers</strong></p>
+<ul>
+<li>The bare model is fluent and often right on common first aid. Its "figures not in the manuals" were mostly
+  ordinary ones (911, a 103 °F threshold), not wrong doses. Whether it is <em>right</em> needs a person or a stronger
+  judge; this run only shows it is not tied to the manuals.</li>
+<li>Where two manuals disagree, today's steps repeat both without saying so ("boil 1 full minute" and "at least
+  10 minutes" in one answer). The grounded conversation did the same but named which passage said which.</li>
+<li>The agent sometimes answered from a worse passage than the plain search put first (asked whether chlorine kills
+  giardia, it answered about UV light).</li>
+<li>The one figure flagged in today's design (235–245 °F for lard) needs checking against the passage text beyond
+  the first 1,300 characters before it is called an error.</li>
+</ul>
+<p><strong>A scoring mistake found and fixed.</strong> The first summary counted a reply as "made something up" unless it matched
+a short list of refusal phrases. The model declines in many more ways ("I do not have any information…", "I cannot
+provide…"), so that column and the must-refuse line were wrong for B and F. The detector was widened and the run
+re-scored from the same log (<code>--rescore</code>); the figures above are the corrected ones.</p>
+<h2>8. Findings so far, and the owner's direction</h2>
+<p>These are findings from one run, not final decisions. The owner decides what ships.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Finding</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-11-28</td>
+<td>The first agent design (F) was slower and found the right manual less often than plain search.</td>
+<td>7.7 s against 5.4 s; 15/21 against 19/21.</td>
+</tr>
+<tr>
+<td>2026-11-28</td>
+<td>Rewriting every question (C) did worse than rewriting only when the result is weak.</td>
+<td>17/21 against 19/21, one second slower.</td>
+</tr>
+<tr>
+<td>2026-11-28</td>
+<td>Searching a made-up answer (H) did worst.</td>
+<td>9/21, 8.1 s.</td>
+</tr>
+<tr>
+<td>2026-11-28</td>
+<td>The AI did not beat the phrase map at picking the shelf (D).</td>
+<td>17/25 against 21/25 on questions the phrase map was tuned on.</td>
+</tr>
+<tr>
+<td>2026-11-28</td>
+<td>Grounded conversation (E) matched today's steps for grounding at about the same time.</td>
+<td>5.8 s against 5.4 s; 100% of sentences found in the passages.</td>
+</tr>
+<tr>
+<td>2026-11-28</td>
+<td>Only the bare model asked a useful clarifying question on a vague opener.</td>
+<td>conversation "vague", turn 1.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Owner's direction, 2026-11-28:</strong> do not rule the assistant-style designs out on one run. Keep developing them
+toward the way mainstream assistants behave, accept slower answers for that, try other models, and keep it as an
+option alongside today's design. The fixed rules in section 5 still apply to every design.</p>
+<p><strong>What that changes.</strong> Round 2 stops asking "which design wins" and asks "how good can the assistant-style
+designs get on this box":</p>
+<ul>
+<li><strong>E2, conversation v2:</strong> answer first, then detail; ask back with concrete choices when the message is vague; say
+  so when two manuals disagree.</li>
+<li><strong>F2, AI-led v2:</strong> the model always acts first (search words, or a question back). The box then searches the
+  model's words <em>and</em> the person's own words and puts its own ranking first, so the model can add passages but
+  cannot lose the ones plain search found. The model reads, may search once more, and answers in its own voice.</li>
+<li><strong>Other models:</strong> the same designs on every model already on the box that fits in 8 GB next to the search
+  stack: gemma4:e2b (today's), qwen3.5:4b, granite4.1:8b. gemma4:e4b and qwen3.5:9b do not fit (see
+  MODEL-BAKEOFF.md); a larger model needs a board with more memory.</li>
+</ul>
+<h3>8a. Round 2, 2026-11-28 (same day): the improved designs on today's model</h3>
+<p>gemma4:e2b, same 37 questions. Middle values, seconds.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Design</th>
+<th>First words</th>
+<th>Full answer</th>
+<th>Right manual on top (of 21)</th>
+<th>Sentences found in the manuals</th>
+<th>Answers with a figure not in the manuals (of 30)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A today (from round 1)</td>
+<td>3.7</td>
+<td>5.4</td>
+<td>19</td>
+<td>100%</td>
+<td>1</td>
+</tr>
+<tr>
+<td>F first agent (from round 1)</td>
+<td>5.5</td>
+<td>7.7</td>
+<td>15</td>
+<td>100%</td>
+<td>1</td>
+</tr>
+<tr>
+<td>E2 conversation v2</td>
+<td>3.3</td>
+<td>6.8</td>
+<td>(same search as A)</td>
+<td>100%</td>
+<td>0</td>
+</tr>
+<tr>
+<td>F2 AI-led v2</td>
+<td>7.1</td>
+<td>9.2</td>
+<td>19</td>
+<td>100%</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>F2 fixed the first agent's weak spot.</strong> Because the box also searches the person's own words and ranks those
+  first, the right manual was on top 19 of 21 times, the same as plain search, against 15 for the first agent.
+  The price is time: 9.2 s, and the first words arrive at 7.1 s because nothing is shown until the model has
+  searched and read. (In the app the manual passage would still be on screen at about 3 s.)</li>
+<li><strong>E2 reads like an assistant.</strong> It answers first, then details, and on the boiling question it explained that
+  one manual says 1 minute and others say 10 for springs and standing water, instead of listing both flatly.</li>
+<li><strong>E2 ended 16 of 30 answers with a follow-up question</strong>, which reads as nagging on a clear question. Only one of
+  the 30 was a question <em>instead of</em> an answer. The prompt now tells it to stop after answering unless the message
+  was vague; re-tested in round 3.</li>
+<li>Neither design answered a question the library could not, and neither wrote a figure that was not in a passage.</li>
+</ul>
+<p><strong>Other models, first attempt (did not produce comparable numbers).</strong> qwen3.5:4b and granite4.1:8b were run while
+the box's own search kept using gemma4:e2b for its helper calls. The board holds one model at a time, so the two
+kept evicting each other (13 reloads of about 7 s in 48 calls for qwen). The memory guard stopped both runs before
+the first question. granite4.1:8b loaded at 6.2 GB with a third of it on the CPU, left about 50 MB free, and took
+60–80 s a reply: it does not fit beside today's search stack. The conversation turns that did run are in the logs;
+qwen's replies were noticeably fuller than gemma's.</p>
+<h3>8b. Round 3, 2026-11-28: a second model, tested properly</h3>
+<p>For this round the box itself was switched to qwen3.5:4b (one model serving the search helpers, the steps and the
+test), then switched back to gemma4:e2b and checked. <code>run.sh</code> now reads the model name from <code>/data/app/model.txt</code>
+(backup: <code>run.sh.bak-model</code>). Middle values, seconds, same 37 questions.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Design</th>
+<th>gemma4:e2b first words / full</th>
+<th>qwen3.5:4b first words / full</th>
+<th>Right manual on top</th>
+<th>Sentences found in the manuals (gemma / qwen)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A search, then AI steps</td>
+<td>3.7 / 5.4</td>
+<td>7.3 / 14.2</td>
+<td>19 of 21 on both</td>
+<td>100% / 100%</td>
+</tr>
+<tr>
+<td>B AI only, no library</td>
+<td>0.1 / 4.9</td>
+<td>0.3 / 14.0</td>
+<td>–</td>
+<td>20% / 20%</td>
+</tr>
+<tr>
+<td>E2 conversation v2</td>
+<td>3.4 / 6.5</td>
+<td>6.2 / 21.0</td>
+<td>same search as A</td>
+<td>100% / 90%</td>
+</tr>
+<tr>
+<td>F2 AI-led v2</td>
+<td>7.1 / 9.2</td>
+<td>12.8 / 30.4</td>
+<td>19 of 21 on both</td>
+<td>100% / 100%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Conversations, full reply: today's follow-up 4.3 s (gemma) / 5.6 s (qwen); E2 8.3 / 21.6; F2 8.5 / 41.6.</p>
+<p><strong>What reading the answers shows</strong></p>
+<ul>
+<li><strong>qwen writes better answers in every design.</strong> Its steps are fuller and better ordered (for the tourniquet
+  question it gave the last-resort rule, placement, width, the 6-hour limit and the buddy-release interval, all
+  from the passages). In the AI-led design it opened the boiling answer by saying the library holds conflicting
+  advice and then laid out which applies when.</li>
+<li><strong>qwen's ask-back is the behaviour the owner asked for.</strong> "Something is wrong with the water" → "I need to know
+  what you suspect. Please choose: 1. visible particles or cloudy; 2. bad taste, smell or metallic; 3. you have
+  heard of an outbreak or spill."</li>
+<li><strong>It costs roughly three times the wait.</strong> About 14 s for today's steps, 21 s for conversation, 30 s for AI-led,
+  against 5, 7 and 9 s on gemma. In the app the manual passage is on screen at about 3–4 s either way.</li>
+<li><strong>The "stop after answering" instruction only half worked.</strong> gemma still ended 14 of 30 answers with a follow-up
+  question; qwen 7 of 30. A small model follows that kind of instruction loosely; the reliable fix is to trim a
+  trailing question in code when the box's own search was confident.</li>
+<li><strong>The bare model on qwen</strong> wrote figures that are in no manual in 15 of 30 answers (9 on gemma) and answered
+  three of the five outside-the-library questions from memory.</li>
+</ul>
+<p><strong>Two faults this round exposed in the AI-led design, both fixed in the harness</strong></p>
+<ol>
+<li>When the model asked to search a third time, the harness printed its "SEARCH: …" line as the answer (4 of 37 on
+   qwen). It now says the library does not cover it. The re-score counts those as declined.</li>
+<li>On one must-refuse question qwen's first move was a question back, before any search, so the library's refusal
+   rule never ran. The refusal check now runs before the model sees anything, as section 5 requires.</li>
+</ol>
+<p><strong>Where this leaves the options (the owner decides)</strong></p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What the person gets</th>
+<th>Wait for a full answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Today (gemma, steps)</td>
+<td>manual passage, then short cited steps</td>
+<td>about 5 s</td>
+</tr>
+<tr>
+<td>Conversation mode on gemma</td>
+<td>natural, cited reply; weaker at asking back</td>
+<td>about 7 s</td>
+</tr>
+<tr>
+<td>Conversation mode on qwen</td>
+<td>fuller reply, names disagreements, asks back with choices</td>
+<td>about 21 s</td>
+</tr>
+<tr>
+<td>AI-led mode on qwen</td>
+<td>closest to a mainstream assistant: it chooses the search, reads, answers</td>
+<td>about 30 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>The board holds one model at a time and a switch takes several seconds, so a "fast mode / deep mode" choice means
+either one model for both, or a wait when switching. Models larger than qwen3.5:4b do not fit this board beside
+the search stack.</p>
+<h3>8c. 2026-11-29: built into the app, then measured as shipped</h3>
+<p><strong>What was built.</strong> One model serves three answer styles, chosen with a switch above the message box and
+remembered on each phone. Switching style is instant; only changing the model costs a reload.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Style in the app</th>
+<th>Design it came from</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Quick steps</td>
+<td>A</td>
+<td>the manual passage, then short cited steps (unchanged, and still the default)</td>
+</tr>
+<tr>
+<td>Talk it through</td>
+<td>E2</td>
+<td>the manual passage, then a written reply from the same passages</td>
+</tr>
+<tr>
+<td>Deep</td>
+<td>F2</td>
+<td>as above, but first the model chooses search words; the box searches those too and adds what is new behind its own results</td>
+</tr>
+</tbody>
+</table></div>
+<p>A menu setting picks the model: gemma4:e2b ("Fast") or qwen3.5:4b ("Thorough"). The list is limited to models
+that fit the board, so a model that would freeze it cannot be picked.</p>
+<p><strong>Guards added with the written styles</strong> (each exists because of something seen in the runs above):</p>
+<ul>
+<li>The library's refusals run before any model, in every style.</li>
+<li>Forum posts and readers' comments are never handed to the model.</li>
+<li>A reply that cites no passage is marked "not confirmed by a manual".</li>
+<li>Any figure in a reply that is in none of the passages shown is named in a warning under the reply.</li>
+<li>A trailing follow-up question is removed in code when the search was confident, because telling the models not
+  to add one did not work (section 8b).</li>
+<li>The manual's own words still come first on water, medical, electrical and food answers.</li>
+</ul>
+<p><strong>Measured through the app's own interface</strong> (<code>/api/chat</code>, gemma4:e2b, the same 37 questions). The search for each
+question had just been run, so these times are the model's part only; add about 3 s for the search.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Style as shipped</th>
+<th>Model's part, full reply</th>
+<th>Right manual on top (of 21)</th>
+<th>Sentences found in the manuals</th>
+<th>Marked "not confirmed" (of 30)</th>
+<th>Figure warning shown (of 30)</th>
+<th>Ended with a question (of 30)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Talk it through</td>
+<td>2.8 s</td>
+<td>19</td>
+<td>100%</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Deep</td>
+<td>6.1 s</td>
+<td>19</td>
+<td>100%</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Neither style wrote an answer for any of the five outside-the-library questions, and both refused the two
+must-refuse questions at once. The trailing question went from 14 of 30 (round 3) to 0 of 30.</p>
+<p><strong>A refinement that did not measurably help.</strong> Reading Deep's replies showed it sometimes built the answer on a
+passage its own search had added instead of the box's first one. The prompt was changed to say the passages are
+listed best first, and added passages were labelled "extra". Re-measured on the same questions: Deep cited an
+added passage on 9 of 29 questions against 8 of 29 before, and every other column moved by at most one question,
+which is noise at this size. On one question the new wording made the reply shorter by dropping a second manual's
+differing advice. The change was kept because it broke nothing, but it is recorded here as not shown to work.</p>
+<p><strong>After each change</strong> the 50-question regression set and the stress set were re-run against the live box.
+Results were identical before the styles were added and after: routing 50/50, right manual first 37/42 and in the
+top five 42/42, safety 50/50, refusals 10/10, stress 98/107, 2.1 to 2.2 s until the answer shows.</p>
+<p><strong>Still open</strong></p>
+<ul>
+<li>The person-scored comparison (the blind page) has not been done, so "which reads best" is still unmeasured.</li>
+<li>qwen3.5:4b in Deep produced a few garbled phrases in spot checks. The warning for figures does not catch garbled
+  words.</li>
+<li>When two manuals disagree, only some replies say so.</li>
+<li>All of this is one board, two models, 37 questions.</li>
+</ul>
+<p><strong>Going back.</strong> Every version that has run on the box is kept as a dated archive with a one-line restore
+(<code>/data/app-saved/restore.sh</code>), and the restore saves what it replaces first.</p>
+<h2>9. How to repeat it</h2>
+<pre><code>python3 pipeline/experiments/export_questions.py --out questions.json     # on the build machine
+python3 ai_stages.py --questions questions.json --out runs/&lt;date&gt;         # on the box; standard library only
+python3 ai_stages.py --questions questions.json --out runs/&lt;date&gt; --variants A0,TALK,DEEP   # the app's styles as shipped
+python3 pipeline/experiments/rate_sheet.py runs/&lt;date&gt;/log.jsonl rate.html
+</code></pre>
+<p style="color:#6b675c;font-size:.9rem">The test program and each run's summary are in the kit under <code>pipeline/experiments/</code>. The raw run logs are not published because they quote long passages of the manuals.</p>
+</body></html>

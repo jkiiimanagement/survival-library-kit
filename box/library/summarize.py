@@ -265,3 +265,95 @@ class OllamaJudge:
             return int(m.group()) if m else 0
         except Exception:
             return 0
+
+
+# ---- Answer styles beyond the numbered steps (design log: docs/AI-DESIGN-LOG.md, designs E2 and F2) ----
+TALK_SYSTEM = ("You are the voice of an offline survival library, talking with one person. Be warm, direct and practical, the way a calm "
+               "expert friend would talk. Use ONLY the numbered passages for facts. Put the passage number in square brackets after each "
+               "fact, like [2]. Copy numbers, doses, times and distances exactly.\n"
+               "- If the passages answer the question: answer it first in one or two sentences, then give the steps or details.\n"
+               "- If two passages disagree (for example different times or amounts), say so and give both with their numbers.\n"
+               "- If the person's message is too vague to act on, do not guess: ask ONE short question and offer two to four concrete "
+               "possibilities to choose from.\n"
+               "- If the passages do not cover it, say the library does not cover it, and say in a few words what it does have nearby.\n"
+               "- The passages are listed best match first. Build the answer on the earliest ones; use a later one only for what the "
+               "earlier ones do not cover.\n"
+               "- When you have answered, stop. Do not end with a question unless the message was too vague to answer.\n"
+               "Never add facts that are not in the passages.")
+LEAD_ACT_SYSTEM = ("You are the voice of an offline survival library, talking with one person. You cannot see the library until you search it, "
+                   "and you never answer from memory. Reply with EXACTLY ONE line starting with one of:\n"
+                   "SEARCH: <4 to 8 plain keywords naming what a manual would call this>\n"
+                   "ASK: <one short question offering two to four concrete possibilities>   only when the message is too vague to search\n"
+                   "Do not write anything else.")
+TALK_PASSAGES, TALK_CHARS = 6, 1300
+
+
+def talk_context(passages: Sequence, own: int | None = None) -> str:
+    """The numbered passages as the model reads them. `own` = how many came from the box's own search; any after
+    that were added by the model's search and are marked so it does not build the answer on them (in the first
+    run through the app, 2026-11-29, it did, and the reply came out worse than the plain search's)."""
+    if not passages:
+        return "(the library found no passages)"
+    own = len(passages) if own is None else own
+    return "\n\n".join(f"[{i}] {'(extra, from a second search) ' if i > own else ''}{p.header[:120]}\n{p.text[:TALK_CHARS]}" for i, p in enumerate(passages, 1))
+
+
+def figures(text: str) -> set:
+    """The numbers written in a piece of text, leaving out citation marks and list numbering."""
+    text = re.sub(r"\[[\d,\s]+\]", " ", text)
+    text = re.sub(r"(?m)^\s*\d+[.)]\s", " ", text)
+    return set(re.findall(r"\d+(?:\.\d+)?", text))
+
+
+def check_reply(text: str, passages: Sequence) -> dict:
+    """What the page needs to show a written reply honestly: which passages it cites, whether it cites any,
+    whether it is a question back, and any figure in it that is in none of the passages it was given."""
+    cited = sorted({int(n) for grp in re.findall(r"\[(\d+(?:\s*,\s*\d+)*)\]", text) for n in re.split(r"\s*,\s*", grp)
+                    if 1 <= int(n) <= len(passages)})
+    have = figures(" ".join(p.text + " " + p.header for p in passages))
+    return {"refs": {str(n): passages[n - 1].cite for n in cited}, "sourced": bool(cited),
+            "asks": text.strip().endswith("?") and len(text.split()) < 60,
+            "loose": sorted(figures(text) - have)[:6] if passages else []}
+
+
+def trim_tail_question(text: str) -> str:
+    """Small models end a finished answer with one more question however they are told not to (14 of 30 answers
+    in the 2026-11-28 runs). When the search was confident, that last paragraph is dropped."""
+    parts = [p for p in re.split(r"\n\s*\n", text.strip()) if p.strip()]
+    if len(parts) >= 2 and parts[-1].strip().endswith("?") and len(" ".join(parts[:-1]).split()) >= 25 and "[" not in parts[-1]:
+        return "\n\n".join(parts[:-1])
+    return text.strip()
+
+
+class OllamaTalker:
+    """Free-form replies from the box's model, for the "talk it through" and "deep" answer styles."""
+
+    def __init__(self, model: str, url: str = "http://127.0.0.1:11434", num_ctx: int = 4096, timeout: float = 180) -> None:
+        self.model, self.url, self.timeout, self.num_ctx = model, url.rstrip("/"), timeout, num_ctx
+
+    def _body(self, system: str, user: str, num_predict: int, stream: bool) -> bytes:
+        return json.dumps({"model": self.model, "stream": stream, "think": False, "keep_alive": "30m",
+                           "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+                           "options": {"num_ctx": self.num_ctx, "num_predict": num_predict, "temperature": 0}}).encode()
+
+    def once(self, system: str, user: str, num_predict: int = 40) -> str:
+        try:
+            req = urllib.request.Request(f"{self.url}/api/chat", self._body(system, user, num_predict, False), {"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                return (json.load(r).get("message") or {}).get("content", "").strip()
+        except Exception:
+            return ""
+
+    def stream(self, system: str, user: str, num_predict: int = 500):
+        """Yields the reply so far, each time it grows."""
+        text = ""
+        try:
+            req = urllib.request.Request(f"{self.url}/api/chat", self._body(system, user, num_predict, True), {"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                for raw in r:
+                    piece = (json.loads(raw).get("message") or {}).get("content", "") if raw.strip() else ""
+                    if piece:
+                        text += piece
+                        yield text
+        except Exception:
+            return
