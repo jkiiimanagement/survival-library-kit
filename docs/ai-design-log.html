@@ -250,6 +250,12 @@ two are noise.</p>
 <tr>
 <td>2026-12-01</td>
 <td>the box</td>
+<td>whole-library layout audit (886,117 passages); lead-in and cut-sentence rule; lost-table notice; differing-figures notice, three versions measured on 249 questions</td>
+<td>section 8e</td>
+</tr>
+<tr>
+<td>2026-12-01</td>
+<td>the box</td>
 <td>reversed "Do not" passages found by a user; whole-library scan; fixes</td>
 <td>section 8d</td>
 </tr>
@@ -767,6 +773,125 @@ in the manuals" scores this passage as perfect, because it <em>is</em> the manua
 manual is found, not that a passage still means what the page means. A person reading the answer caught it in one
 look. The scan above covered the shapes that were thought of; other layouts lost in the same way (tables, captions,
 footnotes) have not been audited.</p>
+<h3>8e. 2026-12-01: the wider audit, and saying so when two manuals give different figures</h3>
+<p>Section 8d ended with "other layouts lost in the same way have not been audited". This is that audit, the two
+changes that came out of it, and one change that had been open since the first run (manuals that disagree).</p>
+<p><strong>The audit.</strong> A script (<code>pipeline/audit/layout_audit.py</code>) read every manual passage in the index and wrote out
+candidates for a person to check. It decides nothing. Everything outside the literature shelves was then read.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>What was looked for</th>
+<th>Candidates</th>
+<th>What reading them showed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Two-column "Do / Don't", "Right / Wrong", "Always / Never" tables read as one column</td>
+<td>8</td>
+<td>3 belong to the two tables corrected in 8d; 5 are picture labels, a settings table and quiz answers in trade manuals, none of which reads as an instruction</td>
+</tr>
+<tr>
+<td>A prohibition list still open when the passage ends</td>
+<td>4</td>
+<td>3 already handled in 8d; 1 false alarm (the list had ended a page earlier)</td>
+</tr>
+<tr>
+<td>A "do not" item holding a second, bare instruction</td>
+<td>2</td>
+<td>1 already corrected in 8d; 1 false alarm</td>
+</tr>
+<tr>
+<td>A sentence cut in two on its negation</td>
+<td>566 (134 outside literature)</td>
+<td>real: "…in the river, do not" ends one passage and "try to ford it." opens the next</td>
+</tr>
+<tr>
+<td>Bullet marks separated from their items</td>
+<td>168</td>
+<td>real, and wider than expected: see below</td>
+</tr>
+<tr>
+<td>Passages that look like a table of figures</td>
+<td>487 on the medical, water, food and power shelves</td>
+<td>real: canning times, dose charts and wiring tables read as a run of short lines</td>
+</tr>
+</tbody>
+</table></div>
+<p>No new passage was found that states the opposite of its page the way the six in 8d did. Two wider faults were
+found instead.</p>
+<p><strong>Fault 1: a list arrives without its lead-in.</strong> Reading the "separated bullets" candidates showed many passages that
+END with a lead-in ("Someone with any of the following should not use contraception that contains estrogen:",
+"stay away from any wild or unknown plants that have-") while the items open the NEXT passage, with nothing to say
+what they are a list of. A second scan counted them: 25,498 passages in all, 2,326 outside the literature shelves
+(where most are "he said:" before a speech). The same cut happens in the middle of a sentence.</p>
+<p><em>What was changed.</em> When the passage before ends on a lead-in or on an unfinished "…do not", the box now shows those
+words above the passage, word for word, in square brackets:</p>
+<pre><code>[The passage before ends: “To avoid potentially poisonous plants, stay away from any wild or unknown plants that have-”]
+</code></pre>
+<p>It claims only what is true by position. It adds no words of its own to the manual's text.</p>
+<p><em>What was tried and taken out.</em> The first rule counted any dash as a lead-in. Sampled on the box, an old scanned
+camping book produced "It may be —" and run-in headings, which are not lead-ins. Dashes now count only before empty
+bullets or as a bare "Do not—". With the final rule, 19,188 passages get a line (2,178 outside literature). Across
+249 test questions, 15 answers showed one in their top five passages; 13 read as helpful, 2 were true but beside the
+point (the PDF's reading order had put another section between the lead-in and its list).</p>
+<p><strong>Fault 2: tables.</strong> Nothing at serve time can put columns back. A passage that looks like a table (many short lines
+and several measured figures: 1,036 of 358,519 manual passages) now carries a notice that its rows and columns were
+lost and that the printed page should be checked before relying on a figure. The page image was already one tap away.</p>
+<p><strong>Manuals that give different figures.</strong> Open since the first run: "boil 1 full minute" and "at least 10 minutes" in
+one answer, with nothing said. The written reply was told to mention it and did so only sometimes. So the box now
+looks for it by rule, with no model (<code>box/library/differ.py</code>), and when it finds a pair it (a) shows a notice with
+both sentences and (b) tells the reply model exactly which two passages differ.</p>
+<p>This took three versions, each run against the same 249 questions on the box and every notice read:</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Rule</th>
+<th>Notices</th>
+<th>Read one by one</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>same unit, nearest word before the figure matches, a shared word is in the question</td>
+<td>14</td>
+<td>3 or 4 right; the rest compared different things (a freezer with dry ice against one without; an adult dose against a low dose for another purpose)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>+ most of the five words before each figure match; + neither passage gives a matching figure anywhere</td>
+<td>5</td>
+<td>3 right, 1 a real difference about something not asked, 1 wrong</td>
+</tr>
+<tr>
+<td>3</td>
+<td>+ two shared words must be in the question; + one shared word before the figure is never enough</td>
+<td>3</td>
+<td>all 3 right: the burn question and two boiling-water questions</td>
+</tr>
+</tbody>
+</table></div>
+<p>The right ones: cooling a burn ("at least 30 minutes" in one manual, "20 minutes" in another) and boiling water
+("one minute" against "5 minutes for any altitude in Utah").</p>
+<p><em>Did telling the model help?</em> On the burn question the reply before the hint gave one figure ("no longer than 20
+minutes") and never mentioned 30. With the hint: "The recommended cooling time for a burn varies between the sources.
+[1] suggests … at least 30 minutes, while [2] advises … 20 minutes." That is the behavior wanted. But version 2's
+off-question pair made the same model write "the manuals differ on waiting times" about two passages that both say
+30 minutes. A wrong hint is worse than none, which is the reason version 3 is stricter. Replies were identical across
+three repeats, so this is three or four questions, not a rate.</p>
+<p><strong>Limits, stated plainly.</strong>
+- The differing-figures rule misses real disagreements on purpose. It needs the two sentences to be worded alike. It
+  does not understand that "simmer" and "boil gently" are the same act.
+- "Read as helpful" for the lead-in lines is one person's reading of 15 answers.
+- The audit looked for prohibition, list and table faults. Footnotes pulled into the text and captions merged into
+  sentences were not looked for.
+- These are patches applied when a passage is shown. The lasting fix is to cut and read the manuals differently when
+  the index is built: never end a passage on a lead-in, never split at a colon, read bullets, columns and tables by
+  their position on the page, and make both audit scripts build gates. That rebuild is planned and not done.</p>
+<p><strong>Live check after these changes:</strong> unchanged, run twice: routing 50/50, right manual first 37/42 and in the top five 42/42, safety 50/50, no-answer 8/8, refusals 10/10, stress 98/107, read first 101/107. Middle time until the answer shows was 2.3 s both times, against 2.1 to 2.2 s before; the extra lookup itself measures 0.13 ms, so the cause of that tenth of a second is not established.</p>
 <h2>9. How to repeat it</h2>
 <pre><code>python3 pipeline/experiments/export_questions.py --out questions.json     # on the build machine
 python3 ai_stages.py --questions questions.json --out runs/&lt;date&gt;         # on the box; standard library only

@@ -67,3 +67,54 @@ def test_the_shipped_corrections_file_fixes_the_marine_corps_snakebite_passage()
         assert all(v.get("why") and v.get("manual") for v in data.values())          # every correction says what was checked
     finally:
         carry.FIXES = {}
+
+
+def test_a_lead_in_that_ends_the_passage_before_is_shown_above_the_passage_word_for_word():
+    estrogen = ("Some health problems make contraception dangerous. Someone with any of the following should not use contraception that "
+                "contains the hormone estrogen (combination pills and injections, patches, vaginal rings): • • • • • • • •")
+    lead = carry.lead_in(estrogen)
+    assert lead.startswith("Someone with any of the following should not use") and lead.endswith("vaginal rings):")
+    out = carry.with_lead_in(estrogen, "high blood pressure migraine with aura breast cancer")
+    assert out == f"[The passage before ends: “{lead}”]\nhigh blood pressure migraine with aura breast cancer"
+    assert carry.with_lead_in(estrogen, out) == out                                             # adding twice changes nothing
+    plants = "To avoid potentially poisonous plants, stay away from any wild or unknown plants that have-• • • • • • • •"
+    assert carry.lead_in(plants) == "To avoid potentially poisonous plants, stay away from any wild or unknown plants that have-"
+    assert carry.lead_in("Clean the bite. Then inject just under the skin:") == "Then inject just under the skin:"
+    assert carry.lead_in("Remove the poison by squeezing.\nDo not--\n• • •") == "Do not--"                 # short, but it is the word that matters
+    assert carry.lead_in("You should remember four guidelines. Don’t:") == "Don’t:"
+
+
+def test_no_lead_in_is_claimed_where_the_passage_before_did_not_end_on_one():
+    for before in ("", "He can die. Signs:",                                        # too little to help
+                   "It may be —", "Celery — Sauce. — Having none —",               # a scanned book's dashes, not a lead-in
+                   "Do not dig too deeply. Instead, raise the level with planking. • • • •",
+                   "Skin:____ Ears:____ Urine:",                                    # a blank form
+                   "Observe the following rules: • Wear goggles. • Tie back long hair.",   # the list is in that passage, not the next
+                   "A sentence that ends normally."):
+        assert carry.lead_in(before) == "", before
+    assert carry.with_lead_in("A sentence that ends normally.", "• Cover it.") == "• Cover it."
+    long = "x " * 200 + "and this goes on far too long to be a lead-in:"
+    assert carry.lead_in(long) == ""
+
+
+def test_a_sentence_cut_in_two_on_its_negation_is_shown_above_the_second_half():
+    ford = "If the water is extremely cold and you are unable to find a shallow fording place in the river, do not"
+    assert carry.with_lead_in("Look for a shallow place. " + ford, "try to ford it. Devise other means for crossing.") == \
+        f"[The passage before ends: “{ford}”]\ntry to ford it. Devise other means for crossing."
+    assert carry.lead_in("If the victim begins to breathe on his own, adjust your timing to assist him. Do not") == "Do not"
+    assert carry.lead_in("Once in the trachea, direct the tube toward the feet. Do NOT") == "Do NOT"
+    assert carry.lead_in("Canned Meats.\n— Never") == "Never"
+    for debris in ("buy them eggs, not carbonated drinks!\nYES\nNO", "WRONG\nWAY\nRIGHT WAY NOT", "Does this hurt? No", "KEY NO"):
+        assert carry.lead_in(debris) == "", debris                               # table and picture labels, not a sentence
+    long = "Start. " + "and then you carry on walking " * 12 + "but in that case you must not"
+    out = carry.lead_in(long)
+    assert out.startswith("…") and out.endswith("in that case you must not") and len(out) <= carry.LEAD_MAX + 1
+
+
+def test_a_table_whose_columns_were_lost_is_recognised_and_prose_with_figures_is_not():
+    table = ("Recommended process time for Tomato Ketchup in a boiling-water canner\nStyle of Pack\nJar Size\n0– 1,000 ft\n1,001– 6,000 ft\n"
+             "Above 6,000 ft\nHot\nPints\n15 min\n20 min\n25 min\nQuarts\n20 min\n5%")
+    assert carry.table_like(table)
+    assert not carry.table_like("For each gallon of water, add 16 drops of bleach, stir, and let sit for 30 minutes. If there is no "
+                                "slight bleach smell, repeat the dose and wait 15 minutes. Use 5.25% bleach only.")
+    assert not carry.table_like("Tools\nAxe\nSaw\nKnife\nRope\nTarp\nPot\nCup\nSpoon\nFile\nStone")          # a list of words, no figures

@@ -32,6 +32,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Protocol, Sequence
 
 import carry
+import differ
 
 # A section number: letter-prefixed ("R311.7.5", "P2903.1") anywhere, or a bare dotted number
 # ("210.8", "1011.5.2") only when the question is about a code — "a fever of 104.5" is not a section.
@@ -534,10 +535,15 @@ class Answerer:
     def _manual_passage(self, hit, score: float | None = None) -> Passage:
         community = hit.trust == "community"
         text, fixed = carry.fix(hit.cite, hit.text)      # corrections checked against the printed page
-        if not fixed and "•" in text and not community:  # a "Do not" list cut by the passage boundary (carry.py)
+        if not fixed and not community:
+            # Two faults of cutting a manual into passages (carry.py): a "Do not" list cut in two, whose later bullets
+            # read as instructions; and a list whose lead-in ends the passage before, so its items arrive unexplained.
             before = getattr(self.db, "before", None)
             try:
-                text = carry.carry(before(hit.cite) if before else "", text)
+                earlier = before(hit.cite) if before else ""
+                if "•" in text:
+                    text = carry.carry(earlier, text)
+                text = carry.with_lead_in(earlier, text)
             except Exception:
                 text = hit.text
         return Passage(hit.cite, hit.header, text, "manual", hit.trust, self._label(hit, hit.tier, community, "manual"),
@@ -1086,6 +1092,17 @@ class Answerer:
             p0 = ans.passages[0]
             ans.notices.append("This passage was machine-read from a scanned page. Numbers and fractions can be wrong "
                                f"(a stacked fraction often comes out garbled). Check the original{', ' + p0.page if p0.page else ''}, before relying on a figure.")
+        if ans.passages and ans.passages[0].layer == "manual" and carry.table_like(ans.passages[0].text):
+            p0 = ans.passages[0]
+            ans.notices.append("This passage comes from a table or chart. Its rows and columns were lost when the page was read, so a "
+                               f"figure may not sit beside the thing it belongs to. Check the printed page{', ' + p0.page if p0.page else ''}, "
+                               "before relying on a figure.")
+        try:        # two manuals, two figures for the thing asked about: say so (differ.py); never let it break an answer
+            differs = differ.notice(" ".join(x for x in (question, ans.understood, ans.searched_as) if x), ans.passages[:4])
+        except Exception:
+            differs = ""
+        if differs:
+            ans.notices.append(differs)
         if is_code:
             ans.notices += self._code_notice(ans.passages)
         if route.needs_model:

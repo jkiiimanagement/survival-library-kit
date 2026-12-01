@@ -38,6 +38,7 @@ import yaml
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "library"))
 import answer as an  # noqa: E402
+import differ  # noqa: E402
 import normalize as nz  # noqa: E402
 import router as rt  # noqa: E402
 import searchdb as sdb  # noqa: E402
@@ -549,7 +550,12 @@ class Box:
         use = use[: sm.TALK_PASSAGES]
         yield {"status": "writing"}
         text, last = "", 0.0
-        for text in self.talker.stream(sm.TALK_SYSTEM, f"{sm.talk_context(use, own)}\n\n{said}The person says: {now}"):
+        try:        # the box has already found, by rule, that two of these give different figures: tell the model which
+            note = differ.hint(f"{a.question} {a.understood} {now}", use)
+        except Exception:
+            note = ""
+        note = note + "\n\n" if note else ""
+        for text in self.talker.stream(sm.TALK_SYSTEM, f"{sm.talk_context(use, own)}\n\n{note}{said}The person says: {now}"):
             if time.time() - last > 0.2:
                 last = time.time()
                 yield {"talk": text}
