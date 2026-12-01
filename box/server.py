@@ -848,6 +848,11 @@ def main() -> None:
             a.model = picked
     box = Box(a.meta, a.db, a.vectors, a.embed_model, a.model, a.ollama, a.reranker, a.zims, a.library, a.cache, a.videos, a.orderer)
     box.model_file = a.model_file
+    fixes = a.meta / "passage_fixes.yaml"
+    if fixes.exists():
+        import carry
+        carry.FIXES = {str(k): [[str(f), str(r)] for f, r in v.get("replace") or []] for k, v in (yaml.safe_load(fixes.read_text()) or {}).items()}
+        print(f"passage corrections: {len(carry.FIXES)}", flush=True)
     threading.Thread(target=box.warm, daemon=True).start()
     page = (HERE.parent / "app" / "ask.html").read_bytes()
     print(f"survival box on http://{a.host}:{a.port}  search: {box.search_label()}  model: {a.model}"

@@ -248,6 +248,12 @@ two are noise.</p>
 <td>harness completes and logs; numbers are not meaningful</td>
 </tr>
 <tr>
+<td>2026-12-01</td>
+<td>the box</td>
+<td>reversed "Do not" passages found by a user; whole-library scan; fixes</td>
+<td>section 8d</td>
+</tr>
+<tr>
 <td>2026-11-29</td>
 <td>the box</td>
 <td>styles built into the app; measured as shipped, before and after one refinement</td>
@@ -704,6 +710,63 @@ top five 42/42, safety 50/50, refusals 10/10, stress 98/107, 2.1 to 2.2 s until 
 </ul>
 <p><strong>Going back.</strong> Every version that has run on the box is kept as a dated archive with a one-line restore
 (<code>/data/app-saved/restore.sh</code>), and the restore saves what it replaces first.</p>
+<h3>8d. 2026-12-01: a fault no test had caught, found by a person using the box</h3>
+<p><strong>What was seen.</strong> Asked about snakebite, the box showed a passage of FM 3-05.70 under "From the manual" that read
+"• Put your hands on your face or rub your eyes, as venom may be on your hands." The manual says the opposite. On the
+printed page that line is the fourth item of a list headed "Do not—".</p>
+<p><strong>Why.</strong> Nothing was written by the AI; this was the manual's own text, shown word for word. The index stores each
+manual as passages of about a thousand characters. The boundary between two passages fell inside the "Do not—"
+list, after a NOTE paragraph that interrupts it. The second passage began with the end of the note and then two
+bullets, with nothing left to say they were prohibitions. "Verbatim" was true and the meaning was reversed.</p>
+<p><strong>How far it went.</strong> Every one of the 890,799 passages was scanned for the same shape and for related ones:</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Fault</th>
+<th>Passages found</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Do not" list cut by a passage boundary</td>
+<td>1</td>
+<td>the snakebite passage above</td>
+</tr>
+<tr>
+<td>"Do not" heading and bullets lost when the PDF's text was read</td>
+<td>1</td>
+<td>the Marine Corps edition of the same page: all five prohibitions read as instructions</td>
+</tr>
+<tr>
+<td>Two-column "Do / Don't" table read as one run of bullets</td>
+<td>3</td>
+<td>FEMA <em>Are You Ready?</em>: "Eat foods from cans that are swollen, dented, or corroded"; FM 3-05.70 frostbite figure: "Rub injury with snow"</td>
+</tr>
+<tr>
+<td>One bullet holding a "do not" sentence that reads alone as an instruction</td>
+<td>1</td>
+<td>"Never give atropine! Give morphine or other CNS depressors."</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>What was changed.</strong></p>
+<ol>
+<li><em>A narrow rule</em> (<code>box/library/carry.py</code>): when the passage before ends inside a "Do not—" list, the bullets that
+   continue it are shown as "• [Do not] Put your hands on your face…". Square brackets mark words added to a
+   quotation. The rule was first written to cover "Avoid:" and "Never:" lists as well; run against the whole
+   library, both of the passages those marked were wrong (the list had ended long before), so they were removed. A
+   wrong mark would forbid something the manual tells the reader to do.</li>
+<li><em>A file of corrections checked by eye</em> (<code>meta/passage_fixes.yaml</code>): for the passages where the page's layout was
+   lost and no rule could restore it, each correction names the passage, says what the printed page shows and when it
+   was checked, and is applied only if its text matches exactly once.</li>
+</ol>
+<p>Each of the six passages was compared with the image of its printed page before and after.</p>
+<p><strong>What this says about the testing above.</strong> None of the measures in this log could have caught it. "Sentences found
+in the manuals" scores this passage as perfect, because it <em>is</em> the manual. The regression set checks that the right
+manual is found, not that a passage still means what the page means. A person reading the answer caught it in one
+look. The scan above covered the shapes that were thought of; other layouts lost in the same way (tables, captions,
+footnotes) have not been audited.</p>
 <h2>9. How to repeat it</h2>
 <pre><code>python3 pipeline/experiments/export_questions.py --out questions.json     # on the build machine
 python3 ai_stages.py --questions questions.json --out runs/&lt;date&gt;         # on the box; standard library only

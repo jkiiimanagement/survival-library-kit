@@ -31,6 +31,8 @@ from urllib.parse import quote
 from dataclasses import asdict, dataclass, field
 from typing import Protocol, Sequence
 
+import carry
+
 # A section number: letter-prefixed ("R311.7.5", "P2903.1") anywhere, or a bare dotted number
 # ("210.8", "1011.5.2") only when the question is about a code — "a fever of 104.5" is not a section.
 READING_SHELF = ("R-philosophy", "R-theology", "R-literature")
@@ -531,7 +533,14 @@ class Answerer:
 
     def _manual_passage(self, hit, score: float | None = None) -> Passage:
         community = hit.trust == "community"
-        return Passage(hit.cite, hit.header, hit.text, "manual", hit.trust, self._label(hit, hit.tier, community, "manual"),
+        text, fixed = carry.fix(hit.cite, hit.text)      # corrections checked against the printed page
+        if not fixed and "•" in text and not community:  # a "Do not" list cut by the passage boundary (carry.py)
+            before = getattr(self.db, "before", None)
+            try:
+                text = carry.carry(before(hit.cite) if before else "", text)
+            except Exception:
+                text = hit.text
+        return Passage(hit.cite, hit.header, text, "manual", hit.trust, self._label(hit, hit.tier, community, "manual"),
                        hit.page_label, hit.tier, community, ocr=getattr(hit, "ocr", False),
                        score=None if score is None else round(float(score), 2),
                        page_image=bool(getattr(hit, "page_start", 0)) and str(getattr(hit, "source", "")).lower().endswith(".pdf"))

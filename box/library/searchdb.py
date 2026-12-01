@@ -434,6 +434,11 @@ class SearchDB:
 
     # ----- direct lookups (no search, no model) -----
 
+    def before(self, cite: str) -> str:
+        """The text of the passage just before this one in the same manual ("" at the start of a manual)."""
+        r = self.db.execute("SELECT p.text FROM chunks c JOIN chunks p ON p.doc_id = c.doc_id AND p.idx = c.idx - 1 WHERE c.cite = ?", [cite]).fetchone()
+        return r[0] if r else ""
+
     def chunk(self, cite: str) -> Hit | None:
         r = self.db.execute("SELECT id FROM chunks WHERE cite = ?", [cite]).fetchone()
         return self._hit(r[0], 0.0) if r else None

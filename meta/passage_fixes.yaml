@@ -1,0 +1,69 @@
+# Corrections to single passages, each checked by a person against the printed page.
+#
+# Why this file exists: when a manual's text is read out of its PDF, the page's layout can be lost. A "Do not" list
+# can lose its heading or its bullets, and the items then read as instructions to DO the thing. No rule can put that
+# back reliably, so each known case is listed here and corrected when the passage is shown and when it is given to
+# the model. Words added to the manual's text are in [square brackets], the usual sign of an addition to a quotation.
+#
+# Each entry: the passage's id, where it is in the book, why, and find/replace pairs. A pair is applied only if its
+# "find" text appears exactly once in the passage; otherwise it is skipped.
+
+"r-9a9e34b82a#76":
+  manual: "US Marine Corps Survival, MCRP 3-02F, p. 41 (snakebite)"
+  why: >
+    The printed page has "Do not--" followed by five bulleted items (three, then a Note, then two). The text read from
+    the PDF lost the heading and detached every bullet, so "Give the victim alcoholic beverages", "Give morphine",
+    "Make any deep cuts", "Put your hands on your face or rub your eyes" and "Break open the large blisters" read as
+    things to do. Checked against the page image on 2026-12-01.
+  replace:
+    - ["Give the victim alcoholic beverages or tobacco products.", "• [Do not] Give the victim alcoholic beverages or tobacco products."]
+    - [" Give morphine or other central nervous system (CNS) depressors.", " • [Do not] Give morphine or other central nervous system (CNS) depressors."]
+    - [" Make any deep cuts at the bite site.", " • [Do not] Make any deep cuts at the bite site."]
+    - ["• •\nPut your hands on your face or rub your eyes", "• [Do not] Put your hands on your face or rub your eyes"]
+    - [" Break open the large blisters that form around the bite site.", " • [Do not] Break open the large blisters that form around the bite site."]
+
+"r-0fac940c55#115":
+  manual: "FM 3-05.70 Survival (2002), p. 4-26 (snakebite)"
+  why: >
+    Printed as one bullet under "Do not—": "Give the victim alcoholic beverages or tobacco products. Never give
+    atropine! Give morphine or other central nervous system (CNS) depressors." Read alone, the last sentence looks
+    like an instruction. The Marine Corps edition of the same text (MCRP 3-02F, p. 41) prints it as its own
+    "Do not" item. Checked against both page images on 2026-12-01.
+  replace:
+    - ["Never give atropine! Give morphine or other central nervous system (CNS) depressors.", "Never give atropine! [Do not] Give morphine or other central nervous system (CNS) depressors."]
+
+"r-35107c3c7a#64":
+  manual: "FEMA IS-22 Are You Ready? (2004), p. 41 (Managing Food Supplies)"
+  why: >
+    The printed page is a two-column table, "Do:" on the left and "Don't:" on the right. The text read from the PDF
+    ran the two columns together with no headings, so the four "Don't" items ("Eat foods from cans that are swollen,
+    dented, or corroded…") read as things to do. Checked against the page image on 2026-12-01.
+  replace:
+    - ["• Keep food in covered containers", "[Do:] • Keep food in covered containers"]
+    - ["• Eat foods from cans that are swollen", "• [Don't] Eat foods from cans that are swollen"]
+    - ["• Eat any food that looks or smells abnormal", "• [Don't] Eat any food that looks or smells abnormal"]
+    - ["• Use powdered formulas with treated water", "• [Don't] Use powdered formulas with treated water"]
+    - ["• Let garbage accumulate inside", "• [Don't] Let garbage accumulate inside"]
+
+"r-0fac940c55#388":
+  manual: "FM 3-05.70 Survival (2002), p. 15-10 (Figure 15-2, Frostbite Dos and Don'ts)"
+  why: >
+    The printed figure is a two-column table, "Do" and "Don't". The text read from the PDF interleaved the two columns,
+    so "Rub injury with snow" sits between two "Do" items with nothing to mark it. Checked against the page image on
+    2026-12-01.
+  replace:
+    - ["• Periodically check for frostbite.", "• [Do] Periodically check for frostbite."]
+    - ["• Rub injury with snow.", "• [Don't] Rub injury with snow."]
+    - ["• Rewarm light frostbite.", "• [Do] Rewarm light frostbite."]
+
+"r-0fac940c55#389":
+  manual: "FM 3-05.70 Survival (2002), p. 15-10 (Figure 15-2, Frostbite Dos and Don'ts, continued)"
+  why: >
+    The rest of the same table: "Drink alcoholic beverages", "Smoke" and "Try to thaw out a deep frostbite injury…"
+    are in the "Don't" column; "Keep injured areas from refreezing" is in the "Do" column. Checked against the page
+    image on 2026-12-01.
+  replace:
+    - ["• Drink alcoholic beverages.", "• [Don't] Drink alcoholic beverages."]
+    - ["• Keep injuried areas from refreezing.", "• [Do] Keep injuried areas from refreezing."]
+    - ["• Smoke.", "• [Don't] Smoke."]
+    - ["• Try to thaw out a deep frostbite injury", "• [Don't] Try to thaw out a deep frostbite injury"]
