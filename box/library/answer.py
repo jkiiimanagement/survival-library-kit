@@ -1013,6 +1013,15 @@ class Answerer:
             manual_hits = self._best_passage_first(kept, scores, primary)[:max(limit, len(sections))]
             if JUDGE and self.judge is not None and manual_hits and not manual_code and not is_code and key not in READING_SHELF:
                 manual_hits = self._close_call(question, kept, scores, manual_hits, primary, ans)
+        # The owner's pinned page for this topic leads when the question names its subject (meta/primaries.yaml "lead").
+        pin = None
+        if route.target is not None and not manual_code and not is_code and hasattr(self.db, "pinned"):
+            try:
+                pin = self.db.pinned(route.target.key, " ".join(x for x in (question, ans.understood) if x))
+            except Exception:
+                pin = None
+        if pin is not None:
+            manual_hits = [pin] + [h for h in manual_hits if h.cite != pin.cite]
         if manual_hits:
             # Take the safety flag from where the passages actually live, as well as from the route.
             critical = {str(d.get("category")) for d in self.routes.get("domains", []) if d.get("safety_critical")} | {"R-codes"}

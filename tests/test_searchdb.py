@@ -235,6 +235,25 @@ def test_topic_primary_ranks_up_only_for_its_topic(tmp_path):
     assert s.search("bleeding pressure", topic="t-9").hits[0].doc_id == "d0"    # another topic → unchanged
 
 
+def test_a_pinned_page_is_returned_only_for_its_topic_and_its_kind_of_question(tmp_path):
+    import sqlite3
+    path = tmp_path / "s.db"
+    db = sqlite3.connect(path)
+    db.executescript(sdb.SCHEMA)
+    db.execute("INSERT INTO meta VALUES ('schema_version', ?)", [str(sdb.SCHEMA_VERSION)])
+    db.execute("INSERT INTO docs (doc_id, title, source, trust) VALUES ('d0', 'Bites', 'manuals/x/bites.pdf', 'trusted')")
+    for i, (page, text) in enumerate([(52, "Snake bites 1. Move away from the snake."), (52, "more on snakes"), (54, "Spiders and scorpions: keep still.")]):
+        db.execute("INSERT INTO chunks (id, doc_id, idx, cite, header, text, page_start, page_end) VALUES (?, 'd0', ?, ?, '', ?, ?, ?)", [i + 1, i, f"d0#{i}", text, page, page])
+    db.commit(); db.close()
+    s = sdb.SearchDB(path)
+    s.set_primaries({"t-1": {"source": "bites.pdf", "lead": [{"when": "snake|venom", "unless": "dog|spider", "page": 52}, {"when": "spider|scorpion", "page": 54}]}})
+    assert s.pinned("t-1", "what do I do for a rattlesnake bite").cite == "d0#0"          # the first passage that starts on the page
+    assert s.pinned("t-1", "she was stung by a scorpion").cite == "d0#2"
+    assert s.pinned("t-1", "snake bit my dog") is None                                     # "unless"
+    assert s.pinned("t-1", "how do I splint an arm") is None                               # not its kind of question
+    assert s.pinned("t-2", "rattlesnake bite") is None                                     # another topic
+
+
 def test_numpy_vector_index_respects_the_allowed_scope(tmp_path):
     import sys, numpy as np
     sys.path.insert(0, str(ROOT / "pipeline"))

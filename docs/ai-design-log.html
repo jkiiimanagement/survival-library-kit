@@ -248,6 +248,12 @@ two are noise.</p>
 <td>harness completes and logs; numbers are not meaningful</td>
 </tr>
 <tr>
+<td>2026-12-02</td>
+<td>the box and the build machine</td>
+<td>snakebite primary changed; the right manual but the wrong page; a pinned lead page per topic</td>
+<td>section 8g</td>
+</tr>
+<tr>
 <td>2026-12-01</td>
 <td>the box and the build machine</td>
 <td>the index repaired in place (lead-ins moved to their lists, cut sentences rejoined, bullets restored); a notice when one manual forbids what another instructs; notices moved above the answer</td>
@@ -1023,6 +1029,85 @@ index 12; then they were swapped in. The index it replaced is kept beside it. Li
 <p><strong>Not done.</strong> Tables are still read as a run of short lines; they carry the notice and the printed page. Two-column
 "Do / Don't" tables are corrected one by one in <code>meta/passage_fixes.yaml</code>, not by reading the page by position.
 The library has no record of each manual's year, so an old manual's medical advice is not marked as old.</p>
+<h3>8g. 2026-12-02: the right manual, the wrong page, and a pinned page</h3>
+<p>The owner approved changing the snakebite topic's primary manual from FM 3-05.70 (2002), which says to cut and apply
+suction, to <em>New Where There Is No Doctor</em>, chapter 3g, which says not to (8f).</p>
+<p><strong>The one-line change was not enough.</strong> With the new primary in place, the box was asked eight questions:</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>First passage after the change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>should I suck the venom out of a snake bite</td>
+<td>the chapter's snakebite page (p. 52). Right.</td>
+</tr>
+<tr>
+<td>what do I do for a rattlesnake bite</td>
+<td>the same chapter's <strong>spiders and scorpions</strong> page (p. 54)</td>
+</tr>
+<tr>
+<td>should I cut a snake bite</td>
+<td>spiders and scorpions</td>
+</tr>
+<tr>
+<td>do I put a tourniquet on a snake bite</td>
+<td>spiders and scorpions</td>
+</tr>
+</tbody>
+</table></div>
+<p>A primary manual leads with "its best page", and the re-ranker picks that page. Looked at in the cloud, the cause was
+two things together. The snakebite passage says "snake" and never "rattlesnake", so the search did not always bring
+it back. And the re-ranker is shown the topic's name as a hint ("snakebite, scorpion, spider"), which the spiders
+page matches word for word. Correcting the passages' wrong section heading ("Poisoning with medicines and other
+drugs") was tried and did not change the order. Three other manuals were tried as primary; each led "what do I do
+for a rattlesnake bite" with a <strong>Gila monster</strong> page. The contract still passed in every case, because it checks the
+manual's title, not the page.</p>
+<p><strong>What was built.</strong> A primary can now name the page that leads, for the kind of question that is about it
+(<code>meta/primaries.yaml</code>, "lead"):</p>
+<pre><code>t-0709: source: en_nwtnd_2014_03g.pdf
+        lead:  when the question says snake, rattler, viper, cobra, venom … (and not dog, cat, horse …) → page 52
+               when it says spider, scorpion, black widow …                                           → page 54
+</code></pre>
+<p>When the question is routed to that topic and matches, the first passage that starts on that page opens the answer,
+whether or not the search found it. Everything else about the answer is unchanged. It is a rule a person wrote, in
+the same spirit as the phrase map: no model decides it.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>After the pin</th>
+<th>First passage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>six snakebite wordings, including the three above and the owner's "What to do if bitten by snake that's venomous"</td>
+<td>snakebite page, p. 52, every time</td>
+</tr>
+<tr>
+<td>scorpion sting, spider bite</td>
+<td>spiders and scorpions page, p. 54</td>
+</tr>
+<tr>
+<td>"snake bit my dog"</td>
+<td>unchanged (the pin excludes animals)</td>
+</tr>
+<tr>
+<td>"how do I splint a broken arm"</td>
+<td>unchanged (another topic)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Contract in the cloud: unchanged (routing 50/50, right manual first 37/42, top five 42/42, safety 50/50). Stress set in
+the cloud: 93/107 and 95/107, one better than before on each. Live check on the box with the pins: contract unchanged (50/50, 37/42, 42/42, safety 50/50, no-answer 8/8, refusals 10/10); stress 97/107 and read first 100/107, the same as before the change; middle time 2.1 s.</p>
+<p><strong>What this says about consistency.</strong> In 8f the owner noticed that nearly the same question gave different answers.
+For this topic it no longer does: six wordings, one page. The cost is that a person has to choose the page, topic by
+topic. Twelve topics have a primary manual; one has pinned pages.</p>
+<p><strong>Limit.</strong> A pin is only as good as the words in "when". A snakebite question that uses none of them, or that is
+routed to another topic, gets the ordinary search.</p>
 <h2>9. How to repeat it</h2>
 <pre><code>python3 pipeline/experiments/export_questions.py --out questions.json     # on the build machine
 python3 ai_stages.py --questions questions.json --out runs/&lt;date&gt;         # on the box; standard library only
