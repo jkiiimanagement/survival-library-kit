@@ -237,6 +237,7 @@ const KEY="sbox.chats.v1";let chats=[],cur=null;
 function load(){try{chats=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){chats=[]}if(!Array.isArray(chats))chats=[]}
 function save(){chats.sort((a,b)=>b.at-a.at);chats=chats.slice(0,40);
   for(let i=0;i<6;i++){try{localStorage.setItem(KEY,JSON.stringify(chats.filter(c=>c.turns.length)));return}catch(e){if(chats.length<=1)return;chats.pop()}}}
+const TOPNOTE=/^These manuals give different figures|^These manuals do not agree|^This passage comes from a table/;
 function slim(a){if(!a)return a;const keep=["question","asked","status","refusal","offer","notices","urgent","safety_critical","weak","searched_as","understood","related","seconds","timing","route"];
   const o={};keep.forEach(k=>{if(a[k]!==undefined)o[k]=a[k]});
   o.passages=(a.passages||[]).slice(0,10).map(slimP);return o}
@@ -306,6 +307,8 @@ function Reply(turn){
         body.appendChild(el("div","lab","Try one of these"));const c=el("div","chips");EMERGENCY.slice(0,3).concat(TOPICS.slice(0,4).map(t=>[t[2][0],t[2][0]])).forEach(([t,q])=>c.appendChild(btn("chip",t,()=>send(q))));body.appendChild(c);return}
       if(ans.urgent&&!ans.weak)body.appendChild(el("div","urg","Urgent. Act on the first source now; read the rest after."));
       if(ans.weak)body.appendChild(el("div","note","No clear answer in the library. This is the closest passage found; read it before relying on it."));
+      // Two notices change how the answer should be read, so they go above it, not in the small print below.
+      (ans.notices||[]).filter(n=>TOPNOTE.test(n)).forEach(n=>body.appendChild(el("div","note",n)));
       // The quote shown with the steps is a manual's own words; reference reading only when no manual answered.
       const ps=ans.passages||[];lead=ps.find(isManual)||ps.find(p=>!p.community)||null;
       quoteSlot=el("div");stepSlot=el("div");after=el("div");
@@ -331,7 +334,7 @@ function Reply(turn){
       if(ol&&!steps.length){ol.remove();ol=null;if(lead&&!a.safety_critical&&!a.weak&&!reply){quoteSlot.textContent="";quoteSlot.appendChild(quote(lead,1,10))}}
       if(steps.length){stepSlot.appendChild(el("div","aifoot","Steps written by the box's AI from the numbered sources only. Check the source before acting on a step."));
         if(steps.length>1){const w=btn("walk",null,()=>walk(turn.q,steps,a.passages));w.appendChild(document.createTextNode("Walk me through it"));w.appendChild(svg(ICON.walk,16));stepSlot.appendChild(w)}}
-      const notes=(a.notices||[]).filter(n=>!/^No clear answer|^Several pages matched|^Includes community answers/.test(n));
+      const notes=(a.notices||[]).filter(n=>!/^No clear answer|^Several pages matched|^Includes community answers/.test(n)&&!TOPNOTE.test(n));
       if(notes.length){const u=el("ul","notes");notes.forEach(n=>u.appendChild(el("li",null,n)));after.appendChild(u)}
       const people=ps.map((p,i)=>[p,i]).filter(([p])=>p.community);
       if(people.length){after.appendChild(el("div","lab","From people with experience"));after.appendChild(el("div","exptag","Forum posts and readers' comments. Not reviewed; check them against a manual."));

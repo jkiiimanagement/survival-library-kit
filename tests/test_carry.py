@@ -118,3 +118,17 @@ def test_a_table_whose_columns_were_lost_is_recognised_and_prose_with_figures_is
     assert not carry.table_like("For each gallon of water, add 16 drops of bleach, stir, and let sit for 30 minutes. If there is no "
                                 "slight bleach smell, repeat the dose and wait 15 minutes. Use 5.25% bleach only.")
     assert not carry.table_like("Tools\nAxe\nSaw\nKnife\nRope\nTarp\nPot\nCup\nSpoon\nFile\nStone")          # a list of words, no figures
+
+
+def test_lead_start_points_at_the_same_words_lead_in_returns():
+    cases = ["Some health problems make it dangerous. Someone with any of the following should not use estrogen pills: • • •",
+             "Look for a shallow place. If the water is extremely cold and you cannot find a ford in the river, do not",
+             "Remove the poison by squeezing.\nDo not--\n• • •", "Canned Meats.\n— Never",
+             "A HEADING LINE THAT IS LONG " * 12 + "\nObserve the following rules:"]
+    for before in cases:
+        at = carry.lead_start(before)
+        assert at > 0, before
+        moved = " ".join(carry.TRAILING_BULLETS.sub("", before[at:].rstrip()).split())
+        assert moved == carry.lead_in(before), before
+    assert carry.lead_start("A sentence that ends normally.") == -1
+    assert carry.lead_start("Observe the following rules:") == -1          # the whole passage is the lead-in: nothing would be left of it

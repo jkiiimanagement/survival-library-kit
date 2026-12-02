@@ -116,6 +116,23 @@ def lead_in(before: str) -> str:
     return lead
 
 
+def lead_start(before: str) -> int:
+    """Where in `before` the lead-in that lead_in() finds begins, or -1. The index build uses it to MOVE the lead-in
+    to the passage it introduces (pipeline/relink_passages.py), which is the lasting form of what with_lead_in() shows."""
+    if not lead_in(before):
+        return -1
+    stem = TRAILING_BULLETS.sub("", before.rstrip()).rstrip()
+    cut = 0
+    for m in SENTENCE_END.finditer(stem):
+        cut = m.end()
+    tail = stem[cut:]
+    if len(" ".join(tail.split())) > LEAD_MAX and not ENDS_NEGATION.search(tail):
+        cut += tail.rfind("\n") + 1                                            # only the last line was the lead-in
+    while cut < len(stem) and stem[cut] in " \n\t—–-•":
+        cut += 1
+    return cut if cut > 0 and 0 < len(before) - cut <= 700 else -1
+
+
 def with_lead_in(before: str, text: str) -> str:
     """`text` with the lead-in the passage before ended on shown above it in square brackets."""
     lead = lead_in(before) if before else ""

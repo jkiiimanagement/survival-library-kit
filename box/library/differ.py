@@ -190,21 +190,98 @@ def differing(question: str, passages) -> tuple | None:
     return None
 
 
-def notice(question: str, passages) -> str:
-    """The line the app shows, or ""."""
+# ---- one manual says "do not", another says "do" -------------------------------------------------------------------
+#
+# Found by the owner on the box, 2026-12-01: asked about snakebite and then "so we do not use any suction on it?", the
+# answer listed "make the cross incisions and apply suction" from one manual while another manual on the same screen
+# says "Do not cut open a bite or sting or try to suck out the poison." Nothing said the manuals disagree.
+#
+# The list of acts is short and written by hand on purpose. These are the first-aid acts where older manuals and
+# newer ones are known to say opposite things. A general rule ("any 'do not X' against any 'X'") was not tried on
+# the box because the figures rule already showed how such a rule fails: "do not give aspirin to children" against
+# "give aspirin" is not a disagreement. Add an act here only with a pair of real passages that show the conflict.
+# Each act: the words for it, how a manual forbids it, and words that show the sentence is about first aid for a
+# bite, sting or wound (without them "cut the hide around the neck" would count as cutting a wound).
+# Tried on the box and taken out, 2026-12-01 (260 questions): "make the person vomit" (the manuals agree, with
+# exceptions: "do not make a person vomit if he swallowed gasoline" is not against "make the person vomit" in
+# general), and any "do not … tourniquet" ("DO NOT loosen or release a tourniquet" forbids removing one, not using one).
+WOUND = r"\b(?:bites?|bitten|stings?|wounds?|punctures?|fangs?|venom|poison|snake(?:bite)?s?)\b"
+ACTS = {
+    "cut the wound": (r"\b(?:cut(?:s|ting)?(?!\s+(?:off|away|down|out)\b)|incis(?:e|ed|ing|ion|ions)|slash(?:es|ing)?|lanc(?:e|ed|ing)|crosscuts?)\b",
+                      r"(?:cut|incise|slash|lance|make (?:an? |any )?(?:deep )?(?:cuts?|incisions?))\b", WOUND),
+    "suck or suction": (r"\b(?:suck(?:s|ed|ing)?|suction(?:ed|ing)?)\b",
+                        r"(?:suck|suction|use (?:mouth )?suction|apply suction)\b", WOUND),
+    "a tourniquet or tight band": (r"\b(?:tourniquets?|constricti(?:ng|on|ve) bands?|ligatures?)\b",
+                                   r"(?:apply|use|put on|place|tie)\b[^.;!?]{0,25}?\b(?:tourniquets?|constricti(?:ng|on|ve) bands?|ligatures?)\b", WOUND),
+}
+FORBID = r"\b(?:do not|don[’']t|never|must not|should not)\s+(?:try to\s+|attempt to\s+)?"
+ALSO = r"(?:[^.;!?]{0,60}?\b(?:or|nor)\s+(?:try to\s+|attempt to\s+)?)?"       # "do not cut open a bite or try to SUCK out the poison"
+LIMITS = re.compile(r"\b(?:no|not) (?:longer|deeper|more|less|wider) than\b", re.I)          # "an incision no longer than 6 mm" is not a "no"
+ANY_NEGATION = re.compile(r"\b(?:not|never|no|don[’']t|avoid|unless|without|cannot|controversial|myth|useless|harm(?:ful)?|dangerous|only)\b", re.I)
+DOING = re.compile(r"\b(?:make|apply|use|place|put|tie|cut|suck|suction|incise|lance|should|may be used|can be used)\b", re.I)
+CONTEXT_STOP = {"person", "victim", "patient", "area", "site", "use", "apply", "place", "make", "put", "over", "first", "aid"}
+
+
+def disagreeing(question: str, passages) -> tuple | None:
+    """(i, sentence, j, sentence, act): passage i (1-based) says not to do the act and passage j, from another
+    manual, says to do it; None when there is no such pair. Both sentences must be about a bite, sting or wound,
+    the "do" sentence must be a plain instruction (no "not", "only", "unless" in it), and the question must be
+    about a bite, sting or wound or name the act."""
+    found = []
+    for i, p in enumerate(passages, 1):
+        if getattr(p, "community", False) or getattr(p, "layer", "manual") != "manual":
+            continue
+        sentences = [" ".join(x.split()) for x in SPLIT.split(p.text)]
+        found.append((i, str(p.cite).split("#")[0], [x for x in sentences if 12 <= len(x) <= 400]))
+    for act, (pattern, forbidden, context) in ACTS.items():
+        word, about = re.compile(pattern, re.I), re.compile(context, re.I)
+        if not (about.search(question) or word.search(question)):
+            continue
+        forbids = re.compile(FORBID + ALSO + forbidden, re.I)
+        against = [(i, doc, x) for i, doc, sentences in found for x in sentences if forbids.search(x) and about.search(x)]
+        doing = [(j, doc, x) for j, doc, sentences in found for x in sentences
+                 if word.search(x) and about.search(x) and DOING.search(x) and not ANY_NEGATION.search(LIMITS.sub(" ", x))]
+        for i, doc_i, no in against:
+            for j, doc_j, yes in doing:
+                if doc_i != doc_j:
+                    return i, no, j, yes, act
+    return None
+
+
+def notices(question: str, passages) -> list[str]:
+    """The lines the app shows above an answer: differing figures, and a "do not" against a "do"."""
+    out = []
     d = differing(question, passages)
-    if not d:
-        return ""
-    i, a, j, b = d
-    return (f"These manuals give different figures. Source {i} says: “{a}” Source {j} says: “{b}” "
-            "Read both passages before acting; the box does not know which fits your case.")
+    if d:
+        i, a, j, b = d
+        out.append(f"These manuals give different figures. Source {i} says: “{a}” Source {j} says: “{b}” "
+                   "Read both passages before acting; the box does not know which fits your case.")
+    g = disagreeing(question, passages)
+    if g:
+        i, a, j, b, _ = g
+        out.append(f"These manuals do not agree. Source {i} says: “{a}” Source {j} says: “{b}” "
+                   "Read both passages before acting; the box does not know which is right.")
+    return out
+
+
+def notice(question: str, passages) -> str:
+    """The differing-figures line alone, or "" (kept for the tests and scripts that use it)."""
+    lines = [x for x in notices(question, passages) if x.startswith("These manuals give different figures")]
+    return lines[0] if lines else ""
 
 
 def hint(question: str, passages) -> str:
-    """The line added to what the reply model reads, or ""."""
+    """The lines added to what the reply model reads, or ""."""
+    out = []
     d = differing(question, passages)
-    if not d:
-        return ""
-    i, a, j, b = d
-    return (f"NOTE: passages [{i}] and [{j}] give different figures. [{i}] says: \"{a}\" [{j}] says: \"{b}\" "
-            f"Tell the person plainly that the manuals differ and give both figures with their numbers [{i}] and [{j}]. Do not pick one.")
+    if d:
+        i, a, j, b = d
+        out.append(f"NOTE: passages [{i}] and [{j}] give different figures. [{i}] says: \"{a}\" [{j}] says: \"{b}\" "
+                   f"Tell the person plainly that the manuals differ and give both figures with their numbers [{i}] and [{j}]. Do not pick one.")
+    g = disagreeing(question, passages)
+    if g:
+        i, a, j, b, _ = g
+        out.append(f"NOTE: passages [{i}] and [{j}] do not agree. [{i}] says: \"{a}\" [{j}] says: \"{b}\" "
+                   f"Tell the person plainly, first, that the manuals disagree on this, and say what each one says with its number [{i}] and [{j}]. "
+                   "Do not present the disputed act as a step to follow.")
+    return "\n".join(out)

@@ -263,3 +263,28 @@ def test_page_number_under_a_running_head_is_dropped_and_head_words_mid_page_sta
     text = all_text(make_doc(pages))
     assert text.count("FM 21-10 FIELD HYGIENE") == 12            # mid-page: body text, kept; top of page: running head, gone
     assert not any(l.strip().isdigit() for l in text.splitlines())
+
+
+def test_no_passage_ends_on_a_lead_in_or_on_a_sentence_cut_at_its_negation():
+    """Design log 8e: "…stay away from any plant that has-" ended one passage and its list opened the next."""
+    sys.path.insert(0, str(ROOT / "box" / "library"))
+    import carry
+    filler = "The survivor should study the plants of the region before any need arises and keep notes on each of them. " * 10
+    lead = "To avoid potentially poisonous plants, stay away from any wild or unknown plants that have:"
+    items = "\n\n".join(["Milky or discolored sap.", "Beans, bulbs, or seeds inside pods.", "A bitter or soapy taste.", "Spines, fine hairs, or thorns."])
+    cut = "If the water is extremely cold and no shallow ford can be found in the river, do not"
+    rest = "try to ford it. Devise other means for crossing, such as a bridge made by felling a tree. " * 3
+    page = "\n\n".join([filler.strip(), lead, items, filler.strip(), cut, rest.strip()])
+    d = make_doc([page])
+    texts = [c.text for c in d.chunks]
+    assert len(texts) >= 3
+    assert all(carry.lead_in(t) == "" for t in texts[:-1]), [t[-80:] for t in texts]
+    holder = next(t for t in texts if "Milky or discolored sap." in t)
+    assert lead in holder                                                   # the lead-in is with its list
+    assert any("do not\ntry to ford it." in t or "do not try to ford it." in t for t in texts)
+    assert sorted(" ".join(texts).split()) == sorted(page.split())           # no word added or dropped
+
+
+def test_long_paragraphs_are_not_cut_at_a_colon():
+    parts = im.split_long("Observe the following rules: wear goggles at all times. " * 40, 300)
+    assert all(not p.rstrip().endswith(":") for p in parts)

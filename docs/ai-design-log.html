@@ -249,6 +249,12 @@ two are noise.</p>
 </tr>
 <tr>
 <td>2026-12-01</td>
+<td>the box and the build machine</td>
+<td>the index repaired in place (lead-ins moved to their lists, cut sentences rejoined, bullets restored); a notice when one manual forbids what another instructs; notices moved above the answer</td>
+<td>section 8f</td>
+</tr>
+<tr>
+<td>2026-12-01</td>
 <td>the box</td>
 <td>whole-library layout audit (886,117 passages); lead-in and cut-sentence rule; lost-table notice; differing-figures notice, three versions measured on 249 questions</td>
 <td>section 8e</td>
@@ -892,6 +898,131 @@ three repeats, so this is three or four questions, not a rate.</p>
   the index is built: never end a passage on a lead-in, never split at a colon, read bullets, columns and tables by
   their position on the page, and make both audit scripts build gates. That rebuild is planned and not done.</p>
 <p><strong>Live check after these changes:</strong> unchanged, run twice: routing 50/50, right manual first 37/42 and in the top five 42/42, safety 50/50, no-answer 8/8, refusals 10/10, stress 98/107, read first 101/107. Middle time until the answer shows was 2.3 s both times, against 2.1 to 2.2 s before; the extra lookup itself measures 0.13 ms, so the cause of that tenth of a second is not established.</p>
+<h3>8f. 2026-12-01 (evening): the lasting repair, and manuals that say opposite things</h3>
+<p><strong>What the owner saw on the box.</strong> Three things, the same evening as 8e:</p>
+<ol>
+<li>The snakebite passage now reads "• [Do not] Put your hands on your face…". Confirmed on the phone.</li>
+<li>Asked "so we do not use any suction on it?", the box listed "make the cross incisions and apply suction" from one
+   manual while another manual in the same answer says "Do not cut open a bite or sting or try to suck out the poison."
+   Nothing said the manuals disagree. The rule from 8e only looks at figures.</li>
+<li>Roughly the same question, asked twice in different words, gave different answers.</li>
+</ol>
+<p><strong>Opposite instructions.</strong> A second rule now looks for one manual forbidding an act that another manual, in the same
+answer, plainly instructs. It covers three acts, written out by hand: cutting a bite or wound, sucking or suction, and
+a tourniquet or tight band. Those are the first-aid acts where older and newer manuals are known to conflict. Both
+sentences must be about a bite, sting or wound, and the "do" sentence must be a plain instruction (no "not", "only",
+"unless").</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Notices in 260 questions</th>
+<th>Read one by one</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1: any "do not … act" against any sentence with the act; four acts including "make the person vomit"</td>
+<td>3</td>
+<td>0 clean: "do not want to mount the head, cut the hide" (deer skinning); "DO NOT loosen a tourniquet" (about removing one); "do not make a person vomit if he swallowed gasoline" against the general rule (a rule and its exception agree)</td>
+</tr>
+<tr>
+<td>2: the forbidding verb must govern the act; bite or wound words required; "vomit" removed; "cut off the flow of blood" is not a cut</td>
+<td>2</td>
+<td>2 right: "Do not cut open the bite or use a tourniquet" against "place a lightly constricting band"; "Do not cut open a bite or sting" against "Make a cross-cut over each fang mark"</td>
+</tr>
+</tbody>
+</table></div>
+<p>A general rule ("any <em>do not X</em> against any <em>X</em>") was not attempted. Version 1 shows why.
+On the repaired index (below) the same 260 questions gave 3 notices, all right; the third is "Do not apply
+tourniquets, ligatures, or constricting bands unless the snake is primarily neurotoxic" against "Use a constricting
+band between the wound and the heart."</p>
+<p>The notice only appears when both sentences are among the top passages. For several snakebite wordings they were
+not, so no notice showed although the library does hold both views. That is a limit of this approach.</p>
+<p><strong>What the library says about snakebite, and what current guidance says.</strong> FM 3-05.70 (2002) and FM 21-11 tell the
+reader to cut over the fang marks and apply suction; an early-1900s camping handbook says to bind a ligature above the bite. <em>New Where There Is No Doctor</em> and the Special
+Operations medical handbook say not to cut. Current public guidance (CDC/NIOSH, American Red Cross, Mayo Clinic,
+checked 2026-12-01) is: do not cut the wound, do not try to suck out the venom, do not apply a tourniquet or ice.
+The topic's primary manual on this box is FM 3-05.70. Which manual leads a topic is the owner's choice; changing it
+has been put to him and is not done here.</p>
+<p><strong>Different answers to nearly the same question.</strong> The model runs with no randomness (temperature 0), so the same
+words give the same answer. Different words can find different passages. Two things make this worse for follow-up
+questions: the model first restates the follow-up as a full question, and a small change in that restatement
+changes the search. The lasting control is the primary manual per topic, which leads whenever the question is
+routed to that topic; only twelve topics have one so far.</p>
+<p><strong>Notices that change how an answer should be read now sit above it.</strong> "These manuals give different figures",
+"These manuals do not agree" and the lost-table notice were in small grey print under the answer. They are now a
+callout above the manual's passage.</p>
+<p><strong>The index, repaired in place.</strong> 8e showed a list's lead-in at the end of one passage and the list in the next. The
+serve-time fix showed the missing words in brackets. The lasting fix moves them:</p>
+<ul>
+<li><code>pipeline/relink_passages.py</code> reads the index and writes a patch. For each such pair it moves the lead-in (or the
+  first half of a sentence cut on its negation) from the end of one passage to the start of the next. No word is
+  added or dropped. Where bullet marks had been separated from their items ("• • •" then "First. Second. Third.") it
+  puts one mark in front of each item, only when the count of marks equals the count of sentences.</li>
+<li>Passage ids, cites and order do not change, so every cross-reference still points at the same passage.</li>
+<li><code>box/tools/apply_relink_patch.py</code> applies the patch on the box as data: every row must hold exactly the text the
+  patch was made from, or nothing is changed. New search vectors for the changed passages come with the patch.</li>
+<li>The cutter (<code>pipeline/ingest_manuals.py</code>) has the same rules for future builds: it no longer cuts at a colon, a
+  passage may not end on a lead-in, and bullets are restored when a passage is written.</li>
+</ul>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Measured on the build machine, index 11 → index 12</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Passages changed</td>
+<td>37,037 of 890,799</td>
+</tr>
+<tr>
+<td>Lead-ins moved to the passage that holds their list</td>
+<td>18,395</td>
+</tr>
+<tr>
+<td>Sentences cut on a negation, rejoined</td>
+<td>580</td>
+</tr>
+<tr>
+<td>Passages with bullet marks put back on their items</td>
+<td>204</td>
+</tr>
+<tr>
+<td>Passages still opening without their lead-in (same scan as 8e)</td>
+<td>19,188 → 238 (outside literature: 2,178 → 90)</td>
+</tr>
+<tr>
+<td>Manuals in which any character was added or dropped, spaces aside</td>
+<td>0 of 2,166</td>
+</tr>
+<tr>
+<td>Hand-checked corrections that still apply exactly once</td>
+<td>5 of 5</td>
+</tr>
+<tr>
+<td>Contract, before → after</td>
+<td>identical: routing 50/50, right manual first 37/42, top five 42/42, safety 50/50</td>
+</tr>
+<tr>
+<td>Stress set in the cloud (no model there), before → after</td>
+<td>identical: 92/107, read first 94/107</td>
+</tr>
+</tbody>
+</table></div>
+<p>The 238 left are cases the repair declines: moving the lead-in would leave a stub of under 40 characters behind, or
+the unfinished sentence is over 700 characters. The serve-time bracket line from 8e still covers those.</p>
+<p><em>A mistake the word count caught.</em> The first version of the bullet repair treated "••" as two marks. Some books
+print a double mark as one bullet ("•• Give your child your full attention…"), and 66 passages had a second sentence
+turned into a bullet of its own. A check that each manual holds exactly the same words before and after showed 41
+manuals differing; the rule now requires space between marks, and the check passes.</p>
+<p><em>On the box.</em> The patch was applied to copies of the index; the copies' checksums equalled the build machine's
+index 12; then they were swapped in. The index it replaced is kept beside it. Live check on the box afterwards: the contract is unchanged (routing 50/50, right manual first 37/42, top five 42/42, safety 50/50, no-answer 8/8, refusals 10/10); middle time 2.2 s. The stress set went from 98 to 97 of 107 and "read first" from 101 to 100. The one question that changed is "how do I heat my house with a wood stove when the power is out": its first passage is now the University of Georgia page on keeping warm in a power outage, which is on the subject, but the check reads only the heading and first 160 characters, and those now hold the moved lead-in ("Follow these tips to keep your family safe:") instead of the words "heaters" and "stove". The test was left as it is.</p>
+<p><strong>Not done.</strong> Tables are still read as a run of short lines; they carry the notice and the printed page. Two-column
+"Do / Don't" tables are corrected one by one in <code>meta/passage_fixes.yaml</code>, not by reading the page by position.
+The library has no record of each manual's year, so an old manual's medical advice is not marked as old.</p>
 <h2>9. How to repeat it</h2>
 <pre><code>python3 pipeline/experiments/export_questions.py --out questions.json     # on the build machine
 python3 ai_stages.py --questions questions.json --out runs/&lt;date&gt;         # on the box; standard library only

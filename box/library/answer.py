@@ -1097,12 +1097,10 @@ class Answerer:
             ans.notices.append("This passage comes from a table or chart. Its rows and columns were lost when the page was read, so a "
                                f"figure may not sit beside the thing it belongs to. Check the printed page{', ' + p0.page if p0.page else ''}, "
                                "before relying on a figure.")
-        try:        # two manuals, two figures for the thing asked about: say so (differ.py); never let it break an answer
-            differs = differ.notice(" ".join(x for x in (question, ans.understood, ans.searched_as) if x), ans.passages[:4])
+        try:        # two manuals that differ on a figure, or on whether to do a thing at all (differ.py); never let it break an answer
+            ans.notices += differ.notices(" ".join(x for x in (question, ans.understood, ans.searched_as) if x), ans.passages[:4])
         except Exception:
-            differs = ""
-        if differs:
-            ans.notices.append(differs)
+            pass
         if is_code:
             ans.notices += self._code_notice(ans.passages)
         if route.needs_model:

@@ -108,3 +108,43 @@ def test_cases_read_on_the_box_that_the_first_version_got_wrong():
     ]
     for q, a, b in right:
         assert differ.differing(q, ps(a, b)) == (1, a, 2, b), q
+
+
+def test_one_manual_forbids_what_another_tells_you_to_do():
+    """Found by the owner on the box, 2026-12-01 (snakebite, "so we do not use any suction on it?")."""
+    no = "Stings and Bites Do not cut open a bite or sting or try to suck out the poison."
+    yes = "If the bite is on a part of the body where it is impossible to apply a band, make the cross incisions over the bite and apply suction."
+    got = differ.disagreeing("so we do not use any suction on it", ps("Keep the person still.", no, yes))
+    assert got == (2, no, 3, yes, "suck or suction")      # the act the person asked about
+    assert differ.disagreeing("what to do for a snake bite", ps(no, yes)) == (1, no, 2, yes, "cut the wound")
+    lines = differ.notices("what to do for a snake bite", ps(no, yes))
+    assert len(lines) == 1 and lines[0].startswith("These manuals do not agree. Source 1 says: “Stings and Bites Do not cut") and "which is right" in lines[0]
+    assert "do not agree" in differ.hint("what to do for a snake bite", ps(no, yes)) and "[1]" in differ.hint("what to do for a snake bite", ps(no, yes))
+    fm = "NOTE: If medical treatment is over 1 hour away, make an incision (no longer than 6 millimeters and no deeper than 3 millimeters) over each puncture."
+    assert differ.disagreeing("snake bite", ps("Do not incise over the puncture site.", fm))[4] == "cut the wound"      # "no longer than" is a size, not a "no"
+    band_no = "Do not apply tourniquets, ligatures, or constricting bands to a snake bite."
+    band_yes = "Use a constricting band between the wound and the heart after a snake bite."
+    assert differ.disagreeing("snake bite first aid", ps(band_no, band_yes))[4] == "a tourniquet or tight band"
+
+
+def test_no_disagreement_is_claimed_without_a_real_one():
+    no = "Do not cut open a bite or sting or try to suck out the poison."
+    q = "snake bite"
+    assert differ.disagreeing(q, ps(no, "Do not incise over the puncture site of the bite.")) is None                 # both forbid it
+    assert differ.disagreeing(q, ps(no, "Suctioning the bite site (NOT with mouth) is reasonable.")) is None           # hedged
+    assert differ.disagreeing(q, ps(no, "Use mouth suction on the bite only as a last resort.")) is None               # conditional, not a plain instruction
+    assert differ.disagreeing(q, ps(no + " Make a small incision over the bite and apply suction.")) is None           # one manual only
+    assert differ.disagreeing(q, ps(no, "Cut the cloth into strips and use them as a bandage.")) is None               # cutting something else
+    assert differ.disagreeing("how do I sharpen a knife", ps(no, "Make a small incision over the bite and apply suction.")) is None  # not what was asked
+    assert differ.disagreeing(q, ps("Keep the person calm.", "Wash the bite with soap and water.")) is None
+    assert differ.disagreeing(q, ps(no, "He should have a ligature bound between the wound and his body to cut off the return flow of blood.")) is None
+    # read on the box, 2026-12-01: three flags in 260 questions, none of them a clean disagreement
+    assert differ.disagreeing("how do I tan a deer hide", ps(
+        "If you have hung the deer by the head and do not want to mount the head, cut the hide around the neck and down the throat.",
+        "When a deer is hung up to be skinned and cut up at a more convenient season, prop open the cavity with a stick.")) is None
+    assert differ.disagreeing("when should a tourniquet be used on a wound", ps(
+        "DO NOT loosen or release a tourniquet on a wound after it has been applied.",
+        "Every effort should be made to convert tourniquets on a wound in less than 2 hours.")) is None       # about removing one, not using one
+    assert differ.disagreeing("should I make someone vomit after swallowing gasoline", ps(
+        "CAUTION: Do not make a person vomit if he has swallowed kerosene, gasoline (petrol), or strong acids.",
+        "The treatment for poison is to make the person vomit, and to give powdered charcoal.")) is None      # a rule and its exception agree

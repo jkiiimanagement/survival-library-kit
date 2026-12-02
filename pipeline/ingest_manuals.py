@@ -17,7 +17,9 @@ Outputs (in --out)
   code_sections.tsv   section-number index for building codes (code, section, title, page)
 
 Chunk text is never rewritten: safety-critical passages are shown verbatim above any
-AI summary, so what is stored must be what the manual says.
+AI summary, so what is stored must be what the manual says. Two things are put back where the page had
+them, with no word added or dropped (design log 8e): a list's lead-in stays with its list, and bullet marks
+the PDF reader separated from their items go back in front of them.
 """
 from __future__ import annotations
 
@@ -35,6 +37,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from headings import is_code_source, repair as repair_headings  # noqa: E402
+from relink_passages import move_lead_in, rebullet  # noqa: E402
 
 MAX_CHARS = 1200
 SHORT = 200                     # a fragment this small stays with what follows it rather than standing alone
@@ -273,7 +276,8 @@ def is_index_like(text: str) -> bool:
 
 def split_long(text: str, max_chars: int) -> list[str]:
     parts, cur = [], ""
-    for sent in re.split(r"(?<=[.!?;:])\s+", text):
+    # Sentence ends only. Splitting at a colon cut a list from its lead-in ("Do not: | • …"), design log 8e.
+    for sent in re.split(r"(?<=[.!?])\s+", text):
         while len(sent) > max_chars:
             parts.append(sent[:max_chars])
             sent = sent[max_chars:]
@@ -309,15 +313,21 @@ def chunk_pages(doc: Doc, pages: list[str], tier: int = 0, kind: str = "manual",
 
     def emit() -> None:
         nonlocal cur, start
-        text = "\n".join(cur).strip()
+        text = rebullet("\n".join(cur).strip())          # "• • •" + "First. Second. Third." → one mark per item
         if text:
             doc.chunks.append(Chunk(doc.doc_id, doc.source, doc.title, list(cur_heads), start, end,
                                     len(doc.chunks), text, tier, "index" if is_index_like(text) else kind))
         cur, start = [], 0
 
     def add(piece: str, pno: int) -> None:
-        nonlocal start, end, cur_heads, lead
+        nonlocal start, end, cur_heads, lead, cur
         if cur and size() + len(piece) > max_chars and size() >= SHORT:
+            # A passage must not end on a list's lead-in ("Do not—", "…any plant that has-") or in the middle of a
+            # sentence cut on its negation ("…do not"): those words go with what they introduce (design log 8e).
+            moved = move_lead_in("\n".join(cur), piece)
+            if moved:
+                cur = [moved[0]]
+                piece = moved[1]
             emit()
         if not cur:
             start = pno

@@ -56,7 +56,7 @@ def main() -> None:
     ap.add_argument("--only", default="", help="file of questions to ask instead of the regression files")
     a = ap.parse_args()
     qs = [ln.strip() for ln in Path(a.only).read_text().splitlines() if ln.strip()] if a.only else questions(a.extra)
-    rows, n = [], {"asked": 0, "answered": 0, "differ": 0, "table": 0, "lead_in": 0, "do_not_marks": 0}
+    rows, n = [], {"asked": 0, "answered": 0, "differ": 0, "disagree": 0, "table": 0, "lead_in": 0, "do_not_marks": 0}
     for q in qs:
         try:
             with post(f"{a.url}/api/ask", {"q": q, "later": True}) as r:
@@ -68,17 +68,19 @@ def main() -> None:
         n["answered"] += d.get("status") == "answered"
         ps = d.get("passages") or []
         differ = [x for x in d.get("notices") or [] if x.startswith("These manuals give different figures")]
+        disagree = [x for x in d.get("notices") or [] if x.startswith("These manuals do not agree")]
         table = [x for x in d.get("notices") or [] if x.startswith("This passage comes from a table")]
         lead = [{"n": i, "cite": p["cite"], "shows": p["text"][:330]} for i, p in enumerate(ps[:5], 1) if p.get("text", "").startswith("[The passage before ends:")]
         marks = [{"n": i, "cite": p["cite"]} for i, p in enumerate(ps[:5], 1) if "[Do not]" in p.get("text", "")]
         n["differ"] += bool(differ)
+        n["disagree"] += bool(disagree)
         n["table"] += bool(table)
         n["lead_in"] += bool(lead)
         n["do_not_marks"] += bool(marks)
-        if differ or table or lead or marks:
-            row = {"q": q, "status": d.get("status"), "differ": differ, "table": table, "lead_in": lead, "do_not": marks,
+        if differ or disagree or table or lead or marks:
+            row = {"q": q, "status": d.get("status"), "differ": differ, "disagree": disagree, "table": table, "lead_in": lead, "do_not": marks,
                    "cites": [p["cite"] for p in ps[:4]]}
-            if differ and a.talk:
+            if (differ or disagree) and a.talk:
                 t = time.time()
                 row["talk"] = talk(a.url, q)
                 row["talk_s"] = round(time.time() - t, 1)
