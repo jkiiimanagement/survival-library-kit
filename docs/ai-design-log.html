@@ -1108,6 +1108,209 @@ For this topic it no longer does: six wordings, one page. The cost is that a per
 topic. Twelve topics have a primary manual; one has pinned pages.</p>
 <p><strong>Limit.</strong> A pin is only as good as the words in "when". A snakebite question that uses none of them, or that is
 routed to another topic, gets the ordinary search.</p>
+<h3>8h. 2026-12-03: the measuring stick, passages that start at their heading, and no writing from a lost table</h3>
+<p>Four things, in the order they were done. Box numbers are at the end.</p>
+<p><strong>1. The stress question that "failed" after index 12, and a change to how it is measured.</strong> In 8f the stress set
+went from 98 to 97 of 107 on the box. The question was "how do I heat my house with a wood stove when the power is
+out". Its first passage did not change: the University of Georgia page on keeping warm in a power outage, before and
+after. What changed is the passage's first line. Index 12 moved the lead-in "Follow these tips to keep your family
+safe:" from the end of the passage before to the top of its own list, where it belongs. The check reads the heading
+and the first 160 characters, and those characters now hold the lead-in instead of the words "heaters" and "stove".
+The repair was right and the measure counted it as a loss.</p>
+<p>The measure was changed, and this is a change to the measuring stick, so it is written down exactly. When the first
+line of a passage is a lead-in line (by the same rule the app uses to show one, <code>carry.lead_in</code>), the check now reads
+that line plus the next 160 characters (<code>pipeline/regression/opening.py</code>). Nothing else about the check changed. Both
+counts are printed on every run, the new one and the one as measured before, so the two can always be compared.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Stress set, build machine, index 12</th>
+<th>first passage on target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>as measured before</td>
+<td>93/107</td>
+</tr>
+<tr>
+<td>with the lead-in rule</td>
+<td>94/107</td>
+</tr>
+</tbody>
+</table></div>
+<p>One question differs between the two definitions: the wood-stove question. No other question's result depends on
+which definition is used. The 50-question contract does not use this check and is not affected.</p>
+<p><strong>2. Passages that start mid-section.</strong> An audit of the twelve topics that have a primary manual (five wordings
+each, on the box) found many answers that opened badly without being wrong: the right page of the right manual,
+starting with the last lines of the section before. "How do I start a fire without matches" opened with "7-18. There
+are several other ways to lay a fire". "Tourniquet" opened at step 5. The cause: the cutter starts a new passage at a
+heading that stands on its own line, and many headings are printed run into their paragraph ("DEBRIS HUT 5-42. For
+ease of construction…"), so they were only recognised later, when section names were repaired.</p>
+<p>Repair (<code>pipeline/relink_passages.py</code>, <code>start_at_heading</code>): where a passage carries a section name and that name
+appears a short way into it (up to 600 characters) or at the end of the passage before, the two passages are re-cut
+so the second starts at its heading. Words move across the cut. None are added, dropped or reordered.</p>
+<p>The first plan made things worse in one way and was not shipped. In scanned books a page header printed in the
+middle of running text is also a "heading". Cutting there left 111 new cases of a lead-in line ("…are described as
+follows:") in one passage and its list in the next: 238 such faults became 331. A guard was added (a cut is refused
+if it would end the earlier passage on a lead-in line), the plan was made again, and the count went to 220.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Index 13 = index 12 + this repair</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Passages re-cut to start at their heading</td>
+<td>2,374 pairs; 4,676 passages changed of 890,799</td>
+</tr>
+<tr>
+<td>Characters per manual, ignoring spaces, before and after</td>
+<td>equal in 2,160 of 2,166 manuals; the other 6 differ only in where bullet marks sit (11 passages re-bulleted, as in 8f) and are equal in length</td>
+</tr>
+<tr>
+<td>Passages still opening without their lead-in</td>
+<td>238 → 220</td>
+</tr>
+<tr>
+<td>Hand corrections (<code>passage_fixes.yaml</code>) that still apply exactly once</td>
+<td>18 of 18</td>
+</tr>
+<tr>
+<td>Contract, build machine</td>
+<td>unchanged: routing 50/50, right manual first 37/42, top five 42/42, safety 50/50, no-answer 8/8, refusals 10/10</td>
+</tr>
+<tr>
+<td>Stress, build machine</td>
+<td>94/107 (93 as measured before), read first 96/107: the same as index 12</td>
+</tr>
+</tbody>
+</table></div>
+<p>So the repair changed how passages open and did not move a single measured number. The measures do not see it; a
+person reading the answer does. That is a limit of the measures, stated here so the unchanged numbers are not read as
+"nothing happened".</p>
+<p><strong>3. Pins that name their passage, and six more of them.</strong> A pin (8g) named a page. A page can hold several
+passages, so a pin can now also name words the passage must contain (<code>has</code>). Six pins were added, each inside the
+manual the owner had already approved for that topic, so the choice of manual is unchanged:</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Kind of question</th>
+<th>Now opens with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bleeding</td>
+<td>names a tourniquet</td>
+<td><em>First Aid</em>, p. 45: "A tourniquet is only used on an arm or leg where there is a danger of the casualty losing his life"</td>
+</tr>
+<tr>
+<td>airway</td>
+<td>choking, and not a child or an unconscious person</td>
+<td><em>First Aid</em>, p. 31: clearing a conscious casualty's airway</td>
+</tr>
+<tr>
+<td>shelter</td>
+<td>build or make a shelter, no particular kind named</td>
+<td>FM 3-05.70, p. 69: Types of Shelters</td>
+</tr>
+<tr>
+<td>fire</td>
+<td>without matches or a lighter</td>
+<td>FM 3-05.70, p. 112: Primitive Methods (flint and steel, fire-plow, bow and drill)</td>
+</tr>
+<tr>
+<td>bleeding</td>
+<td>bleeding in general (not a nosebleed, not wound packing)</td>
+<td><em>First Aid</em>, p. 38: the opening of "Stop the Bleeding and Protect the Wound". Before: a paragraph on pressure points as "an alternative method"</td>
+</tr>
+<tr>
+<td>heat</td>
+<td>how to treat heat exhaustion</td>
+<td>the medics' handbook, p. 494: "Reduce the load on the heart with rest and cooling. Place casualty in shade…". Before: a paragraph on return evaluation</td>
+</tr>
+</tbody>
+</table></div>
+<p>The animal exclusions on every pin now match whole words. Before, "cat" would also have matched "located".</p>
+<p>The fire question is still counted as a miss by the stress check. It now opens on the right section, but the
+heading's first 160 characters ("Primitive igniters are those attributed to our early ancestors…") do not yet
+reach the words the check looks for. It was left counted as a miss.</p>
+<p>"Where do we put the toilet in camp" was being sent to the shelter topic. Six phrases were added to the phrase map
+for the sanitation topic. This is a routing change, so the contract was re-run: unchanged.</p>
+<p><strong>4. Nothing is written from a lost table.</strong> Since 8e the box has put a notice on a passage that is a table whose
+columns were lost when the page was read. The model was still asked to write steps and replies from it. A figure in
+such a passage may not sit beside the row it belongs to, and the model has no way to know. Now (<code>answer.readable</code>):
+when the passage that leads the answer is a lost table, no steps are written at all; a lost table further down is
+left out of what the model is given; and in the Talk and Deep styles, if nothing but lost tables is left, the reply
+is a fixed sentence that says the answer is in a table and to open the printed page. The passage, its notice and the
+page image are shown as before. The notice now ends "The box writes no steps from a table."</p>
+<p>This is a rule, not a model. Its limit is the rule that recognises a lost table (8e): at least ten lines, mostly
+short, with at least four measured figures. A table that does not look like that is not caught.</p>
+<p><strong>On the box (index 13, code28, 2026-12-03).</strong> The index was patched on the box from a 5 MB patch, on copies, and
+swapped in only after its text and vectors matched the build machine's by checksum. Index 12 is kept beside it.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Live check on the running box</th>
+<th>before (index 12, code27)</th>
+<th>after (index 13, code28)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Contract: routing / right manual first / top five / safety / no-answer / refusals</td>
+<td>50/50, 37/42, 42/42, 50/50, 8/8, 10/10</td>
+<td>the same</td>
+</tr>
+<tr>
+<td>Stress, as measured before index 12</td>
+<td>97/107</td>
+<td>98/107</td>
+</tr>
+<tr>
+<td>Stress, with the lead-in rule</td>
+<td>not measured on the box</td>
+<td>99/107</td>
+</tr>
+<tr>
+<td>Read first (key lines, else the opening)</td>
+<td>100/107</td>
+<td>102/107</td>
+</tr>
+<tr>
+<td>Time until the answer shows, middle</td>
+<td>2.1 s</td>
+<td>2.4 s</td>
+</tr>
+<tr>
+<td>Passages still opening without their lead-in</td>
+<td>238</td>
+<td>220</td>
+</tr>
+</tbody>
+</table></div>
+<p>The middle time moved between 2.1 and 2.4 s across runs on the same day (2.3 s on the run before the last two pins);
+that is within what it has done from run to run before, and no slower step was added. It was not investigated further.</p>
+<p>The stress set on the box and on the build machine give different counts (99 and 94) because the box uses its small
+router model and the build machine does not. The gap was there before (97 and 93 on index 12). Why the box gained
+one more question than the build machine did was not looked into.</p>
+<p>The 260-question notice scan flagged 4 answers for differing figures (boiling time, three wordings; cooling a burn),
+3 for manuals that do not agree (all snakebite), and 2 lost tables. All nine were read and are right. The twelve-topic
+lead audit was run again: the tourniquet, choking, shelter, debris hut, fire, bleeding, heat-exhaustion and
+camp-toilet questions now open where the tables above say.</p>
+<p>Eight stress questions still miss on the box: fire without matches (see above), a child's fever of 104, a rabbit
+snare, north without a compass, "is this mushroom safe to eat", dry ice in a freezer, tallow from beef fat, and water
+from a well without power. They were not worked on here.</p>
+<p><strong>What was found and not changed, because it is the owner's choice.</strong> The audit also showed where the approved
+primary manual does not hold a good answer at all. "How do I do CPR on an adult" opens with a page on CPR for
+children and infants from another manual, because the <em>First Aid</em> primary describes rescue breathing but no chest
+compressions. Heat exhaustion opens mid-passage in a clinical manual written for medics. <em>New Where There Is No
+Doctor</em>, chapter 3g (already the snakebite primary) has plain pages on rescue breaths with 30 compressions, direct
+pressure, tourniquets and heat illness. Which manual leads a topic is a content decision and was left alone.</p>
 <h2>9. How to repeat it</h2>
 <pre><code>python3 pipeline/experiments/export_questions.py --out questions.json     # on the build machine
 python3 ai_stages.py --questions questions.json --out runs/&lt;date&gt;         # on the box; standard library only

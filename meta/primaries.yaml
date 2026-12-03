@@ -5,19 +5,26 @@
 # Optional "lead": the page of that manual that opens the answer when the question matches "when" (and not "unless").
 # Use it where the search picks the wrong page of the right manual (design log 8g).
 primaries:
-  t-0701: {source: "zimgit-medicine_en:files/First Aid and Medicine (3).pdf", note: "Section II, Stop the Bleeding"}
-  t-0705: {source: "zimgit-medicine_en:files/First Aid and Medicine (3).pdf", note: "Section I, Open the Airway"}
-  t-0707: {source: "SOFMH2001.pdf", note: "Ch. 24 Heat-Related"}
+  # Pins added 2026-12-03 after the lead audit (design log 8h): same manuals, the page that answers the question.
+  t-0701: {source: "zimgit-medicine_en:files/First Aid and Medicine (3).pdf", note: "Section II, Stop the Bleeding",
+           lead: [{when: "tourniquet", unless: "\\b(dogs?|cats?|pets?|hors(e|es)|cows?|goats?|livestock|puppy|kitten)\\b", page: 45, has: "A tourniquet is only used"},
+                  {when: "bleed|blood is (spurting|gushing|pouring|pumping)|hemorrhag", unless: "tourniquet|nose|\\bpack|period|menstr|gums?\\b|stool|urine|cough|vomit|pregnan|birth|deliver|\\b(dogs?|cats?|pets?|hors(e|es)|cows?|goats?|livestock|puppy|kitten)\\b", page: 38, has: "STOP THE BLEEDING AND"}]}
+  t-0705: {source: "zimgit-medicine_en:files/First Aid and Medicine (3).pdf", note: "Section I, Open the Airway",
+           lead: [{when: "chok", unless: "baby|infant|child|\\bkids?\\b|toddler|unconscious|unresponsive|passed out|\\b(dogs?|cats?|pets?|hors(e|es)|cows?|goats?|livestock|puppy|kitten)\\b", page: 31, has: "Clearing a conscious casualty"}]}
+  t-0707: {source: "SOFMH2001.pdf", note: "Ch. 24 Heat-Related",
+           lead: [{when: "(treat|help|what (do|should|to do)|care for|cool).*heat exhaustion|heat exhaustion.*(treat|what (do|should|to do)|help)", unless: "\\b(dogs?|cats?|pets?|hors(e|es)|cows?|goats?|livestock|puppy|kitten)\\b", page: 494, has: "Reduce the load on the heart with rest and cooling"}]}
   t-0702: {source: "fm-3-05.70-survival-2002__FM_3-05.70_Survival__2002.pdf", note: "Ch. 4"}
   # t-0709 changed 2026-12-02 (The owner): FM 3-05.70 Ch. 4 tells the reader to incise and apply suction when help is over
   # an hour away. Current public guidance (CDC/NIOSH, American Red Cross) says not to cut, suck, or use a tourniquet.
   t-0709: {source: "en_nwtnd_2014_03g.pdf", note: "Stings and Bites, Snake Bite, pp. 52-55",
-           lead: [{when: "snake|rattler|viper|cobra|copperhead|cottonmouth|moccasin|venom", unless: "dog|cat|pet|horse|cow|goat|livestock|spider|scorpion", page: 52},
-                  {when: "spider|scorpion|black widow|recluse", unless: "dog|cat|pet|horse|cow|goat|livestock", page: 54}]}
+           lead: [{when: "snake|rattler|viper|cobra|copperhead|cottonmouth|moccasin|venom", unless: "\\b(dogs?|cats?|pets?|hors(e|es)|cows?|goats?|livestock|puppy|kitten)\\b|spider|scorpion", page: 52},
+                  {when: "spider|scorpion|black widow|recluse", unless: "\\b(dogs?|cats?|pets?|hors(e|es)|cows?|goats?|livestock|puppy|kitten)\\b", page: 54}]}
   t-0101: {source: "zimgit-water_en:files/Water (4).pdf", note: "Plants as Indicator of Ground Water"}
   t-0102: {source: "zimgit-water_en:files/Water (5).pdf", note: "Safe Water School, Lesson 5"}
-  t-0301: {source: "fm-3-05.70-survival-2002__FM_3-05.70_Survival__2002.pdf", note: "Ch. 5 Shelters"}
-  t-0201: {source: "fm-3-05.70-survival-2002__FM_3-05.70_Survival__2002.pdf", note: "Ch. 7"}
+  t-0301: {source: "fm-3-05.70-survival-2002__FM_3-05.70_Survival__2002.pdf", note: "Ch. 5 Shelters",
+           lead: [{when: "(build|make|construct|put up|set up)\\b.*\\bshelter|shelter.*\\b(build|make)|(kind|type)s? of shelter", unless: "fallout|nuclear|radiation|chemical|snow|igloo|desert|swamp|tarp|poncho|debris|lean-to", page: 69, has: "TYPES OF SHELTERS"}]}
+  t-0201: {source: "fm-3-05.70-survival-2002__FM_3-05.70_Survival__2002.pdf", note: "Ch. 7",
+           lead: [{when: "(without|w/o|no|out of|lost (my|the|our))( any| a)? ?(match|lighter)|primitive|friction|rub(bing)? (two )?sticks", page: 112, has: "PRIMITIVE METHODS"}]}
   t-1201: {source: "FM_3-25.26_Map_Reading_Land_Navigation.pdf", note: "Ch. 11"}
   t-0501: {source: "campingwoodcraft00kephrich.pdf", note: "Dressing Game and Fish"}
   t-1501: {source: "FM21-10_2000.pdf", note: "Ch. 3"}

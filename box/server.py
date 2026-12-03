@@ -163,6 +163,9 @@ SMALL_TALK_REPLY = {
 }
 
 
+lost_table = an.lost_table
+
+
 def small_talk(text: str) -> str | None:
     """'thanks', 'hi', 'ok' and the like: answered with a fixed line instead of a library search, which could
     only find something irrelevant. Anything with a real word of a question in it is not small talk."""
@@ -447,7 +450,7 @@ class Box:
             a = plain.answer(q)
             with self.recent_lock:
                 self.recent[q] = a
-        if a is not None and a.status in ("answered", "reading-only"):
+        if a is not None and a.status in ("answered", "reading-only") and not (a.passages and lost_table(a.passages[0])):
             for step in full.steps_stream(a.question, a.passages, partial=partial):
                 if isinstance(step, dict):
                     yield step
@@ -526,7 +529,11 @@ class Box:
         Events: {"status": ...}, {"more": {...}} for added passages, {"talk": text so far}, and last
         {"reply": {"text", "refs": {"2": cite}, "sourced", "asks", "loose", "style"}}."""
         said = ("Earlier the person said: " + " / ".join(e for e in earlier if not e.startswith("They are on this step:")) + "\n") if earlier else ""
-        use = [p for p in a.passages if not p.community][: 4]
+        use = [p for p in a.passages if not p.community and not lost_table(p)][: 4]
+        if not use and any(lost_table(p) for p in a.passages[:2]):
+            yield {"reply": {"text": "The answer to this is in a table, and the box cannot read a table reliably. Open the printed page of the first source and read it there.",
+                             "refs": {}, "sourced": False, "asks": False, "loose": [], "style": style}}
+            return
         own = len(use)
         if style == "deep":
             yield {"status": "thinking"}

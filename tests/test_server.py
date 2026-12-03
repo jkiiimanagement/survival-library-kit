@@ -439,3 +439,35 @@ def test_passages_the_models_own_search_added_are_marked_as_extra():
     marked = sm.talk_context(ps, own=1)
     assert marked.index("[2] (extra, from a second search)") > marked.index("[1] Manual") and "[1] (extra" not in marked
     assert sm.talk_context([]) == "(the library found no passages)"
+
+
+_TABLE = ("Recommended process time for Tomato Ketchup in a boiling-water canner\nStyle of Pack\nJar Size\n0– 1,000 ft\n1,001– 6,000 ft\n"
+          "Above 6,000 ft\nHot\nPints\n15 min\n20 min\n25 min\nQuarts\n20 min\n5%")
+
+
+def test_nothing_is_written_from_a_table_whose_columns_were_lost():
+    """A figure in a lost table may not sit beside its row. The box shows the page; the model writes nothing from it."""
+    assert server.lost_table(_passage("m#1", _TABLE)) and not server.lost_table(_passage("m#2", "Boil water for 1 minute."))
+    t = _Talker(reply="Process pints for 25 minutes [1].")
+    events = list(_box_for_reply(t).written_reply("how long do I process ketchup", [], _answer([_passage("m#1", _TABLE)]), "talk"))
+    assert t.seen == [] and len(events) == 1                                              # the model was never asked
+    assert "table" in events[0]["reply"]["text"] and events[0]["reply"]["refs"] == {} and not events[0]["reply"]["sourced"]
+    t = _Talker(reply="Boil the jars for 10 minutes [1].")                                 # prose beside the table is still used, the table is not
+    a = _answer([_passage("m#1", _TABLE), _passage("m#2", "Boil the jars for 10 minutes before filling.")])
+    events = list(_box_for_reply(t).written_reply("how long do I process ketchup", [], a, "talk"))
+    assert "Tomato Ketchup" not in t.seen[0][1] and events[-1]["reply"]["refs"] == {"1": "m#2"}
+
+
+def test_no_steps_are_written_when_the_leading_passage_is_a_lost_table():
+    import threading
+    box = server.Box.__new__(server.Box)
+    box.recent, box.recent_lock = {}, threading.Lock()
+    a = _answer([_passage("m#1", _TABLE)]); a.question = "how long do I process ketchup"
+
+    class Full:
+        def steps_stream(self, q, passages, partial=False):
+            raise AssertionError("the model was asked to write steps from a table")
+    box.answerers = lambda: (None, Full())
+    box.recent[a.question] = a
+    events = list(box.steps_stream(a.question))
+    assert len(events) == 1 and events[0]["done"]

@@ -22,6 +22,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "box"))
 import server  # noqa: E402
 import summarize as sm  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from opening import opening  # noqa: E402
 
 
 def main() -> None:
@@ -50,7 +52,7 @@ def main() -> None:
         plain.plainer = lambda q: sm.clean_plain(said.get(q, ""))
     items = yaml.safe_load(a.questions.read_text())["questions"]
     ok, misses, t0 = 0, [], time.time()
-    seen_ok, keyed, keys = 0, 0, []
+    seen_ok, keyed, keys, strict = 0, 0, [], 0
     people_ok, people_n, people_miss = 0, 0, []
     for it in items:
         ans = plain.answer(it["q"])
@@ -64,8 +66,10 @@ def main() -> None:
         want = it.get("status", "answered")
         first = ans.passages[0] if ans.passages else None
         good = ans.status == want and (want != "answered" or (first is not None and first.layer == "manual"
-                                       and re.search(it["must"], f"{first.header.split(' › ', 1)[-1]} {first.text[:LEAD]}", re.I) is not None))
+                                       and re.search(it["must"], f"{first.header.split(' › ', 1)[-1]} {opening(first.text)}", re.I) is not None))
         ok += good
+        strict += ans.status == want and (want != "answered" or (first is not None and first.layer == "manual"
+                  and re.search(it["must"], f"{first.header.split(' › ', 1)[-1]} {first.text[:LEAD]}", re.I) is not None))
         # What the reader sees first: the passage's key lines, when it has them, above its opening.
         seen = good or (ans.status == want == "answered" and first is not None and first.layer == "manual" and bool(first.key)
                         and re.search(it["must"], f"{first.header.split(' › ', 1)[-1]} {first.key[:LEAD]}", re.I) is not None)
@@ -77,7 +81,8 @@ def main() -> None:
                         + "".join(f"\n      warn:  {' '.join(w.split())[:200]}" for w in first.warn))
         if not good:
             misses.append(f"  {it['q']!r}: {ans.status}" + (f" | {first.header[-70:]} :: {first.text[:90]!r}" if first else ""))
-    print(f"STRESS first passage on target: {ok}/{len(items)} ({ok / len(items):.0%})   {time.time() - t0:.0f} s")
+    print(f"STRESS first passage on target: {ok}/{len(items)} ({ok / len(items):.0%})   {time.time() - t0:.0f} s   "
+          f"(counting a moved lead-in line as part of the first {LEAD} characters, as before index 12: {strict}/{len(items)})")
     print(f"STRESS read first on target (key lines, else the opening): {seen_ok}/{len(items)}   key lines on {keyed} leads")
     if not a.quiet:
         print("\n".join(misses))

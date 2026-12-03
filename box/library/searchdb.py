@@ -133,7 +133,7 @@ class SearchDB:
         self._topic: str = ""
         self.vector_index = None                                      # optional: .search(query_vector, allowed_ids | None, n) → chunk ids
         self.primaries: dict[str, str] = {}                           # topic id → doc_id of its approved primary manual
-        self.pins: dict[str, list] = {}                               # topic id → [(when, unless, doc_id, page)]: the page that leads
+        self.pins: dict[str, list] = {}                               # topic id → [(when, unless, doc_id, page, has)]: the page that leads
         self.common: frozenset = frozenset()                          # very common words, left out of OR keyword queries (see fts_query)
         version = self.db.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()
         if version is None or int(version[0]) != SCHEMA_VERSION:
@@ -344,8 +344,9 @@ class SearchDB:
             if row:
                 self.primaries[str(topic)] = row[0]
                 # "lead": the page of that manual that opens the answer when the question names the thing:
-                #   lead: [{when: "snake|venom", unless: "dog|cat", page: 52}]
-                self.pins[str(topic)] = [(re.compile(x["when"], re.I), re.compile(x["unless"], re.I) if x.get("unless") else None, row[0], int(x["page"]))
+                #   lead: [{when: "snake|venom", unless: "dog|cat", page: 52, has: "Snake bites"}]
+                # "has" (optional) names words the passage must contain, for a page that holds more than one passage.
+                self.pins[str(topic)] = [(re.compile(x["when"], re.I), re.compile(x["unless"], re.I) if x.get("unless") else None, row[0], int(x["page"]), str(x.get("has") or ""))
                                          for x in spec.get("lead") or []]
             else:
                 missing.append(str(topic))
@@ -357,9 +358,13 @@ class SearchDB:
         The re-ranker cannot be trusted to pick the page inside the primary manual: asked "what do I do for a
         rattlesnake bite" it put the chapter's spiders-and-scorpions page first, and with other manuals a Gila monster
         page (design log 8g). A pin names the page outright: the first passage that starts on it."""
-        for when, unless, doc, page in self.pins.get(topic, ()):
+        for when, unless, doc, page, has in self.pins.get(topic, ()):
             if when.search(question) and not (unless and unless.search(question)):
-                row = self.db.execute("SELECT id FROM chunks WHERE doc_id = ? AND page_start = ? ORDER BY idx LIMIT 1", [doc, page]).fetchone()
+                # with "has": the first passage that covers the page and contains those words (a passage may start on
+                # the page before). A pin whose passage is not found leads nothing: the search result stands.
+                row = self.db.execute("SELECT id FROM chunks WHERE doc_id = ? AND page_start <= ? AND COALESCE(page_end, page_start) >= ? "
+                                      "AND instr(text, ?) > 0 ORDER BY idx LIMIT 1", [doc, page, page, has]).fetchone() if has else \
+                    self.db.execute("SELECT id FROM chunks WHERE doc_id = ? AND page_start = ? ORDER BY idx LIMIT 1", [doc, page]).fetchone()
                 if row:
                     return self._hit(row[0], 0.0)
         return None

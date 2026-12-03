@@ -246,7 +246,10 @@ def test_a_pinned_page_is_returned_only_for_its_topic_and_its_kind_of_question(t
         db.execute("INSERT INTO chunks (id, doc_id, idx, cite, header, text, page_start, page_end) VALUES (?, 'd0', ?, ?, '', ?, ?, ?)", [i + 1, i, f"d0#{i}", text, page, page])
     db.commit(); db.close()
     s = sdb.SearchDB(path)
-    s.set_primaries({"t-1": {"source": "bites.pdf", "lead": [{"when": "snake|venom", "unless": "dog|spider", "page": 52}, {"when": "spider|scorpion", "page": 54}]}})
+    s.set_primaries({"t-1": {"source": "bites.pdf", "lead": [{"when": "snake|venom", "unless": "dog|spider", "page": 52}, {"when": "spider|scorpion", "page": 54},
+                                                              {"when": "more", "page": 52, "has": "more on"}, {"when": "gone", "page": 52, "has": "words that are not there"}]}})
+    assert s.pinned("t-1", "tell me more").cite == "d0#1"                                  # "has" picks the passage on a shared page
+    assert s.pinned("t-1", "it is gone") is None                                           # a pin that finds nothing leads nothing
     assert s.pinned("t-1", "what do I do for a rattlesnake bite").cite == "d0#0"          # the first passage that starts on the page
     assert s.pinned("t-1", "she was stung by a scorpion").cite == "d0#2"
     assert s.pinned("t-1", "snake bit my dog") is None                                     # "unless"

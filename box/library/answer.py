@@ -282,6 +282,21 @@ def key_windows(text: str) -> list[tuple[int, int]]:
     return out
 
 
+def lost_table(p) -> bool:
+    """A manual passage that is a table whose columns were lost when the page was read (carry.table_like)."""
+    return getattr(p, "layer", "") == "manual" and carry.table_like(getattr(p, "text", ""))
+
+
+def readable(passages: list) -> list:
+    """The passages the model may write from. A lost table is shown, with a notice and its printed page, but nothing is
+    written from it: a figure may not sit beside the row it belongs to, and the model cannot know. When the passage
+    that leads the answer is such a table, nothing is written at all, since steps from the passages behind it would
+    read as the answer to a question whose answer is in the table."""
+    if passages and lost_table(passages[0]):
+        return []
+    return [p for p in passages if not lost_table(p)]
+
+
 class Answerer:
     def __init__(self, router, db, zims=None, summarizer: Summarizer | None = None, routes: dict | None = None) -> None:
         self.router, self.db, self.zims, self.summarizer = router, db, zims, summarizer
@@ -702,6 +717,7 @@ class Answerer:
         return [f"Code edition on this box: {which}. These are not the current editions.", JURISDICTION]
 
     def _steps(self, question: str, passages: list[Passage], safety: bool) -> list[Step]:
+        passages = readable(passages)
         if self.summarizer is None or not passages:
             return []
         use = self._for_summary(passages)
@@ -711,6 +727,7 @@ class Answerer:
     def steps_stream(self, question: str, passages: list[Passage], partial: bool = False):
         """Steps one at a time as the model writes them (None = withdraw what was sent: the model declined).
         With partial=True, {"partial": text} items show the step being written; the Step always follows."""
+        passages = readable(passages)
         if self.summarizer is None or not passages or not hasattr(self.summarizer, "stream"):
             yield from self._steps(question, passages, False)
             return
@@ -1105,7 +1122,7 @@ class Answerer:
             p0 = ans.passages[0]
             ans.notices.append("This passage comes from a table or chart. Its rows and columns were lost when the page was read, so a "
                                f"figure may not sit beside the thing it belongs to. Check the printed page{', ' + p0.page if p0.page else ''}, "
-                               "before relying on a figure.")
+                               "before relying on a figure. The box writes no steps from a table.")
         try:        # two manuals that differ on a figure, or on whether to do a thing at all (differ.py); never let it break an answer
             ans.notices += differ.notices(" ".join(x for x in (question, ans.understood, ans.searched_as) if x), ans.passages[:4])
         except Exception:

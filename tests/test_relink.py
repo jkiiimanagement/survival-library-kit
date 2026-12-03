@@ -40,7 +40,7 @@ def test_bullet_marks_go_back_on_their_items_only_when_the_counts_match():
 
 def test_the_plan_changes_only_the_two_passages_at_a_fault_and_chains_correctly(tmp_path):
     db = sqlite3.connect(tmp_path / "s.db")
-    db.executescript("""create table chunks(id integer primary key, cite text, doc_id text, idx integer, text text);
+    db.executescript("""create table chunks(id integer primary key, cite text, doc_id text, idx integer, text text, headings text default '[]', kind text default 'manual');
         create table docs(doc_id text, trust text); create table doc_domains(doc_id text, domain text);
         insert into docs values('d','reviewed'),('c','community'); insert into doc_domains values('d','07');""")
     rows = [(1, "d#0", "d", 0, "Intro text here, long enough to stand on its own. Observe the following three rules:"),
@@ -48,7 +48,7 @@ def test_the_plan_changes_only_the_two_passages_at_a_fault_and_chains_correctly(
             (3, "d#2", "d", 2, "force it. Stop the motor."),
             (4, "d#3", "d", 3, "An ordinary passage."),
             (5, "c#0", "c", 0, "Forum post. Do the following:"), (6, "c#1", "c", 1, "whatever")]
-    db.executemany("insert into chunks values(?,?,?,?,?)", rows)
+    db.executemany("insert into chunks(id, cite, doc_id, idx, text) values(?,?,?,?,?)", rows)
     changes, n = rl.plan(db)
     assert {k: v[2] for k, v in changes.items()} == {
         1: "Intro text here, long enough to stand on its own.",
@@ -59,3 +59,35 @@ def test_the_plan_changes_only_the_two_passages_at_a_fault_and_chains_correctly(
 
 def test_a_move_that_would_leave_a_stub_is_not_made():
     assert rl.move_lead_in("Short. Observe the following rules:", "• Wear goggles.") is None
+
+
+def test_a_passage_is_re_cut_to_start_at_its_own_section_heading():
+    body = "For ease of construction, this shelter is one of the best. " * 5
+    early = ("7-18. There are several other ways to lay a fire. Your situation decides which to use.\nMODERN METHODS 7-20. Modern igniters use modern devices. " + body)
+    a, b = rl.start_at_heading("Figure 7-5. Methods for Laying Fires. " + body, early, "MODERN METHODS")
+    assert b.startswith("MODERN METHODS 7-20.") and a.endswith("Your situation decides which to use.")
+    late_a = body + "Do not overlook natural formations that provide shelter.\nDEBRIS HUT 5-42. To make a debris hut, you should—"
+    a, b = rl.start_at_heading(late_a, "• Secure the ridgepole using the tripod method. " + body, "DEBRIS HUT")
+    assert b.startswith("DEBRIS HUT 5-42. To make a debris hut, you should—\n• Secure the ridgepole") and a.endswith("provide shelter.")
+    for x_, y_ in ((late_a, "• Secure the ridgepole. " + body), ("Figure. " + body, early)):
+        pass
+    assert rl.start_at_heading(body, "MODERN METHODS 7-20. Already starts there. " + body, "MODERN METHODS") is None
+    assert rl.start_at_heading(body, body, "MODERN METHODS") is None                              # the heading is in neither
+    assert rl.start_at_heading(body, "x " * 400 + "\nMODERN METHODS 7-20. " + body, "MODERN METHODS") is None      # too far from the cut
+    assert rl.start_at_heading(body, "Some text about using modern methods of ignition here.\n" + body, "modern methods") is None  # inside a sentence
+
+
+def test_a_heading_cut_is_refused_when_it_would_part_a_lead_in_from_its_list(tmp_path):
+    """A page header printed between "…as follows:" and the list is a "heading" too (found on index 13's first plan)."""
+    db = sqlite3.connect(tmp_path / "s.db")
+    db.executescript("""create table chunks(id integer primary key, cite text, doc_id text, idx integer, text text, headings text default '[]', kind text default 'manual');
+        create table docs(doc_id text, trust text); create table doc_domains(doc_id text, domain text);
+        insert into docs values('d','reviewed'); insert into doc_domains values('d','R-trades');""")
+    body = "Wall panels are made by nailing the sheathing to the studs and can be built in place or prefabricated elsewhere. " * 3
+    rows = [(1, "d#0", "d", 0, "Forms are built from several parts. " * 8, '["FORMS"]'),
+            (2, "d#1", "d", 1, "These parts are described as follows:\nWALL FORMS\n" + body, '["WALL FORMS"]'),
+            (3, "d#2", "d", 2, "The last braces are set. The job is then checked.\nFOOTING FORMS\n" + body, '["FOOTING FORMS"]')]
+    db.executemany("insert into chunks(id, cite, doc_id, idx, text, headings) values(?,?,?,?,?,?)", rows)
+    changes, n = rl.plan(db)
+    assert 1 not in changes and n["started_at_heading"] == 1                                # the lead-in stays with what it introduces
+    assert changes[3][2].startswith("FOOTING FORMS") and changes[2][2].endswith("The job is then checked.")

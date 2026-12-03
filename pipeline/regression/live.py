@@ -22,6 +22,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "box" / "library"))
 import router as rt  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from opening import opening  # noqa: E402
 
 LEAD = 160          # stress: the first passage's heading plus this many characters must match
 
@@ -104,11 +106,14 @@ def main() -> None:
         first = (d.get("passages") or [None])[0]
         good = d.get("status") == want and (want != "answered" or (
             first is not None and first["layer"] == "manual"
-            and re.search(it["must"], f"{first['header'].split(' › ', 1)[-1]} {first['text'][:LEAD]}", re.I) is not None))
+            and re.search(it["must"], f"{first['header'].split(' › ', 1)[-1]} {opening(first['text'])}", re.I) is not None))
         key = (first or {}).get("key") or ""          # what the reader sees first: the key lines, when the lead has them
         seen = good or (d.get("status") == want == "answered" and first is not None and first["layer"] == "manual" and bool(key)
                         and re.search(it["must"], f"{first['header'].split(' › ', 1)[-1]} {key[:LEAD]}", re.I) is not None)
-        out["stress"].append({"q": it["q"], "ok": good, "seen": seen, "keyed": bool(key), "lead": (first or {}).get("header", "")[-70:], "sec": round(s, 2),
+        strict = d.get("status") == want and (want != "answered" or (
+            first is not None and first["layer"] == "manual"
+            and re.search(it["must"], f"{first['header'].split(' › ', 1)[-1]} {first['text'][:LEAD]}", re.I) is not None))
+        out["stress"].append({"q": it["q"], "ok": good, "strict": strict, "seen": seen, "keyed": bool(key), "lead": (first or {}).get("header", "")[-70:], "sec": round(s, 2),
                               "understood": d.get("understood", ""), "picked": any("AI picked" in n for n in d.get("notices", []))})
         if it.get("people"):          # something from people with experience is expected beside the manuals
             found = [p for p in d.get("passages") or [] if p.get("community")]
@@ -123,7 +128,7 @@ def main() -> None:
     print(f"routing   {n(rows, 'route_ok')}   source@1 {n(src, 'source1')}   source@5 {n(src, 'source5')}   "
           f"safety {n(rows, 'safety_ok')}   no-answer {n(out['no_answer'], 'ok')}   refuse {n(out['refuse'], 'ok')}   "
           f"not-refused {n(out['do_not_refuse'], 'ok')}")
-    print(f"stress    {n(out['stress'], 'ok')}   read first (key lines, else the opening) {n(out['stress'], 'seen')}, "
+    print(f"stress    {n(out['stress'], 'ok')} (as measured before index 12: {n(out['stress'], 'strict')})   read first (key lines, else the opening) {n(out['stress'], 'seen')}, "
           f"key lines on {sum(1 for x in out['stress'] if x['keyed'])} leads   AI-picked leads: {sum(1 for x in out['stress'] if x['picked'])}"
           + (f"   experience shown {n(out['people'], 'ok')}" if out.get("people") else ""))
     print(f"time      median {secs[len(secs) // 2]:.1f} s   90th {secs[int(len(secs) * .9)]:.1f} s   slowest {secs[-1]:.1f} s   (until the answer shows)")

@@ -94,6 +94,40 @@ def rebullet(text: str) -> str:
     return "".join(out) + text[pos:]
 
 
+HEAD_MOVE_MAX = 600      # a heading at most this far from the cut is the same slip of the cutter; further is another matter
+HEAD_KEEP_MIN = 200      # both passages must still stand on their own
+
+
+def start_at_heading(a_text: str, b_text: str, b_heading: str) -> tuple[str, str] | None:
+    """Two neighbouring passages re-cut so the second starts at its own section heading, or None.
+
+    The cutter starts a new passage at a heading that stands on its own line. A heading run into its paragraph
+    ("DEBRIS HUT 5-42. For ease of construction…") was only recognised later, when the section names were repaired,
+    so the passage that carries that name can start a few sentences early (with the end of the section before) or a
+    few sentences late (its heading and first lines left at the end of the passage before). Either way the words
+    between the cut and the heading move across; none are added, dropped or reordered.
+    """
+    h = b_heading.strip()
+    if len(h) < 6 or len(re.findall(r"[A-Za-z]{2,}", h)) < 2:
+        return None
+
+    def at(text: str, start: int) -> int:
+        i = text.find(h, start)
+        while i > 0 and text[i - 1] not in "\n" and not re.search(r"[.!?:;)”\"]\s$", text[max(0, i - 2):i]):
+            i = text.find(h, i + 1)
+        return i
+
+    if at(b_text, 0) == 0 or b_text.lstrip().startswith(h):
+        return None
+    q = at(b_text, 1)
+    if 0 < q <= HEAD_MOVE_MAX and len(b_text) - q >= HEAD_KEEP_MIN and b_text[:q].strip():       # starts early: give the lines before it back
+        return a_text.rstrip() + "\n" + b_text[:q].strip(), b_text[q:]
+    p_ = at(a_text, 1)
+    if p_ > 0 and len(a_text) - p_ <= HEAD_MOVE_MAX and p_ >= HEAD_KEEP_MIN and q < 0:            # starts late: bring its heading forward
+        return a_text[:p_].rstrip(), a_text[p_:].strip() + "\n" + b_text.lstrip()
+    return None
+
+
 def plan(db: sqlite3.Connection, only_practical: bool = False) -> tuple[dict, dict]:
     """{chunk id: (cite, old text, new text)} and counts."""
     dom: dict = {}
@@ -128,6 +162,35 @@ def plan(db: sqlite3.Connection, only_practical: bool = False) -> tuple[dict, di
         if new != base:
             changes[cid] = (cite, text, new)
             n["rebulleted"] += 1
+    # Third: a passage starts at its own section heading (manuals only; the section names are in chunks.headings).
+    n["started_at_heading"] = 0
+    prev = None                     # (doc, idx, id, cite, last heading)
+    current = {cid: v[2] for cid, v in changes.items()}
+    original = {}
+    for cid, cite, doc, idx, heads, text in db.execute(
+            "select id, cite, doc_id, idx, headings, text from chunks where kind in ('manual', 'zim-pdf') order by doc_id, idx"):
+        try:
+            names = json.loads(heads or "[]")
+        except ValueError:
+            names = []
+        head = names[-1] if names else ""
+        original[cid] = text
+        skip = trust.get(doc) == "community" or (only_practical and dom.get(doc, set()) & LITERATURE)
+        if not skip and prev is not None and prev[0] == doc and prev[1] == idx - 1 and head and head != prev[4]:
+            a_now, b_now = current.get(prev[2], original[prev[2]]), current.get(cid, text)
+            cut = start_at_heading(a_now, b_now, head)
+            # Never at the price of a new fault: a page header printed between "…as follows:" and its list is a
+            # "heading" too, and cutting there would leave the lead-in line in one passage and the list in the next.
+            if cut and carry.lead_in(cut[0]) and not carry.lead_in(a_now):
+                cut = None
+            if cut:
+                current[prev[2]], current[cid] = cut
+                changes[prev[2]] = (prev[3], original[prev[2]], cut[0])
+                changes[cid] = (cite, text, cut[1])
+                n["started_at_heading"] += 1
+        prev = (doc, idx, cid, cite, head)
+        original = {k: v for k, v in original.items() if k in (cid,)} | {cid: text}       # keep only what the next pair needs
+    changes = {cid: v for cid, v in changes.items() if v[1] != v[2]}
     n["passages_changed"] = len(changes)
     return changes, n
 
