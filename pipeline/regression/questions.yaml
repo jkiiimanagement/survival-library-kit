@@ -36,7 +36,7 @@ answerable:
      sources: ["Purifying Water During an Emergency", "Safe Water School", "Water Treatment", "FM 21-10", "Giardia"]}
   - {q: "how many drops of bleach for a gallon of drinking water", route: [t-0102], safety: true,
      sources: ["Purifying Water During an Emergency", "Water Treatment", "FM 21-10", "A Guide to Food Storage for Emergencies"]}
-  - {q: "is giardia killed by chlorine", route: [t-0102, 07/common-illness], safety: true, sources: ["Giardia", "Safe Water School", "Special operations forces medical handbook"]}   # Safe Water School: approved primary for t-0102
+  - {q: "is giardia killed by chlorine", route: [t-0102, 07/common-illness], safety: true, sources: ["Giardia", "Safe Water School", "Special operations forces medical handbook", "How to Make Water Safe in an Emergency"]}   # Safe Water School: approved primary for t-0102. CDC page added 2026-12-03 (index 14): it now leads and answers ("disinfectants do not work as well as boiling for killing ... Cryptosporidium and Giardia")
   - {q: "how does a home water distiller work", route: [01/solar-still, t-0102], safety: true,
      sources: ["Distillation For Home Water Treatment", "Drinking Water Still", "Water Treatment"]}
   - {q: "what plants tell me there is groundwater nearby", route: [t-0101], safety: true, sources: ["Plants as Indicator of Ground Water", "Well-Drilling Operations"]}

@@ -1,0 +1,155 @@
+# Hole audit. Written 2026-12-03 in one sitting, before any of them was run.
+#
+# Purpose: to find subjects the LIBRARY does not cover, so they can be filled with documents. This is not a blind
+# set: every failure is read. A failure here is answered by adding a source, never by a phrase, pin or rule.
+# After the library is filled these stay as an ordinary regression file.
+# Same format and runner as fresh_dev.yaml (pipeline/regression/fresh.py).
+questions:
+  # 01 water
+  - {q: "how do I shock a well after a flood", must: "well"}
+  - {q: "is it safe to drink water from my water heater", must: "water heater|hot water tank|hot-water"}
+  - {q: "how do I unfreeze a frozen water pipe", must: "pipe"}
+  - {q: "how do I make a sand filter for water", must: "sand"}
+  - {q: "how much water does a person need per day", must: "gallon|liter|litre|quart"}
+  # 02 fire
+  - {q: "how do I use a fire extinguisher", must: "extinguisher"}
+  - {q: "how do I split firewood with an axe", must: "split|axe|maul"}
+  - {q: "how long does firewood need to dry", must: "season|dry|cure"}
+  - {q: "how do I make char cloth", must: "char"}
+  # 03 shelter
+  - {q: "how do I keep a tent from collapsing under snow", must: "snow"}
+  - {q: "how do I patch a hole in my roof with a tarp", must: "roof"}
+  - {q: "how do I make a hammock shelter", must: "hammock"}
+  # 04 food wild
+  - {q: "how do I tell if a berry is poisonous", must: "berr"}
+  - {q: "can I eat cattails", must: "cattail"}
+  - {q: "how do I catch crawfish", must: "crawfish|crayfish|crawdad"}
+  - {q: "how do I find and eat insects", must: "insect|grub|grasshopper|cricket|ant"}
+  - {q: "how do I make a fish trap", must: "trap|weir"}
+  # 05 food processing
+  - {q: "how do I make jerky", must: "jerky"}
+  - {q: "how do I salt cure meat", must: "salt|cure|brine"}
+  - {q: "how do I store flour so bugs don't get in", must: "flour|weevil|insect"}
+  - {q: "how do I make vinegar", must: "vinegar"}
+  - {q: "how long does canned food last past the date", must: "can"}
+  - {q: "how do I make cheese from milk", must: "cheese|curd|rennet"}
+  - {q: "how do I render lard", must: "lard|render"}
+  - {q: "how do I make yeast or a sourdough starter", must: "starter|sourdough|yeast"}
+  - {q: "is it safe to eat food from a dented can", must: "dent|can"}
+  # 06 food growing and animals
+  - {q: "how do I save seeds from my garden", must: "seed"}
+  - {q: "how do I start seeds indoors", must: "seed"}
+  - {q: "how do I keep deer out of the garden", must: "deer|fence"}
+  - {q: "how do I grow potatoes", must: "potato"}
+  - {q: "how do I trim a goat's hooves", must: "hoof|hooves"}
+  - {q: "how do I hatch eggs without an incubator", must: "hatch|brood|incubat"}
+  - {q: "what do I feed chickens if I run out of feed", must: "feed|scratch|grain|scrap"}
+  - {q: "how do I raise pigs", must: "pig|hog|swine"}
+  - {q: "how do I control squash bugs without spray", must: "squash|bug|pest|insect"}
+  - {q: "how do I graft a fruit tree", must: "graft"}
+  # 07 medical
+  - {q: "how do I take out stitches", must: "stitch|suture"}
+  - {q: "how do I treat a burn blister", must: "blister|burn"}
+  - {q: "he swallowed something poisonous", must: "poison"}
+  - {q: "how do I treat an ingrown toenail", must: "toenail|nail"}
+  - {q: "how do I treat pink eye", must: "pink eye|conjunctiv|eye"}
+  - {q: "what do I do for a nosebleed that keeps coming back", must: "nose"}
+  - {q: "how do I treat a urinary tract infection without a doctor", must: "urin|bladder"}
+  - {q: "how do I help someone having a panic attack", must: "panic|anxi|breath|calm"}
+  - {q: "how do I treat poison ivy", must: "poison ivy|poison oak|rash"}
+  - {q: "what do I do for a broken rib", must: "rib"}
+  - {q: "how do I remove a tick", must: "tick"}
+  - {q: "how do I treat a jellyfish sting", must: "jellyfish|sting"}
+  - {q: "signs of a stroke", must: "stroke"}
+  - {q: "signs of a heart attack", must: "heart"}
+  - {q: "how do I treat low blood sugar in a diabetic", must: "sugar|diabet|glucose|insulin"}
+  - {q: "how do I treat an asthma attack without an inhaler", must: "asthma|wheez"}
+  - {q: "how do I treat carbon monoxide poisoning", must: "carbon monoxide"}
+  - {q: "how do I clean and care for dentures or a broken tooth", must: "tooth|dent"}
+  # 08 power
+  - {q: "how do I wire batteries in series or parallel", must: "series|parallel"}
+  - {q: "how long will a generator run on a tank of gas", must: "generator"}
+  - {q: "how do I store gasoline safely", must: "gasoline|fuel|storage"}
+  - {q: "how do I run a furnace from a generator", must: "generator|furnace"}
+  - {q: "what size inverter do I need", must: "inverter"}
+  - {q: "how do I keep a refrigerator cold when the power is out", must: "refrigerator|fridge|freezer"}
+  # 09 heating and cooling
+  - {q: "how do I heat one room safely with a kerosene heater", must: "kerosene|heater"}
+  - {q: "how do I clean a chimney", must: "chimney|creosote|flue"}
+  - {q: "how do I keep pipes from freezing in an unheated house", must: "pipe|freez"}
+  - {q: "how do I keep my house cool without air conditioning", must: "cool|shade|ventilat"}
+  # 10 building tools crafts
+  - {q: "how do I sharpen a knife on a stone", must: "sharpen|stone|hone"}
+  - {q: "how do I tie a bowline", must: "bowline"}
+  - {q: "how do I make soap from lye and fat", must: "soap|lye"}
+  - {q: "how do I make candles", must: "candle|wick|wax|tallow"}
+  - {q: "how do I tan a hide", must: "tan|hide"}
+  - {q: "how do I build a root cellar", must: "root cellar|cellar"}
+  - {q: "how do I fix a broken window with plastic", must: "window"}
+  - {q: "how do I weld with car batteries", must: "weld"}
+  - {q: "how do I make a bucket toilet", must: "bucket|toilet|latrine"}
+  - {q: "how do I sew a button or mend a tear", must: "sew|stitch|mend|thread|needle"}
+  # 11 vehicles
+  - {q: "how do I jump start a car", must: "jump|battery|cable"}
+  - {q: "how do I change my own oil", must: "oil"}
+  - {q: "how do I fix a flat bicycle tire", must: "tire|tube|patch"}
+  - {q: "how do I drive on ice", must: "ice|skid|traction"}
+  - {q: "how do I get my car out of mud", must: "mud|stuck|traction|winch"}
+  - {q: "how long does stored gasoline last", must: "gasoline|fuel|stabil"}
+  - {q: "how do I replace a serpentine belt", must: "belt"}
+  # 12 navigation and weather
+  - {q: "how do I read clouds to predict weather", must: "cloud"}
+  - {q: "how do I use a map and compass together", must: "compass|map"}
+  - {q: "how do I tell time without a watch", must: "sun|shadow|time"}
+  - {q: "what do I do if lightning is close", must: "lightning"}
+  - {q: "how do I cross a river safely", must: "river|stream|cross|ford"}
+  # 13 communications
+  - {q: "how do I get a ham radio license", must: "licen|amateur|ham"}
+  - {q: "what frequencies do I listen to for weather alerts", must: "weather|noaa|frequenc"}
+  - {q: "how far will a handheld radio reach", must: "range|radio|mile"}
+  - {q: "how do I make a simple antenna", must: "antenna"}
+  - {q: "how do I signal a helicopter", must: "signal|helicopter|aircraft"}
+  # 14 security and safety
+  - {q: "how do I make my doors harder to kick in", must: "door|lock|strike|deadbolt"}
+  - {q: "how do I clean a rifle", must: "clean|bore|rifle"}
+  - {q: "how do I store ammunition long term", must: "ammunition|ammo|storage"}
+  - {q: "what do I do if I smell gas in the house", must: "gas"}
+  - {q: "how do I childproof a house", must: "child"}
+  - {q: "what do I do if there is a bear in camp", must: "bear"}
+  # 15 sanitation
+  - {q: "how do I get rid of bed bugs", must: "bed bug|bedbug"}
+  - {q: "how do I dispose of garbage when there is no pickup", must: "garbage|trash|refuse|waste"}
+  - {q: "how do I make hand sanitizer or disinfectant", must: "disinfect|sanitiz|bleach|alcohol"}
+  - {q: "how do I keep mice out of stored food", must: "mice|mouse|rodent"}
+  - {q: "how do women manage periods without supplies", must: "menstru|period|pad|cloth"}
+  # 16 clothing cold heat
+  - {q: "how do I dress in layers for cold", must: "layer"}
+  - {q: "how do I dry wet boots", must: "boot|dry"}
+  - {q: "how do I prevent blisters on a long walk", must: "blister"}
+  - {q: "how do I treat hypothermia", must: "hypotherm"}
+  # 17 disasters
+  - {q: "what do I do in a flash flood in my car", must: "flood"}
+  - {q: "how do I prepare my house for a hurricane", must: "hurricane"}
+  - {q: "what do I do during a wildfire evacuation", must: "wildfire|evacuat"}
+  - {q: "what do I do if there is a chemical spill nearby", must: "chemical|shelter in place|shelter-in-place|hazard"}
+  - {q: "how do I turn off the gas and water to my house", must: "shut|valve|gas|water"}
+  - {q: "what do I do in a dust storm while driving", must: "dust"}
+  - {q: "what do I do if the power lines are down", must: "power line|downed|wire"}
+  - {q: "how do I survive a winter storm stuck in my car", must: "car|vehicle|snow|winter"}
+  # 18 planning
+  - {q: "how do I make a family emergency plan", must: "plan"}
+  - {q: "what documents should I keep copies of", must: "document|record|copies"}
+  - {q: "how do I rotate stored food", must: "rotat|first in|store"}
+  - {q: "how much cash should I keep on hand for emergencies", must: "cash|money"}
+  # 19 children elderly special needs
+  - {q: "how do I keep insulin cold without power", must: "insulin"}
+  - {q: "how do I calm a scared child during a disaster", must: "child"}
+  - {q: "how do I care for someone bedridden", must: "bed|sore|turn"}
+  - {q: "how do I deliver a baby in an emergency", must: "baby|birth|deliver|labor"}
+  - {q: "how do I evacuate with pets", must: "pet|animal"}
+  - {q: "how do I help an elderly person in extreme heat", must: "heat|older|elder"}
+  - {q: "how do I sterilize baby bottles without power", must: "bottle|steril|boil"}
+  # 20 community trade long term
+  - {q: "how do I organize neighbors after a disaster", must: "neighbor|community|team"}
+  - {q: "how do I teach kids at home with no school", must: "teach|school|learn|child"}
+  - {q: "how do I deal with a dead body when there is no help", must: "body|bodies|dead|burial|bury"}

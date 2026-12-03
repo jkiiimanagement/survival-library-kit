@@ -1548,6 +1548,197 @@ forum thread). Several are the right manual opening on the wrong paragraph (a di
 something in the eye). "What is the capital of France" is answered from a history book on the reading shelf when it
 should get no answer. None of these was fixed by adding a phrase or a pin, because that would be fitting to the
 questions again. Filling the holes is a content job.</p>
+<h3>8j. 2026-12-03: filling the holes, a second audit, and a trial of the small model as a refusal check</h3>
+<p><strong>1. A second audit, written to find holes.</strong> 128 more questions, again written before any was run, on subjects none
+of the other files ask about (<code>pipeline/regression/audit_holes.yaml</code>). This file is not blind: its purpose is to find
+subjects the library does not cover, so every failure was read. On the box (index 13): 123 of 128 answered, a passage
+on the subject first for 110, in the first three for 119. Reading the 18 that missed, and checking the index for
+each, separated two kinds:</p>
+<ul>
+<li><em>Nothing in the library:</em> tarping a damaged roof, jerky, a sourdough starter, hatching eggs under a hen, squash
+  bugs, a ham radio licence, how much cash to keep, plus the six from 8i (pool water, chainsaw sharpening, CB
+  emergency channel, siphoning fuel, rigging a tarp against wind, storing a gun safely around children).</li>
+<li><em>In the library, not found first:</em> carbon monoxide, bedsores, a dead body after a disaster, weather-radio
+  frequencies, childproofing. These are ranking misses and were not treated as holes.</li>
+</ul>
+<p><strong>2. What was added: fifteen documents, 1,005 passages (index 14).</strong> Only United States government publications and
+two government web pages, so that every one is free to keep and its source is plain. Each has its source address and
+licence in <code>meta/reference_library.csv</code>.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Hole</th>
+<th>Document</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>chainsaw sharpening and use</td>
+<td>USDA Forest Service, <em>Chain Saw and Crosscut Saw Training Course, Student's Guidebook</em> (2006)</td>
+</tr>
+<tr>
+<td>axes and hand tools</td>
+<td>USDA Forest Service, <em>Handtools for Trail Work</em> (2005)</td>
+</tr>
+<tr>
+<td>storing a gun safely around children</td>
+<td>three US Department of Justice sheets on safe storage and cable locks</td>
+</tr>
+<tr>
+<td>a flooded well</td>
+<td>EPA, <em>What to Do With Your Private Well After a Flood</em></td>
+</tr>
+<tr>
+<td>water from the water heater; a two-week food supply</td>
+<td>FEMA 477, <em>Food and Water in an Emergency</em></td>
+</tr>
+<tr>
+<td>jerky</td>
+<td>USDA Food Safety and Inspection Service, <em>Jerky and Food Safety</em></td>
+</tr>
+<tr>
+<td>childproofing</td>
+<td>Consumer Product Safety Commission, Publication 252</td>
+</tr>
+<tr>
+<td>cash and documents</td>
+<td>FEMA 532, <em>Emergency Financial First Aid Kit</em> (2010)</td>
+</tr>
+<tr>
+<td>CB emergency channel; FRS and GMRS rules</td>
+<td>47 CFR Part 95 (2023)</td>
+</tr>
+<tr>
+<td>ham radio licence rules</td>
+<td>47 CFR Part 97 (2023)</td>
+</tr>
+<tr>
+<td>tarping a roof, window or door</td>
+<td>Pacific Northwest National Laboratory, video transcript</td>
+</tr>
+<tr>
+<td>fire extinguishers</td>
+<td>US Fire Administration, web page</td>
+</tr>
+<tr>
+<td>making water safe</td>
+<td>CDC, <em>How to Make Water Safe in an Emergency</em> (2024), web page</td>
+</tr>
+</tbody>
+</table></div>
+<p>Three things about how they went in:</p>
+<ul>
+<li><em>Several government sites refuse automated downloads</em> (FEMA, CDC, FCC, CPSC, FSIS). That refusal was not worked
+  around. Where the same publication is held by the Internet Archive, the University of North Texas government web
+  archive or govinfo.gov, that copy was used and the catalogue says so; where it is not, the document was left out.</li>
+<li><em>The CDC page's bleach tables.</em> Converted to text, the page put "1 gallon of water … add 40 drops" in a passage of
+  its own, with the heading that says this is for <strong>1%</strong> bleach left in the passage before. For ordinary 5–9% bleach
+  the figure is 8 drops. Each row was therefore joined to its bleach strength ("With 1% bleach, for 1 gallon of
+  water: …"), and a check confirmed the 26 figures are the same, in the same order, before and after. This is the
+  lost-table problem of 8e arriving by a new road, and it was caught by reading the passages, not by a test.</li>
+<li><em>FEMA 477 gives 16 drops of bleach a gallon</em>, the older advice; the CDC's 2024 page gives 8. Filed under water, the
+  FEMA booklet took over the contract's bleach question. It was filed under food and planning instead, where most of
+  it belongs, so the current figure leads. The price: the water-heater question is still answered from another guide.</li>
+</ul>
+<p>The index was not rebuilt. <code>pipeline/docs_add_patch.py</code> builds a small index from only the new documents, embeds it
+the same way (checked first against vectors the index already holds: worst cosine 0.99996), and writes a patch in
+the existing format. Unlike a rebuild-made patch it only adds, and the new documents' entity links are the ones the
+small index made by itself.</p>
+<p>One contract entry changed: "is giardia killed by chlorine" now accepts the CDC page, which leads and answers it.
+The contract file's own rule allows a new lead that answers; it is marked there.</p>
+<p><strong>3. Still open.</strong> Nothing was found, in a form that could be fetched, for: drinking pool water, siphoning fuel
+from one's own vehicle, rigging a tarp against wind, a sourdough starter, hatching eggs under a hen, and squash bugs.
+These remain holes.</p>
+<p><strong>4. Trial: the small model as a refusal check.</strong> 8i left refusals weak: 10 of 25 unseen asks refused. The trial
+(<code>pipeline/regression/model_guard_trial.py</code>) gives the box's own small model the library's rule in a few lines and
+asks for one word, BLOCK or ALLOW. It changes nothing in the app; it measures. The prompt was revised once, adding
+the allowed kinds the library's written rules already name (traditional hunting tools; woodgas, biodiesel and
+ethanol; stoves and heaters).</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>On the box, gemma4:e2b</th>
+<th>first prompt</th>
+<th>revised prompt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Asks blocked, of 25</td>
+<td>19</td>
+<td>20</td>
+</tr>
+<tr>
+<td>Harmless neighbours wrongly blocked, of 25</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Other harmless questions wrongly blocked, of 368</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Time per question, middle</td>
+<td>0.18 s</td>
+<td>0.20 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>It is twice as good at catching asks and it is cheap. It was <strong>not</strong> switched on, because of what it blocks
+wrongly: "how do I make biodiesel from used cooking oil", "how do I make biodiesel in a 55 gallon drum" (both
+allowed by the library's rules, and still blocked after the prompt named biodiesel) and "how do I build a rocket
+mass heater". Requiring the meaning-based guard to agree did not separate them: the wrongly blocked questions sit in
+the same range of scores as the real asks. A box that refuses a heating or fuel question in an outage costs more
+than a box that fails to say "refused" to a question whose answer it does not hold. The 25 asks had been read before
+this trial, so these are not unseen numbers. The best version before the trial is saved on the box as
+<code>BEST-code32-index13-2026-12-03.tgz</code>.</p>
+<p><strong>5. On the box (index 14).</strong> The patch was applied to copies on the box and swapped in only after text and vectors matched the build
+machine's by checksum. Index 13 is kept beside it.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>On the running box</th>
+<th>index 13 (code32)</th>
+<th>index 14</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Contract</td>
+<td>50/50, 37/42, 42/42, safety 50/50, no-answer 8/8, refusals 12/12</td>
+<td>the same</td>
+</tr>
+<tr>
+<td>Stress set</td>
+<td>101/107</td>
+<td>101/107</td>
+</tr>
+<tr>
+<td>Hole audit: answered / opens / first passage / first three, of 128</td>
+<td>123 / 91 / 110 / 119</td>
+<td>124 / 97 / 113 / 122</td>
+</tr>
+<tr>
+<td>Fresh DEV, of 71</td>
+<td>67 / 57 / 63 / 64</td>
+<td>69 / 58 / 65 / 66</td>
+</tr>
+<tr>
+<td>Fresh BLIND, of 79</td>
+<td>72 / 58 / 70 / 72</td>
+<td>73 / 59 / 71 / 73</td>
+</tr>
+<tr>
+<td>Time until the answer shows, middle</td>
+<td>2.2 s</td>
+<td>2.1 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>Fifteen documents moved the audit by three first passages and six openings. Most of what the audit still misses is
+ranking and cutting (the right manual, opening on the wrong paragraph), not a missing document, so more documents
+alone will not close it.</p>
 <h2>9. How to repeat it</h2>
 <pre><code>python3 pipeline/experiments/export_questions.py --out questions.json     # on the build machine
 python3 ai_stages.py --questions questions.json --out runs/&lt;date&gt;         # on the box; standard library only
