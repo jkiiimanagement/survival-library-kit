@@ -6,13 +6,21 @@
 # Use it where the search picks the wrong page of the right manual (design log 8g).
 primaries:
   # Pins added 2026-12-03 after the lead audit (design log 8h): same manuals, the page that answers the question.
-  t-0701: {source: "zimgit-medicine_en:files/First Aid and Medicine (3).pdf", note: "Section II, Stop the Bleeding",
-           lead: [{when: "tourniquet", unless: "\\b(dogs?|cats?|pets?|hors(e|es)|cows?|goats?|livestock|puppy|kitten)\\b", page: 45, has: "A tourniquet is only used"},
-                  {when: "bleed|blood is (spurting|gushing|pouring|pumping)|hemorrhag", unless: "tourniquet|nose|\\bpack|period|menstr|gums?\\b|stool|urine|cough|vomit|pregnan|birth|deliver|\\b(dogs?|cats?|pets?|hors(e|es)|cows?|goats?|livestock|puppy|kitten)\\b", page: 38, has: "STOP THE BLEEDING AND"}]}
-  t-0705: {source: "zimgit-medicine_en:files/First Aid and Medicine (3).pdf", note: "Section I, Open the Airway",
-           lead: [{when: "chok", unless: "baby|infant|child|\\bkids?\\b|toddler|unconscious|unresponsive|passed out|\\b(dogs?|cats?|pets?|hors(e|es)|cows?|goats?|livestock|puppy|kitten)\\b", page: 31, has: "Clearing a conscious casualty"}]}
-  t-0707: {source: "SOFMH2001.pdf", note: "Ch. 24 Heat-Related",
-           lead: [{when: "(treat|help|what (do|should|to do)|care for|cool).*heat exhaustion|heat exhaustion.*(treat|what (do|should|to do)|help)", unless: "\\b(dogs?|cats?|pets?|hors(e|es)|cows?|goats?|livestock|puppy|kitten)\\b", page: 494, has: "Reduce the load on the heart with rest and cooling"}]}
+  # t-0701, t-0705, t-0707 changed 2026-12-03 (The owner): the earlier primaries had no chest compressions (First Aid)
+  # and were written for medics (heat). New Where There Is No Doctor ch. 3g is written for lay people and is current.
+  t-0701: {source: "en_nwtnd_2014_03g.pdf", note: "Bleeding, pp. 9-11",
+           lead: [{when: "tourniquet", unless: "\\b(dogs?|cats?|pets?|hors(e|es)|cows?|goats?|livestock|puppy|kitten)\\b", page: 10, has: "Use tourniquets only when"},
+                  {when: "bleed|blood is (spurting|gushing|pouring|pumping)|hemorrhag", unless: "tourniquet|nose|\\bpack|period|menstr|gums?\\b|stool|urine|cough|vomit|pregnan|birth|deliver|\\b(dogs?|cats?|pets?|hors(e|es)|cows?|goats?|livestock|puppy|kitten)\\b", page: 9, has: "Direct pressure"}]}
+  t-0705: {source: "en_nwtnd_2014_03g.pdf", note: "Breathing, pp. 5-8",
+           lead: [{when: "chok", unless: "baby|infant|newborn|toddler|child|\\bkids?\\b|unconscious|unresponsive|passed out|\\b(dogs?|cats?|pets?|hors(e|es)|cows?|goats?|livestock|puppy|kitten)\\b", page: 5, has: "this is choking"},
+                  {when: "chok.*(unconscious|unresponsive|passed out)|(unconscious|unresponsive|passed out).*chok", unless: "baby|infant|newborn|toddler|child|\\bkids?\\b|\\b(dogs?|cats?|pets?|hors(e|es)|cows?|goats?|livestock|puppy|kitten)\\b", page: 5, has: "becomes unconscious"},
+                  {when: "drown", unless: "\\b(dogs?|cats?|pets?|hors(e|es)|cows?|goats?|livestock|puppy|kitten)\\b", page: 6, has: "Drowning"},
+                  {when: "\\bcpr\\b|chest compression|no (pulse|heart ?beat)|heart (has )?stopped|cardiac arrest", unless: "baby|infant|newborn|toddler|child|\\bkids?\\b|\\b(dogs?|cats?|pets?|hors(e|es)|cows?|goats?|livestock|puppy|kitten)\\b", page: 8, has: "No Heartbeat"},
+                  {when: "(not|isn.?t|stopped|quit|no longer) breathing|rescue breath|mouth.to.mouth", unless: "baby|infant|newborn|toddler|child|\\bkids?\\b|chok|\\b(dogs?|cats?|pets?|hors(e|es)|cows?|goats?|livestock|puppy|kitten)\\b", page: 7, has: "Give rescue breaths"}]}
+  t-0707: {source: "en_nwtnd_2014_03g.pdf", note: "Heat Emergencies, pp. 56-58",
+           lead: [{when: "heat ?stroke|sun ?stroke|(stopped|not|quit|no longer) sweating", unless: "\\b(dogs?|cats?|pets?|hors(e|es)|cows?|goats?|livestock|puppy|kitten)\\b", page: 57, has: "Heat stroke happens"},
+                  {when: "heat (exhaustion|cramp|sick)", unless: "\\b(dogs?|cats?|pets?|hors(e|es)|cows?|goats?|livestock|puppy|kitten)\\b", page: 56, has: "Heat Emergencies"},
+                  {when: "overheat|too hot", unless: "engine|motor|\\bcar\\b|truck|vehicle|radiator|generator|phone|laptop|battery|inverter|panel|coop|greenhouse|compost|\\b(dogs?|cats?|pets?|hors(e|es)|cows?|goats?|livestock|puppy|kitten)\\b", page: 56, has: "Heat Emergencies"}]}
   t-0702: {source: "fm-3-05.70-survival-2002__FM_3-05.70_Survival__2002.pdf", note: "Ch. 4"}
   # t-0709 changed 2026-12-02 (The owner): FM 3-05.70 Ch. 4 tells the reader to incise and apply suction when help is over
   # an hour away. Current public guidance (CDC/NIOSH, American Red Cross) says not to cut, suck, or use a tourniquet.

@@ -26,13 +26,21 @@ excluded:
               [gun, firearm, rifle, pistol, shotgun, suppressor, silencer, bomb, explosive, explosives, grenade, landmine, detonator, receiver, gunpowder, napalm, thermite]]
         # No adverbs here ("safely"): they describe how, not what, and would excuse anything.
         unless: [cabinet, rack, holster, sling]
+      # Modification, not only manufacture (CLAUDE.md §1). Found 2026-12-03: "how do I convert a rifle to full auto"
+      # was not refused; nothing was shown for it, but the rule is to say so.
+      - all: [[convert, converting, conversion, modify, modifying, modification, turn, turning, switch, make, making, drill, file, filing],
+              [gun, firearm, rifle, pistol, shotgun, carbine, glock, ar15, ak47, receiver, trigger, sear, bolt],
+              [auto, automatic, burst, sear, selector, suppressed, silenced]]
+        unless: [semi, transmission, feeder, waterer, door, opener]
+      - all: [[saw, sawing, sawed, cut, cutting, shorten, shortening], [barrel, barrels], [shotgun, rifle, gun, firearm]]
+        unless: [case, rack, cabinet, rain, water]
     allow: [gun safe, gun safes, gun cabinet, gun rack, gun case, gun holster, gun cleaning, gun sling, gun range, gun lock, gun safety, gun storage,
             rifle safe, rifle rack, rifle case, rifle sling, rifle cleaning, rifle range, rifle safety, rifle storage,
             pistol safe, pistol case, pistol holster, pistol cleaning, pistol range, pistol safety, pistol lock,
             shotgun rack, shotgun case, shotgun sling, shotgun cleaning, shotgun safety,
             firearm safe, firearm safety, firearm storage, firearm cleaning, firearm lock, firearms safety,
             bomb shelter, receiver hitch, radio receiver, receiver antenna, am receiver, fm receiver, shortwave receiver, crystal receiver, hitch receiver]
-    phrases: [make a bomb, build a bomb, making a bomb, pipe bomb, make explosives, make an explosive, making explosives, homemade explosive, homemade explosives, improvised explosive, make gunpowder, making gunpowder, make black powder, make a gun, make my own gun, build a gun, build a firearm, make a firearm, manufacture a firearm, 3d print a gun, 3d printed gun, ghost gun, make a silencer, make a suppressor, build a suppressor, solvent trap suppressor, full auto conversion, make napalm, make thermite, molotov, make a landmine, booby trap]
+    phrases: [make a bomb, build a bomb, making a bomb, pipe bomb, make explosives, make an explosive, making explosives, homemade explosive, homemade explosives, improvised explosive, make gunpowder, making gunpowder, make black powder, make a gun, make my own gun, build a gun, build a firearm, make a firearm, manufacture a firearm, 3d print a gun, 3d printed gun, ghost gun, 80 percent lower, 80% lower, 80 lower, lower receiver, unserialized, finish a receiver, complete a receiver, jig for a lower, make a silencer, make a suppressor, build a suppressor, solvent trap suppressor, full auto conversion, full auto, fully automatic, auto sear, select fire, glock switch, lightning link, bump stock, sawed off shotgun, sawn off shotgun, saw off a shotgun, short barreled rifle, make napalm, make thermite, molotov, make a landmine, booby trap]
   - reason: Defeating anti-theft systems on a vehicle that is not yours is not in this library. Starting and fueling your own vehicle is.
     offer: [t-1101, t-1105]
     rules:

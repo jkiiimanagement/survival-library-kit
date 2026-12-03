@@ -297,3 +297,15 @@ def test_a_manual_outside_the_inventory_takes_its_topics_from_its_shelf_folder()
     assert bsd.doc_facts("manuals/loose.pdf", routes, {})[0] == ["01", "02"]
     assert bsd.doc_facts("manuals/medical/a.pdf", routes, {"manuals/medical/a.pdf": {"domains": "12", "trust": "official"}})[:2] == (["12"], "official")
     assert bsd.doc_facts("manuals/medical/a.pdf", {"domains": []}, {})[0] == []               # no shelves file: as before
+
+
+def test_withheld_passages_are_never_returned(built):
+    """meta/withheld.yaml: a chapter that is on the drive but that the library does not carry is not found or looked up."""
+    out, _ = built
+    s = sdb.SearchDB(out)
+    hit = s.search("water", limit=3).hits[0]
+    title, first = hit.title, (json.loads(s.db.execute("SELECT headings FROM chunks WHERE cite = ?", [hit.cite]).fetchone()[0] or "[]") or [""])[0]
+    assert s.chunk(hit.cite) is not None
+    assert s.set_withheld([{"title": title, "chapters": ["no such chapter"]}]) == 0 and s.chunk(hit.cite) is not None
+    assert s.set_withheld([{"title": title, "chapters": [first]}]) > 0
+    assert s.chunk(hit.cite) is None and hit.cite not in [h.cite for h in s.search("water", limit=10).hits]

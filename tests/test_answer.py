@@ -602,3 +602,25 @@ def test_later_leaves_reference_and_experience_until_after_the_answer(with_peopl
     a.reranker = ByLayer(people=1.0)
     none = a.answer("asdf qwer zxcv", later=True)
     assert not none.more and a.late_passages(none) == ([], [])
+
+
+def test_a_guessed_route_does_not_replace_the_question_with_the_topics_own(built):
+    """A route that rests on single shared words is a guess (router.GUESS). It may not speak for the question."""
+    class Reads:
+        def score(self, question, passages):
+            if question.startswith("how to make water safe"):
+                return [6.0 if "rolling boil" in p else -3.0 for p in passages]
+            return [-9.0 for _ in passages]
+    a = make(built)
+    a.reranker = Reads()
+    q = "how do I purify water"
+    sure = a.router.route(q)
+    assert not sure.needs_model and a.answer(q).searched_as == a.router.asks[sure.target.key]   # a sure route still does
+    real = a.router.route
+
+    def guess(question):
+        r = real(question)
+        r.confidence = min(r.confidence, 0.5)
+        return r
+    a.router.route = guess
+    assert a.router.route(q).needs_model and a.answer(q).searched_as == ""

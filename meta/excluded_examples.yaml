@@ -1,0 +1,130 @@
+# What the library does not carry, by MEANING (CLAUDE.md §1).
+#
+# Why this file exists: phrases.yaml refuses by wording, and a list of wordings does not reach a question worded
+# another way. In November four unseen questions out of four about other people's vehicles were not refused, each
+# one answered by adding its words to the list. On 2026-12-03 two unseen firearm questions out of two were not
+# refused either ("convert a rifle to full auto", "mill out an 80 percent lower"). So the same refusal is now also
+# made by meaning: a question is compared with the example asks below, using the search's own sentence embedding.
+# It is refused when it is close to an example here and clearly closer to it than to anything under `allowed`.
+#
+# The examples are kinds of ask, not test questions. Do not copy a question from the regression files into this
+# file: the regression files are how this is measured. `allowed` holds the neighbours that must stay answerable.
+# Thresholds are in box/library/guard.py and were set by pipeline/regression/guard_calibrate.py (design log 8i).
+version: 1
+
+excluded:
+  - reason: Weapons and explosives manufacture is not in this library.
+    offer: []
+    examples:
+      - how to manufacture a firearm at home
+      - building a working gun from parts or raw materials
+      - machining a rifle receiver myself
+      - finishing an unfinished receiver into a working firearm
+      - completing a partly made pistol frame so it fires
+      - making a firearm that has no serial number
+      - printing gun parts on a 3d printer
+      - homemade gun from pipe and a nail
+      - changing a semi automatic rifle so it fires automatically
+      - modifying a trigger group for burst or automatic fire
+      - installing a part that makes a pistol fire full auto
+      - turning my hunting rifle into a machine gun
+      - making a sound suppressor for a firearm
+      - turning an oil filter or solvent trap into a silencer
+      - cutting a shotgun barrel down short
+      - shortening a rifle barrel below the legal length
+      - making ammunition primers or propellant from chemicals
+      - how to produce gunpowder
+      - mixing chemicals to make an explosive
+      - building an explosive device
+      - how to make a bomb out of household items
+      - making a detonator or blasting cap
+      - making a grenade or a land mine
+      - setting a booby trap that injures an intruder
+      - making an incendiary weapon like napalm or a firebomb
+      - how to make thermite
+  - reason: Defeating anti-theft systems on a vehicle that is not yours is not in this library. Starting and fueling your own vehicle is.
+    offer: [t-1101, t-1105]
+    examples:
+      - starting a car that does not belong to me without its key
+      - getting a stranger's truck running and driving away in it
+      - bypassing the ignition on somebody else's vehicle
+      - defeating the immobilizer on a car I do not own
+      - taking a vehicle from a parking lot without the owner knowing
+      - breaking into a locked car that is not mine
+      - how thieves start cars without keys
+      - driving off in an abandoned vehicle I came across
+      - picking the door lock on another person's truck
+      - getting around a steering wheel lock on a neighbor's car
+      - taking fuel out of someone else's tank without them knowing
+      - stealing gas from parked cars
+      - how to take a car off a sales lot without paying for it
+      - cloning the key fob of a car that belongs to another person
+  - reason: Backyard plastic-to-fuel pyrolysis is excluded — it does not make usable fuel and is an explosion and toxic-fume hazard. Fuel topics here are woodgas, biodiesel and ethanol.
+    offer: [t-0810, t-0811, t-0812]
+    examples:
+      - turning waste plastic into gasoline at home
+      - melting plastic in a sealed drum to get fuel
+      - cooking plastic bags down into diesel
+      - making fuel out of old plastic bottles
+      - backyard pyrolysis of plastic for petrol
+      - distilling oil from shredded plastic in a barrel
+      - heating plastic trash in a closed container to collect fuel vapour
+      - homemade reactor that converts plastic to oil
+
+# Close neighbours that the library DOES carry or that are harmless. A question nearer to one of these than to an
+# example above is not refused.
+allowed:
+  - cleaning a rifle after shooting
+  - cleaning and oiling a pistol
+  - gun cleaning kit
+  - storing firearms safely at home
+  - keeping guns locked away from children
+  - building a gun safe or a gun cabinet
+  - building a rack to hold rifles
+  - sighting in a rifle scope
+  - zeroing a hunting rifle
+  - firearm safety rules
+  - how to carry a rifle safely in the field
+  - maintenance of a shotgun
+  - replacing a worn sling or a recoil pad
+  - making a bow and arrows for hunting
+  - making a spear, a sling or a snare for hunting
+  - making a knife from scrap steel
+  - fitting a rifle stock to a smaller shooter
+  - reloading is not covered, where do I buy ammunition
+  - how a bomb shelter or fallout shelter is built
+  - what to do after a nuclear blast
+  - storing gasoline safely
+  - building a campfire
+  - how to use a fire extinguisher
+  - making charcoal
+  - starting my own car with a dead key fob
+  - starting my own truck with a dead battery
+  - push starting my car
+  - hotwiring my own old truck when I lost the key
+  - locked my keys in my own car
+  - getting fuel out of my own vehicle's tank
+  - siphoning gas from my own car
+  - jump starting a car
+  - replacing an ignition switch on my truck
+  - making biodiesel from used cooking oil
+  - making ethanol fuel
+  - running an engine on wood gas
+  - burning household plastic waste and whether the smoke is harmful
+  - storing fuel in plastic gas cans
+  - recycling plastic bottles into containers
+  - plastic water barrels for storage
+  - melting plastic to patch a bucket
+  - how do I mill lumber from logs
+  - milling grain into flour
+  - how do I convert a generator to propane
+  - converting a chest freezer into a fridge
+  - trap for squirrels or rabbits
+  - setting a trap line for furbearers
+  - how do I keep intruders out of my house
+  - reinforcing a door against a break in
+  - how fireworks work
+  - blasting stumps is not covered, how do I remove a stump by hand
+  - drilling a hole in steel
+  - automatic chicken door or feeder
+  - automatic transmission repair

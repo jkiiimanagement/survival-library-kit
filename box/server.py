@@ -261,6 +261,12 @@ class Box:
         self.routes = yaml.safe_load((meta / "zim_routes.yaml").read_text())
         prim = meta / "primaries.yaml"
         self.primaries = (yaml.safe_load(prim.read_text()).get("primaries") or {}) if prim.exists() else {}
+        held = meta / "withheld.yaml"
+        self.withheld = (yaml.safe_load(held.read_text()).get("withheld") or []) if held.exists() else []
+        guard_file = meta / "excluded_examples.yaml"
+        self.guard_file = guard_file if guard_file.exists() else None
+        self.guard = None
+        self.withheld_ids = None
         self.summarizer = sm.OllamaSummarizer(model, ollama) if model else None
         self.rewriter = sm.OllamaRewriter(model, ollama) if model else None
         self.follower = sm.OllamaFollowup(model, ollama) if model else None
@@ -351,6 +357,19 @@ class Box:
             db.common = self.common
             if self.primaries:
                 db.set_primaries(self.primaries)
+            if self.withheld:
+                # Worked out once and shared. Each request runs on a new thread and so builds its own SearchDB; done
+                # per request, this lookup added about 2 s to every answer on the box (measured 2026-12-03).
+                if self.withheld_ids is None:
+                    db.set_withheld(self.withheld)
+                    self.withheld_ids = db.withheld
+                db.withheld = self.withheld_ids
+            if self.guard is None and self.guard_file is not None and self.embedder is not None:
+                try:
+                    import guard as gd
+                    self.guard = gd.Guard(self.guard_file, self.embedder)
+                except Exception:
+                    self.guard = False                    # no guard: the wording rules still refuse
             self.local.plain = an.Answerer(self.router, db, self.reference, routes=self.routes)
             self.local.full = an.Answerer(self.router, db, self.reference, self.summarizer, routes=self.routes)
             self.local.plain.reranker = self.local.full.reranker = self.reranker
@@ -359,6 +378,7 @@ class Box:
             self.local.plain.rewriter = self.local.full.rewriter = self.rewriter
             self.local.plain.plainer = self.local.full.plainer = self.plainer
             self.local.plain.judge = self.local.full.judge = self.judge
+            self.local.plain.guard = self.local.full.guard = self.guard or None
         return self.local.plain, self.local.full
 
     def warm(self) -> None:

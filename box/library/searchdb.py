@@ -335,6 +335,22 @@ class SearchDB:
             exact.append((sum(a * b for a, b in zip(v, qv)), cid))
         return [cid for _, cid in sorted(exact, key=lambda t: (-t[0], t[1]))[:n]]
 
+    def set_withheld(self, spec: list) -> int:
+        """meta/withheld.yaml → the passages that are never returned by a search or a lookup. Returns how many."""
+        ids: set[int] = set()
+        for entry in spec or []:
+            chapters = {str(c) for c in entry.get("chapters") or []}
+            docs = [r[0] for r in self.db.execute("SELECT doc_id FROM docs WHERE title LIKE ?", [str(entry["title"])])]
+            for cid, headings in (row for doc in docs for row in self.db.execute("SELECT id, headings FROM chunks WHERE doc_id = ?", [doc])):
+                try:
+                    first = (json.loads(headings or "[]") or [""])[0]
+                except Exception:
+                    first = ""
+                if not chapters or first in chapters:
+                    ids.add(int(cid))
+        self.withheld = ids
+        return len(ids)
+
     def set_primaries(self, mapping: dict) -> list[str]:
         """meta/primaries.yaml → topic id → doc_id. Returns topics whose manual is not in this index."""
         missing = []
@@ -429,6 +445,8 @@ class SearchDB:
     def _unwanted(self, ranked: list[tuple[float, int]]) -> list[tuple[float, int]]:
         """Drop passages of excluded trust classes. Scoped searches never find them (the scope leaves them out);
         a whole-library search has no scope to carry the exclusion, so it is applied to what it found."""
+        if getattr(self, "withheld", None):
+            ranked = [(s, cid) for s, cid in ranked if cid not in self.withheld]       # meta/withheld.yaml: never shown
         if not self._not_trusts or not ranked:
             return ranked
         try:
@@ -464,7 +482,7 @@ class SearchDB:
 
     def chunk(self, cite: str) -> Hit | None:
         r = self.db.execute("SELECT id FROM chunks WHERE cite = ?", [cite]).fetchone()
-        return self._hit(r[0], 0.0) if r else None
+        return self._hit(r[0], 0.0) if r and r[0] not in (getattr(self, "withheld", None) or ()) else None
 
     def code_section(self, section: str, code: str = "") -> list[Hit]:
         """'R302.1' → every chunk of that section, in reading order.
@@ -495,7 +513,7 @@ class SearchDB:
             "SELECT c.id, e.weight FROM edges e JOIN chunks c ON c.cite = e.src_id "
             "WHERE e.dst_kind = 'entity' AND e.dst_id = ? AND e.src_kind = 'manual_section' AND e.src_id != ? "
             "ORDER BY e.weight DESC, c.id LIMIT ?", [entity_id, exclude, limit]).fetchall()
-        return [self._hit(r[0], float(r[1])) for r in rows]
+        return [self._hit(r[0], float(r[1])) for r in rows if r[0] not in (getattr(self, "withheld", None) or ())]
 
     def same_entity(self, cite: str, limit: int = 5) -> dict[str, list[Hit]]:
         """entity id → other sections that share it with this one (the 'Related' row on an answer)."""

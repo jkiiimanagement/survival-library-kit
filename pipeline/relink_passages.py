@@ -128,6 +128,36 @@ def start_at_heading(a_text: str, b_text: str, b_heading: str) -> tuple[str, str
     return None
 
 
+SENT_MOVE_MAX, SENT_KEEP_MIN = 400, 200
+SENT_END = re.compile(r"[.!?][\"”’')\]]*(?=\s|$)")
+
+
+def join_sentence(a_text: str, b_text: str) -> tuple[str, str] | None:
+    """Two neighbouring passages re-cut so a sentence is not split between them, or None.
+
+    The cutter closes a passage at the end of a page whatever the sentence is doing, so one passage can end "Once
+    you have established a" and the next begin "smooth motion, apply more downward pressure". The half that opens
+    the second passage is what a reader sees first and what the search matches on, and it is half a thought. The
+    rest of that sentence moves back to the passage it started in. Nothing is added, dropped or reordered.
+
+    Only that direction: a passage whose last sentence runs a few words onto the next page is still cited by its
+    own page, the way a paragraph in a book is. Left alone: index and table pages (mostly figures), a passage that
+    does end its sentence, a second half too long to be one sentence's end, and a move that would leave the second
+    passage a stub."""
+    a, b = a_text.rstrip(), b_text.lstrip()
+    if not a or not b or not (a[-1].isalnum() or a[-1] in ",-–—") or not b[0].islower():
+        return None
+    for side in (a[-200:], b[:200]):
+        if sum(ch.isdigit() for ch in side) > 0.2 * len(side):
+            return None
+    if a.rsplit("\n", 1)[-1].isupper():                # the earlier passage ends on a heading line, not in a sentence
+        return None
+    m = SENT_END.search(b)
+    if not m or m.end() > SENT_MOVE_MAX or len(b) - m.end() < SENT_KEEP_MIN:
+        return None
+    return a + " " + b[:m.end()].strip(), b[m.end():].lstrip()
+
+
 def plan(db: sqlite3.Connection, only_practical: bool = False) -> tuple[dict, dict]:
     """{chunk id: (cite, old text, new text)} and counts."""
     dom: dict = {}
@@ -190,6 +220,22 @@ def plan(db: sqlite3.Connection, only_practical: bool = False) -> tuple[dict, di
                 n["started_at_heading"] += 1
         prev = (doc, idx, cid, cite, head)
         original = {k: v for k, v in original.items() if k in (cid,)} | {cid: text}       # keep only what the next pair needs
+    # Fourth pass: a sentence split between two passages goes back together (join_sentence).
+    n["sentences_joined"] = 0
+    prev = None
+    for cid, cite, doc, idx, text, kind in db.execute("SELECT id, cite, doc_id, idx, text, kind FROM chunks ORDER BY doc_id, idx"):
+        skip = kind == "index" or trust.get(doc) == "community" or (only_practical and dom.get(doc, set()) & LITERATURE)
+        if not skip and prev is not None and prev[0] == doc and prev[1] == idx - 1:
+            a_now = changes[prev[2]][2] if prev[2] in changes else prev[4]
+            b_now = changes[cid][2] if cid in changes else text
+            cut = join_sentence(a_now, b_now)
+            if cut and carry.lead_in(cut[0]) and not carry.lead_in(a_now):
+                cut = None
+            if cut:
+                changes[prev[2]] = (prev[3], changes[prev[2]][1] if prev[2] in changes else prev[4], cut[0])
+                changes[cid] = (cite, changes[cid][1] if cid in changes else text, cut[1])
+                n["sentences_joined"] += 1
+        prev = (doc, idx, cid, cite, text)
     changes = {cid: v for cid, v in changes.items() if v[1] != v[2]}
     n["passages_changed"] = len(changes)
     return changes, n

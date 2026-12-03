@@ -178,3 +178,12 @@ def test_a_tie_between_single_words_is_settled_by_every_word_of_the_question():
     assert r.route("what does Plotinus teach about the One and the soul").target.key == "R-philosophy"
     # A topic keeps its subcategory's stronger evidence ("mushroom safe" is a foraging phrase).
     assert r.route("is this mushroom safe to eat").target.key == "t-0404"
+
+
+def test_a_route_resting_on_single_words_is_a_guess(r):
+    """One word says a section may be relevant, not what the question is about (design log 8i)."""
+    for q in ("how do I pressure can green beans", "ear ache in a child", "how do I put out a grease fire"):
+        assert r.route(q).needs_model, q
+    assert not r.route("how do I purify water").needs_model        # a phrase of two words
+    assert not r.route("someone is choking").needs_model           # an urgent medical cue stays sure
+    assert not r.route("is giardia killed by chlorine").needs_model   # a word only one topic claims

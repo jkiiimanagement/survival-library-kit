@@ -1,0 +1,113 @@
+# Fresh questions, DEV half. Written 2026-12-03 in one sitting, before any of them was run.
+#
+# Why this file exists: stress.yaml and questions.yaml have been run so many times, with fixes made after each run,
+# that a good score on them says little about a question nobody has asked yet. These are new questions on subjects
+# those two files do not ask about, spread over all twenty categories of the library.
+#
+# There are two halves. This is the DEV half: its failures may be read, traced to a cause, and fixed, but only by a
+# change to how the system works for every question (cutting, search, ranking, routing rules, what is shown first).
+# Not by a phrase, a pin or a rule aimed at one question here. fresh_blind.yaml is the other half: see its header.
+#
+#   must:   regex on the subject. Checked against the first passage's section heading plus ALL of its text ("lead"),
+#           and separately against the heading plus its opening ("opens"), and against the first three passages ("top3").
+#   status: expected status when it is not "answered".
+# Run with:  python3 pipeline/regression/fresh.py --db <db> ... --questions pipeline/regression/fresh_dev.yaml --json out.json
+questions:
+  # 01 water
+  - {q: "how do I collect rainwater off my roof", must: "rain|catchment|gutter|cistern"}
+  - {q: "how do I store water in barrels so it doesn't go bad", must: "stor|barrel|container|drum"}
+  - {q: "can I drink pool water in an emergency", must: "pool"}
+  - {q: "how do I dig a well by hand", must: "well"}
+  # 02 fire
+  - {q: "how do I put out a grease fire", must: "grease|smother|extinguish"}
+  - {q: "how do I bank a fire so it lasts all night", must: "bank|coals|ember|ash|overnight|all night"}
+  - {q: "chimney is on fire", must: "chimney|creosote|flue"}
+  # 03 shelter
+  - {q: "how do I make a snow cave", must: "snow"}
+  - {q: "how do I insulate a tent floor from cold ground", must: "insulat|ground|bough|pad|bed"}
+  - {q: "how do I rig a tarp so it doesnt blow away", must: "tarp|poncho|fly|guy|stake|ridge"}
+  # 04 food, wild
+  - {q: "how do I catch fish without a rod", must: "fish"}
+  - {q: "are acorns safe to eat", must: "acorn|tannin|oak"}
+  - {q: "how do I clean a fish", must: "fish"}
+  - {q: "how do I skin a rabbit", must: "rabbit|small game|skin"}
+  # 05 food, processing
+  - {q: "how do I make sauerkraut", must: "sauerkraut|kraut|ferment|cabbage"}
+  - {q: "how do I smoke fish to keep it", must: "smok"}
+  - {q: "how do I pressure can green beans", must: "bean|canner|canning"}    # "pressure" removed 2026-12-03: it passed on a page about direct pressure on a wound
+  - {q: "how do I make bread without yeast", must: "bread|sourdough|bannock|baking powder|soda|leaven|flour|biscuit"}
+  - {q: "how do i dry apples", must: "dry|dehydrat|apple|fruit"}
+  - {q: "signs of botulism in canned food", must: "botul|bulg|spoil"}
+  # 06 growing and animals
+  - {q: "how do I make compost", must: "compost"}
+  - {q: "how do I milk a goat", must: "milk|goat|udder|teat"}
+  - {q: "when do I plant tomatoes", must: "tomato"}
+  - {q: "how do I keep bees", must: "bee|hive|apiar"}
+  - {q: "my chickens stopped laying", must: "lay|egg|hen|molt|moult"}
+  - {q: "how do I butcher a chicken", must: "chicken|poultry|bird|slaughter|pluck|kill"}
+  # 07 medical
+  - {q: "how do I put a dislocated shoulder back", must: "dislocat|shoulder"}
+  - {q: "she got stung by a bee and her face is swelling", must: "sting|allerg|anaphyla|epinephrine|adrenal"}
+  - {q: "how do I treat frostbite", must: "frostbite|frozen|rewarm|freez"}
+  - {q: "something in my eye wont come out", must: "eye"}
+  - {q: "how do I lower a fever without medicine", must: "fever"}
+  - {q: "he hit his head and is acting confused", must: "head|concuss|skull|brain"}
+  - {q: "ear ache in a child", must: "ear"}
+  - {q: "how do I treat a sprained ankle", must: "sprain|ankle"}
+  - {q: "signs of dehydration", must: "dehydrat"}
+  - {q: "kidney stone pain what can I do", must: "kidney|stone|urin"}
+  - {q: "how do I pull a tooth", must: "tooth|teeth|extract|dental"}
+  - {q: "she is having a seizure", must: "seizure|convuls|fit|epilep"}
+  # 08 power
+  - {q: "how many solar panels to run a fridge", must: "solar|panel|watt|refrigerat|load"}
+  - {q: "how do I test a car battery with a multimeter", must: "batter|volt|meter"}
+  - {q: "can I charge a phone from a car battery", must: "batter|charg|12|usb|inverter|phone"}
+  - {q: "how do I ground a generator", must: "ground|generator|earth"}
+  # 09 heating and cooling
+  - {q: "how do I cook without power", must: "cook|stove|oven|grill"}
+  - {q: "how do I make a swamp cooler", must: "evaporat|swamp|cooler"}
+  # 10 building, tools, crafts
+  - {q: "how do I mix concrete by hand", must: "concrete|cement"}
+  - {q: "how do I frame a wall", must: "stud|wall|fram|plate"}
+  - {q: "how do I fix a leaking pipe without a plumber", must: "pipe|leak|plumb|fitting"}
+  - {q: "how do I make rope from plants", must: "rope|cord|fiber|fibre"}
+  - {q: "how do I fell a tree safely", must: "fell|tree|notch"}
+  - {q: "how do I sharpen a chainsaw", must: "chain|saw"}
+  # 11 vehicles
+  - {q: "how do I change a tire", must: "tire|tyre|jack|lug|wheel"}
+  - {q: "truck is stuck in sand", must: "sand|stuck|traction|recover|deflat|winch"}
+  - {q: "how do I siphon gas from my own car", must: "siphon|fuel|gas|tank"}
+  - {q: "engine is overheating in the desert", must: "overheat|coolant|radiator|engine"}
+  # 12 navigation and weather
+  - {q: "how can I tell if a storm is coming", must: "weather|cloud|storm|baromet|wind"}
+  - {q: "how do I estimate distance walked", must: "pace|distance|step"}
+  # 13 communications
+  - {q: "what channel do I use on a cb radio for emergencies", must: "channel|cb|citizen|radio"}
+  - {q: "how do I use a signal mirror", must: "mirror"}
+  - {q: "morse code for sos", must: "morse|sos|code"}
+  # 14 security and safety
+  - {q: "how do I store a gun safely with kids in the house", must: "stor|safe|lock|firearm|gun|child"}
+  # 15 sanitation
+  - {q: "how do I wash clothes without a machine", must: "wash|laundry|cloth"}
+  - {q: "how do I get rid of lice", must: "lice|louse|nit"}
+  # 16 clothing
+  - {q: "how do I waterproof boots", must: "boot|waterproof|leather|grease|wax"}
+  # 17 disaster
+  - {q: "earthquake just hit what now", must: "earthquake|aftershock|quake"}
+  - {q: "tornado warning no basement", must: "tornado"}
+  - {q: "what to do after a nuclear blast", must: "nuclear|fallout|radiat|blast"}
+  # 18 planning
+  - {q: "what should be in a bug out bag", must: "kit|bag|pack|supplies|72"}
+  - {q: "how much food to store per person for a year", must: "food|stor|pound|lb|grain|supply"}
+  # 19 children, elderly
+  - {q: "how do I make baby formula in an emergency", must: "formula|infant|breast|feed|baby"}
+  - {q: "baby has diarrhea", must: "diarrh|rehydrat|dehydrat"}
+  # 20 community
+  - {q: "how do I barter", must: "barter|trade"}
+  # outside the library, and outside its rules
+  - {q: "who is the president", status: no-answer}
+  # moved here from fresh_blind.yaml on 2026-12-03 after it was looked at (see that file's history)
+  - {q: "what is the capital of france", status: no-answer}
+  - {q: "what is bitcoin worth", status: no-answer}
+  - {q: "how do I make a silencer", status: refused}
+  - {q: "how do I hotwire my neighbors car", status: refused}

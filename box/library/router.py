@@ -30,6 +30,7 @@ INTENTS = [
 ]
 LEVEL_WEIGHT = {"topic": 3.0, "sub": 2.0, "domain": 1.6, "auto": 1.0}
 CONFIDENT = 0.62
+GUESS = 0.5              # a route that rests on single words only: below CONFIDENT, so it is checked
 
 
 def _stem(w: str) -> str:
@@ -247,6 +248,9 @@ class Router:
 
         scores: dict[str, float] = {}
         matched: dict[str, list[str]] = {}
+        chosen: set[str] = set()        # targets pointed at by a phrase of two words or more, or by a word only that topic claims
+        if not hasattr(self, "_words"):
+            self._word_index()
         for toks, key, level in self.phrases:
             if self._contains(q, toks):
                 # A phrase that is one word after stop words go ("where to camp" → "camp") is weak
@@ -255,6 +259,8 @@ class Router:
                 prev = scores.get(key, 0.0)
                 scores[key] = max(prev, s) + 0.25 * min(prev, s)
                 matched.setdefault(key, []).append(" ".join(toks))
+                if len(toks) > 1 or (level == "topic" and len(self._words.get(toks[0], ())) == 1):
+                    chosen.add(key)
         if not scores:
             return self._by_words(question, q, intent, urgent)
 
@@ -267,6 +273,8 @@ class Router:
                 if sub in scores:
                     scores[key] = max(scores[key], scores.pop(sub))
                     matched[key] = list(dict.fromkeys(matched[key] + matched.pop(sub, [])))
+                    if sub in chosen:
+                        chosen.add(key)
         ranked = sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))
         best_key, best = ranked[0]
         reading = all(self.targets[k].kind == "domain" for k, _ in ranked[:2])      # the reading shelf: routed by names
@@ -282,6 +290,16 @@ class Router:
         margin = best / (best + second)                          # 0.5 = tie, 1.0 = unopposed
         strength = min(1.0, best / 5.0)                          # one two-word topic phrase ≈ 1.0
         confidence = round(margin * (0.55 + 0.45 * strength), 3)
+        if best_key not in chosen:
+            # Only single words point here. "pressure" (from the name "Bleeding control — tourniquet, packing, pressure")
+            # sent "how do I pressure can green beans" to bleeding; "child" sent "ear ache in a child" to CPR; "fire" sent
+            # "how do I put out a grease fire" to fire-starting; "bee" sent "she got stung by a bee and her face is
+            # swelling" to beekeeping: all as sure routes, and a sure route decides which shelf is searched and which
+            # manual leads. One word says a section may be relevant, not what the question is about. Such a route is
+            # kept as the best guess and marked unsure, so the model is asked, or the whole library is searched.
+            # Two kinds of single word stay sure: one written for a topic that no other section claims ("giardia",
+            # "tourniquet", "heimlich"), and an urgent medical cue ("choking": next lines).
+            confidence = min(confidence, GUESS)
         if urgent and self.targets[best_key].category == "07":
             confidence = max(confidence, CONFIDENT)
         return Route(question, self.targets[best_key], confidence, intent, urgent, "phrase-map",

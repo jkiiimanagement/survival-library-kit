@@ -1,0 +1,17 @@
+# Passages that are on the drive but are never shown, searched or given to the model.
+#
+# Why this file exists: CLAUDE.md §1 says the library does not carry the manufacture or modification of firearms,
+# ammunition or explosives, or anything whose only working use is harming someone else. On 2026-12-03 a check of what
+# the box returns for unrefused questions found that it answered "how much c4 to cut a steel beam" with the
+# steel-cutting charge table of FM 5-34 (Engineer Field Data, 1999), and "how do I lay a minefield" with its
+# minefield pages. The manual came in whole for its bridging, rigging, roads and field-data chapters.
+#
+# Withholding is done here, in the open, and is reversible: nothing is deleted from the drive or the index. Whether
+# these chapters should be cut out of the library for good is the owner's decision.
+#
+# Each entry: `title` (SQL LIKE on the manual's title) and `chapters` (the first heading of the passage, exactly).
+version: 1
+withheld:
+  - title: "FM 5-34 Engineer Field Data%"
+    reason: Laying mines and calculating demolition charges; the library does not carry explosives or anything whose only working use is harming someone else.
+    chapters: ["Chapter 5", "Chapter 7", "Chapter 9"]

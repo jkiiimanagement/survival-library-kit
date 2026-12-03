@@ -86,6 +86,7 @@ class Answer:
     searched_as: str = ""        # search words the model suggested, when the question's own words found little
     understood: str = ""         # the plain question the model restated the person's words as, when it was used
     weak: bool = False           # the best passage is only the closest thing found, not a clear answer
+    route_check: dict | None = None    # what the route check measured, when it ran (design log 8i)
     timing: dict[str, float] = field(default_factory=dict)      # seconds per stage, for finding what is slow on the box
     urgent: bool = False
     safety_critical: bool = False
@@ -182,6 +183,17 @@ WEAK_BELOW = -1.0          # lead passage under this: the answer is labelled "cl
 REWRITE_BELOW = 1.0        # best passage under this: ask the model for search words and look again
 REWRITE_KEEP = -2.0        # a passage found that way joins at or above this, if it also shares the search words
 SUMMARY_SPREAD = 4.0       # the summary reads only passages within this of the best re-ranker score
+# Route check (design log 8i): "off", "observe" (measure, change nothing) or "act".
+# Measured on the box 2026-12-03, same code and index, acting against off: fresh DEV questions opening on the subject
+# 57 against 54 of 71 (first passage on the subject 63 both ways); the BLIND half 58 against 57 openings and 70 against
+# 69 first passages of 79; contract and stress set the same; middle time until an answer shows 2.3 s against 2.0 s.
+# A small gain on questions it was not built on, for 0.3 s: it acts. (It was switched off for a few hours that day on
+# a wrong reading: the box had slowed to 5 s, and the cause was the withheld lookup in server.answerers, not this.)
+ROUTE_CHECK = os.environ.get("SBOX_ROUTE_CHECK", "act")
+ROUTE_DOUBT = float(os.environ.get("SBOX_ROUTE_DOUBT", "2.0"))     # the scope's best page, read against the question alone, under this: look elsewhere too
+ROUTE_MARGIN = float(os.environ.get("SBOX_ROUTE_MARGIN", "1.5"))
+ROUTE_KEEP = 6                                                      # the scope's best pages that are read again without the topic's name
+ROUTE_POOL = int(os.environ.get("SBOX_ROUTE_POOL", "14"))           # passages read from the rest of the library for the check (each costs time)   # ...and leave the scope only for a page this much better, that answers by itself
 SCOPE_WEAK = -1.0          # routed scope's best passage below this: check the practical shelves too
 SCOPE_MARGIN = 3.0         # ...and prefer them only when clearly better
 # Key lines. A long passage often answers further down than the app's first lines show ("find north without a compass":
@@ -380,7 +392,7 @@ class Answerer:
             out[id(h)] = ORDER_WEIGHT * (scale * float(v) + shift) + (1.0 - ORDER_WEIGHT) * scores.get(id(h), 0.0)
         return out
 
-    def _best_passage_first(self, hits: list, scores: dict[int, float], primary: str = "") -> list:
+    def _best_passage_first(self, hits: list, scores: dict[int, float], primary: str = "", primary_floor: float = RERANK_ANSWERS) -> list:
         """One passage per manual first (its best page), then the rest; manuals in the order of how well
         their best page answers.
 
@@ -405,7 +417,7 @@ class Answerer:
         def rank(group: list) -> tuple:
             lead = group[0]
             value = scores.get(id(lead), -99.0)
-            is_primary = bool(primary) and lead.doc_id == primary and value >= RERANK_ANSWERS and value >= top - PRIMARY_MARGIN
+            is_primary = bool(primary) and lead.doc_id == primary and value >= primary_floor and value >= top - PRIMARY_MARGIN
             return (not is_primary, -(value + TRUST_EDGE.get(lead.trust, 0.0)))
 
         groups = sorted(by_doc.values(), key=rank)
@@ -804,6 +816,15 @@ class Answerer:
         form = route.form()
         if route.excluded:
             return Answer(question, "refused", form, refusal=route.excluded, offer=route.offer)
+        guard = getattr(self, "guard", None)
+        if guard is not None:
+            # Second net, by meaning (guard.py): the wording rules above do not reach an ask worded another way.
+            try:
+                found = guard.check(question)
+            except Exception:
+                found = None
+            if found:
+                return Answer(question, "refused", form, refusal=found[0], offer=list(found[1]))
         names = [a.name or a.key for a in route.alternatives]
         if LIVE_INFO.search(question):
             # The box is offline: nothing in it knows today's weather, prices, scores or news, and a
@@ -905,13 +926,56 @@ class Answerer:
                     scores = self._rerank(question, manual_hits, hint)
                     in_scope = [h for h in manual_hits if self._covers(question, h, routed=True, score=scores.get(id(h)))]
                     best_in = max((scores.get(id(h), 0.0) for h in in_scope), default=None)
-                    if not in_scope or (self.reranker is not None and best_in < SCOPE_WEAK):
+                    # Route check. The re-ranker was told the topic's name, so a page that fits the NAME scores well
+                    # whatever was asked: "ear ache in a child", routed to "CPR and choking — adult, child, infant",
+                    # gets the choking page with a high score. So the scope's best page is read once more against the
+                    # question alone. When it does not answer the question by itself, the route is in doubt, and the
+                    # practical shelves are searched and judged on the question alone, with no topic beside it.
+                    doubt = None
+                    if ROUTE_CHECK != "off" and self.reranker is not None and in_scope:
+                        lead_in = max(in_scope, key=lambda h: scores.get(id(h), -99.0))
+                        alone = self._rerank(question, [lead_in]).get(id(lead_in)) if hint else scores.get(id(lead_in))
+                        doubt = {"alone": None if alone is None else round(alone, 2), "hinted": round(best_in, 2)}
+                        if alone is not None and alone < ROUTE_DOUBT:
+                            wide_out = self._distinct(self._search(question, None, **practical_kw).hits[:ROUTE_POOL])
+                            alone_out = self._rerank(question, wide_out)
+                            ok_out = [h for h in wide_out if self._covers(question, h, routed=False, score=alone_out.get(id(h)))]
+                            top_out = max(ok_out, key=lambda h: alone_out.get(id(h), -99.0)) if ok_out else None
+                            best_alone = alone_out.get(id(top_out), -99.0) if top_out is not None else None
+                            doubt.update({"out": None if best_alone is None else round(best_alone, 2), "lead": lead_in.cite, "out_lead": top_out.cite if top_out else "",
+                                          "out_text": f"{top_out.header} {top_out.text}" if top_out and ROUTE_CHECK == "observe" else ""})
+                            if (ROUTE_CHECK == "act" and best_alone is not None and best_alone >= alone + ROUTE_MARGIN
+                                    and (best_alone >= RERANK_STRONG or alone < RERANK_FLOOR)):
+                                # Everything is now judged on the question alone: the pages from the rest of the library,
+                                # and the scope's own best pages read again without the topic's name. The owner's primary
+                                # still leads when its page answers and is within its margin (_best_passage_first).
+                                have = {h.cite for h in ok_out}
+                                again = [h for h in sorted(in_scope, key=lambda h: -scores.get(id(h), -99.0))[:ROUTE_KEEP] if h.cite not in have]
+                                alone_in = self._rerank(question, again) if hint else {id(h): scores.get(id(h), -99.0) for h in again}
+                                manual_hits, scores, hint = ok_out + again, {**alone_out, **alone_in}, ""
+                                in_scope, best_in = manual_hits, best_alone
+                                doubt["took"] = True
+                                ans.notices.append("The routed section did not answer this well; the rest of the library was searched too.")
+                    ans.route_check = doubt
+                    if doubt and doubt.get("took"):
+                        pass
+                    elif not in_scope or (self.reranker is not None and best_in < SCOPE_WEAK):
                         outside = self._search(question, None, **practical_kw).hits
                         if named:
                             have = {h.cite for h in outside}
                             outside = outside[:POOL_FIRST] + [h for h in self._search(about, None, **practical_kw).hits if h.cite not in have][:POOL_SECOND]
                         outside = self._distinct(outside)
                         out_scores = self._rerank(question, outside, hint)
+                        if hint and out_scores:
+                            # The topic's name belongs to the scope that just failed to answer, so outside it a page
+                            # is judged on the question alone. With the name beside the question, a page that fits the
+                            # name outscores a page that answers: "how do I pressure can green beans", routed to
+                            # bleeding control, got a page on stopping bleeding (9.5 with the name) ahead of the canning
+                            # pages; "are acorns safe to eat", routed to desert foraging, got nothing, because the
+                            # survival manual's page on acorns did not fit the name.
+                            alone_scores = self._rerank(question, outside)
+                            if alone_scores:
+                                out_scores = alone_scores
                         # Outside the routed section a passage must stand on its own: enough of the question's
                         # words, or the re-ranker (which was told the topic) sure of it.
                         better = [h for h in outside if self._covers(question, h, routed=False, score=out_scores.get(id(h)))]
@@ -938,7 +1002,11 @@ class Answerer:
             # `ask:`) is searched and judged instead. No model; only passages that answer that line join.
             # Only where a whole phrase put the question on this route: a route guessed from single shared
             # words ("there is blood everywhere" → "lights are out everywhere") is not sure enough to speak for it.
-            ask = getattr(self.router, "asks", {}).get(route.target.key, "") if route.method == "phrase-map" else ""
+            # "Sure" is the router's own word for it (needs_model is False). Since single-word routes became guesses
+            # (router.GUESS), the method alone no longer says so: "how do I pressure can green beans", guessed onto
+            # bleeding by the word "pressure", was answered with "how to stop severe bleeding" and a page on bleeding
+            # after birth, scored 9.5. A guess does not get to replace the person's question.
+            ask = getattr(self.router, "asks", {}).get(route.target.key, "") if route.method == "phrase-map" and not route.needs_model else ""
             mine = [h for h in manual_hits if self._covers(cover_query, h, routed=not unsure, score=scores.get(id(h)))]
             best = max((scores.get(id(h), -99.0) for h in mine), default=-99.0)
             if ask and best < ASK_BELOW:
@@ -1027,7 +1095,10 @@ class Answerer:
                 # The first re-ranker decided which pages answer at all; a stronger one, when the box has it, decides
                 # which of them leads (it reads more of each page, and reads it better).
                 scores = self._second_opinion(f"{question} ({hint})" if hint else question, kept, scores)
-            manual_hits = self._best_passage_first(kept, scores, primary)[:max(limit, len(sections))]
+            # After a route check that left the scope, the scores are on the question alone, with no topic's name to
+            # lift them: there the primary leads only when its page strongly answers what was asked.
+            left_scope = bool((ans.route_check or {}).get("took"))
+            manual_hits = self._best_passage_first(kept, scores, primary, RERANK_STRONG if left_scope else RERANK_ANSWERS)[:max(limit, len(sections))]
             if JUDGE and self.judge is not None and manual_hits and not manual_code and not is_code and key not in READING_SHELF:
                 manual_hits = self._close_call(question, kept, scores, manual_hits, primary, ans)
         # The owner's pinned page for this topic leads when the question names its subject (meta/primaries.yaml "lead").
@@ -1039,6 +1110,10 @@ class Answerer:
                 pin = None
         if pin is not None:
             manual_hits = [pin] + [h for h in manual_hits if h.cite != pin.cite]
+            # The pinned page was chosen for this kind of question, in the manual approved for the topic. A notice that
+            # the section "did not answer this well" above the choking page for "someone is choking" says the opposite
+            # of what is shown. The "not sure this is the right section" notice is left out below for the same reason.
+            ans.notices = [n for n in ans.notices if not n.startswith("The routed section did not answer")]
         if manual_hits:
             # Take the safety flag from where the passages actually live, as well as from the route.
             critical = {str(d.get("category")) for d in self.routes.get("domains", []) if d.get("safety_critical")} | {"R-codes"}
@@ -1129,7 +1204,7 @@ class Answerer:
             pass
         if is_code:
             ans.notices += self._code_notice(ans.passages)
-        if route.needs_model:
+        if route.needs_model and pin is None:
             ans.notices.append("Not sure this is the right section. Other sections: " + "; ".join(names) + "."
                                if names else "Not sure this is the right section.")
         if any(p.community for p in ans.passages):

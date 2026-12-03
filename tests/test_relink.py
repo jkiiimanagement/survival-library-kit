@@ -91,3 +91,17 @@ def test_a_heading_cut_is_refused_when_it_would_part_a_lead_in_from_its_list(tmp
     changes, n = rl.plan(db)
     assert 1 not in changes and n["started_at_heading"] == 1                                # the lead-in stays with what it introduces
     assert changes[3][2].startswith("FOOTING FORMS") and changes[2][2].endswith("The job is then checked.")
+
+
+def test_a_sentence_split_between_two_passages_goes_back_together():
+    a = "Press down on the drill and saw the bow back and forth to twirl the drill. Once you have established a"
+    b = "smooth motion, apply more downward pressure and work the bow faster. " + "This action will grind hot black powder into the tinder. " * 5
+    a2, b2 = rl.join_sentence(a, b)
+    assert a2.endswith("Once you have established a smooth motion, apply more downward pressure and work the bow faster.")
+    assert b2.startswith("This action will grind hot black powder")
+    assert "".join((a2 + b2).split()) == "".join((a + b).split())                         # nothing added, dropped or reordered
+    assert rl.join_sentence("The drill is ready.", b) is None                               # the first already ends its sentence
+    assert rl.join_sentence(a, "Smooth motion matters. " + "x " * 200) is None              # the second starts a new sentence
+    assert rl.join_sentence(a, "smooth motion, apply more pressure. Short.") is None        # would leave a stub
+    assert rl.join_sentence("bleeding, 103 burns, 93–97 choking, 83 cuts, 12, 14, 19", "sexual parts, 27–28 signs of, 86–87. " + "x " * 200) is None   # an index page
+    assert rl.join_sentence(a, "smooth " + "and then more " * 40 + "without any end") is None  # no sentence end near

@@ -67,3 +67,20 @@
     - ["• Keep injuried areas from refreezing.", "• [Do] Keep injuried areas from refreezing."]
     - ["• Smoke.", "• [Don't] Smoke."]
     - ["• Try to thaw out a deep frostbite injury", "• [Don't] Try to thaw out a deep frostbite injury"]
+
+"r-9a009603e0#2":
+  manual: "Purifying Water During an Emergency, Washington State Dept. of Health, DOH Pub 821-031 (2013), p. 2 (bleach table)"
+  why: >
+    The printed page has a two-column table, "Volume of Water to be Treated" and "Bleach Solution to Add", with five
+    rows. The text read from the PDF put every cell on its own line, so the box treated it as a table whose columns
+    were lost and wrote no steps from it. Here the cells did come out in order, each volume directly followed by its
+    amount. Each row is joined onto one line with a colon; no word or figure is added or changed. Checked row by row
+    against the page image on 2026-12-03: 1 quart/1 liter, 5 drops; 1/2 gallon/2 quarts/2 liters, 10 drops; 1 gallon,
+    1/4 teaspoon; 5 gallons, 1 teaspoon; 10 gallons, 2 teaspoons.
+  replace:
+    - ["Volume of Water to be Treated\nBleach Solution to Add\n", "Volume of Water to be Treated: Bleach Solution to Add\n"]
+    - ["1 quart/1 liter\n5 drops", "1 quart/1 liter: 5 drops"]
+    - ["1/2 gallon/2 quarts/2 liters\n10 drops", "1/2 gallon/2 quarts/2 liters: 10 drops"]
+    - ["1 gallon\n1/4 teaspoon", "1 gallon: 1/4 teaspoon"]
+    - ["5 gallons\n1 teaspoon\n", "5 gallons: 1 teaspoon\n"]
+    - ["10 gallons\n2 teaspoons", "10 gallons: 2 teaspoons"]
