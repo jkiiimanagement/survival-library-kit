@@ -1739,6 +1739,67 @@ machine's by checksum. Index 13 is kept beside it.</p>
 <p>Fifteen documents moved the audit by three first passages and six openings. Most of what the audit still misses is
 ranking and cutting (the right manual, opening on the wrong paragraph), not a missing document, so more documents
 alone will not close it.</p>
+<h3>8k. 2026-12-03: the loop, one more turn (index 15)</h3>
+<p>The owner asked for this to run as a loop: find what the box cannot answer, fix the cause or fill the hole, write
+new questions, measure, repeat. One more turn of it:</p>
+<ul>
+<li><em>A cause, not a hole.</em> "How do I sharpen a chainsaw" still opened on a page about augers after the Forest
+  Service saw course went in. The course, like most manuals, writes "chain saw"; the practical shelves never write
+  "chainsaw" at all. The question normalizer now writes a joined word that those shelves never use as the two words
+  they do use, when both halves are common there and the joined word is a real word somewhere in the library
+  (<code>Normalizer._split</code>). A word the library has never seen is left to the typo corrector. On the 865 regression
+  questions it changes two words ("chainsaw", and "cookstove"/"woodstove" where typed). The chainsaw question now
+  opens in the Forest Service course, though on its crosscut-saw sharpening page, not the chain-filing one.</li>
+<li><em>Two more documents</em> (24 passages): USDA Farmers' Bulletin 1106, <em>Incubation of Hens' Eggs</em> (1920), for hatching
+  under a hen, and USDA Circular 39, <em>The Common Squash Bug</em> (1905). Both are old; the squash-bug circular's remedies
+  include kerosene emulsion, and the box marks it as a scanned page to check. Two other bulletins (bread and yeast
+  starters, 1933; brooding chicks, 1929) were fetched and left out because most of their pages have no readable text.</li>
+</ul>
+<div class="t"><table>
+<thead>
+<tr>
+<th>On the running box</th>
+<th>index 14</th>
+<th>index 15</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Contract and stress set</td>
+<td>37/42 first source, 101/107</td>
+<td>the same</td>
+</tr>
+<tr>
+<td>Hole audit 1: answered / opens / first passage / first three, of 128</td>
+<td>124 / 97 / 113 / 122</td>
+<td>126 / 99 / 115 / 124</td>
+</tr>
+<tr>
+<td>Fresh DEV, of 71</td>
+<td>69 / 58 / 65 / 66</td>
+<td>69 / 58 / 66 / 67</td>
+</tr>
+<tr>
+<td>Fresh BLIND, of 79</td>
+<td>73 / 59 / 71 / 73</td>
+<td>73 / 59 / 71 / 73</td>
+</tr>
+<tr>
+<td>Time until the answer shows, middle</td>
+<td>2.1 s</td>
+<td>2.1 s (one answer took 24 s; not looked into)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Hole audit, round 2</strong> (<code>audit_holes_2.yaml</code>, 121 new questions, written before running): 115 answered, a passage on
+the subject first for 108 (89%), in the first three for 112. Not covered or not found: water that has gone bad in
+storage, insulating windows cheaply, a quinzhee, roadkill, rabbits in the garden, mites on a hen, a hole in a boot
+sole, leaving a message for family when phones are down, settling a dispute with a neighbour. These are the next
+turn's work, with the four still open from before (pool water, siphoning fuel, a tarp in wind, a sourdough starter).</p>
+<p><strong>About the size of this.</strong> Across five files the box has now been asked about 520 questions it was never tuned
+on. Each takes about four seconds, and each new question has to be written and its failure read by something that
+can tell a hole from a ranking miss. A million questions is not something this loop reaches; what it reaches is a
+steady measure (about 88 to 90 in 100 new questions get a passage on the subject first) and a list of causes.</p>
 <h2>9. How to repeat it</h2>
 <pre><code>python3 pipeline/experiments/export_questions.py --out questions.json     # on the build machine
 python3 ai_stages.py --questions questions.json --out runs/&lt;date&gt;         # on the box; standard library only

@@ -101,6 +101,8 @@ MODERN_WORDS = ("wifi", "gps", "usb", "bluetooth", "internet", "online", "email"
                 "skeeter", "skeeters", "yall", "woozy", "tummy", "owie")
 
 
+COMPOUND_PART = 100     # each half of a split compound is in at least this many practical passages
+
 class Normalizer:
     def __init__(self, vocab: dict[str, int], asked: set[str] | None = None, pairs: set[tuple[str, str]] | None = None) -> None:
         self.vocab = vocab
@@ -238,8 +240,26 @@ class Normalizer:
                 before = next((w for k, w in reversed(content) if k < i), "")
                 after = next((w for k, w in content if k > i), "")
                 fixed = self._fix(bare, before, after) if bare == core else core
+                if fixed == bare:
+                    fixed = self._split(bare)
                 out.append(raw if fixed == bare else fixed + tail)
         return " ".join(out)
+
+    def _split(self, word: str) -> str:
+        """A word the practical shelves never write as one word, written as the two words they do use.
+
+        "How do I sharpen a chainsaw" found nothing in a library that holds a Forest Service course on the subject:
+        the course, like most manuals, writes "chain saw". The same goes for "sourdough", "jumpstart", "bedridden".
+        Only a word with NO count on the practical shelves is touched, and only when both halves are common there."""
+        if not word.isalpha() or len(word) < 7 or self.vocab.get(word, 0) > 0 or word in self.asked or (self.real and word not in self.real):
+            return word        # (a word the whole library has never seen is a slip of the hand, not a compound)
+        best, score = word, 0
+        for i in range(3, len(word) - 2):
+            a, b = word[:i], word[i:]
+            n = min(self.vocab.get(a, 0), self.vocab.get(b, 0))
+            if n >= COMPOUND_PART and n > score and a not in FUNCTION_WORDS and b not in FUNCTION_WORDS:
+                best, score = f"{a} {b}", n
+        return best
 
 
 # Words the phrase map uses that say nothing about a topic; they get no "people ask about it" weight ("mnay" is "many").

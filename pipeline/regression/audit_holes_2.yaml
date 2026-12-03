@@ -1,0 +1,145 @@
+# Hole audit, round 2. Written 2026-12-03 in one sitting, before any of them was run. Same purpose and rules as
+# audit_holes.yaml: find subjects the library does not cover; every failure is read; a failure is answered by a
+# document or by a change to how the system works for every question, never by a phrase or pin for one question.
+questions:
+  # water
+  - {q: "how do I clean a water storage tank", must: "tank|cistern|container"}
+  - {q: "how do I tell if water has gone bad in storage", must: "stor|taste|odor|smell|algae"}
+  - {q: "how do I get water from morning dew", must: "dew"}
+  - {q: "can I drink rainwater straight from the sky", must: "rain"}
+  - {q: "how do I melt snow for drinking water", must: "snow|melt"}
+  # fire
+  - {q: "how do I build a fire pit that is safe", must: "pit|ring|clear"}
+  - {q: "how do I carry fire from one camp to the next", must: "ember|coal|carry|punk|tinder"}
+  - {q: "what wood should I not burn indoors", must: "wood|burn|creosote|treated"}
+  # shelter
+  - {q: "how do I insulate windows for winter cheaply", must: "window|insulat|plastic|draft"}
+  - {q: "how do I build a quinzhee", must: "quinzhee|quinzee|snow"}
+  - {q: "how do I stay dry sleeping on wet ground", must: "ground|bed|bough|pad|insulat"}
+  # food wild
+  - {q: "how do I find worms and bait for fishing", must: "bait|worm"}
+  - {q: "how do I set a trotline", must: "trotline|line|hook"}
+  - {q: "is it safe to eat roadkill", must: "roadkill|road kill|carcass|spoil|fresh"}
+  - {q: "how do I open and eat a coconut", must: "coconut"}
+  - {q: "how do I cook over a fire without pots", must: "cook|spit|coals|rock|roast"}
+  - {q: "how do I pluck a duck", must: "pluck|feather"}
+  # food processing
+  - {q: "how do I dry herbs", must: "herb|dry"}
+  - {q: "how do I make pemmican", must: "pemmican"}
+  - {q: "how do I can tomatoes in a water bath", must: "tomato"}
+  - {q: "how do I keep eggs without a fridge", must: "egg"}
+  - {q: "how do I make butter from cream", must: "butter|churn|cream"}
+  - {q: "how do I grind wheat into flour without a mill", must: "grind|wheat|flour|mill"}
+  - {q: "how do I pickle cucumbers", must: "pickl|cucumber|brine"}
+  - {q: "how do I store potatoes over winter", must: "potato"}
+  - {q: "how do I tell if home canned food is spoiled", must: "spoil|bulg|seal|botul"}
+  # growing and animals
+  - {q: "when do I harvest garlic", must: "garlic"}
+  - {q: "how do I make a raised bed", must: "bed"}
+  - {q: "how do I water a garden with very little water", must: "water|irrigat|mulch|drip"}
+  - {q: "how do I keep rabbits from eating my garden", must: "rabbit|fence"}
+  - {q: "how do I shear a sheep", must: "shear|sheep|wool"}
+  - {q: "how do I help a goat give birth", must: "kid|birth|goat|labor"}
+  - {q: "what vegetables grow fastest", must: "radish|lettuce|days|fast|quick"}
+  - {q: "how do I test my soil without a kit", must: "soil"}
+  - {q: "my hen has mites what do I do", must: "mite|lice|dust"}
+  - {q: "how do I grow beans", must: "bean"}
+  # medical
+  - {q: "how do I stop hiccups that wont quit", must: "hiccup"}
+  - {q: "how do I treat a bad sunburn", must: "sunburn|sun burn"}
+  - {q: "he has a fish hook stuck in his finger", must: "hook"}
+  - {q: "how do I treat a boil or abscess", must: "boil|abscess"}
+  - {q: "what do I do for constipation", must: "constipat"}
+  - {q: "how do I treat a migraine without medicine", must: "migraine|headache"}
+  - {q: "how do I splint a broken finger", must: "finger|splint"}
+  - {q: "how do I treat athletes foot", must: "athlete|fung|foot"}
+  - {q: "she fainted what do I do", must: "faint"}
+  - {q: "how do I treat a dog bite", must: "bite|rabies"}
+  - {q: "how do I know if a wound needs stitches", must: "stitch|suture|wound"}
+  - {q: "how do I treat diarrhea in an adult", must: "diarrhea|rehydrat"}
+  - {q: "what do I do for an allergic reaction to food", must: "allerg|anaphyla"}
+  - {q: "how do I bring down swelling from a twisted knee", must: "swell|knee|sprain|ice|elevat"}
+  - {q: "how do I treat a spider bite", must: "spider"}
+  - {q: "how do I check someones pulse and breathing", must: "pulse|breath"}
+  - {q: "how do I treat a bleeding gum or mouth wound", must: "gum|mouth|tooth"}
+  # power
+  - {q: "how do I hook a solar panel to a battery", must: "solar|panel|battery|controller"}
+  - {q: "how do I know what size generator I need", must: "generator|watt"}
+  - {q: "how do I make a battery last longer in the cold", must: "battery|cold"}
+  - {q: "is it safe to run a generator in the garage", must: "generator|carbon monoxide|garage"}
+  - {q: "how do I use an extension cord safely with a heater", must: "cord|extension"}
+  # heating and cooling
+  - {q: "how do I make a wood stove burn longer", must: "stove|damper|burn"}
+  - {q: "how do I stay warm in a car overnight", must: "car|vehicle|warm"}
+  - {q: "how do I cool a baby down in the heat", must: "baby|infant|child|cool|heat"}
+  # building tools crafts
+  - {q: "how do I sharpen an axe", must: "axe|ax "}
+  - {q: "how do I make glue from natural things", must: "glue|pitch|resin|hide"}
+  - {q: "how do I make a basket", must: "basket|weav"}
+  - {q: "how do I fix a hole in a boot sole", must: "boot|sole|shoe"}
+  - {q: "how do I build a ladder from poles", must: "ladder|lash|pole"}
+  - {q: "how do I drill a hole without a drill", must: "drill|bore|auger|awl"}
+  - {q: "how do I pour a small concrete slab", must: "concrete|slab"}
+  - {q: "how do I unclog a drain without chemicals", must: "drain|clog|plunger|trap"}
+  - {q: "how do I fix a running toilet", must: "toilet|flapper|float|flush"}
+  - {q: "how do I make a wooden mallet", must: "mallet"}
+  # vehicles
+  - {q: "how do I check my oil", must: "oil|dipstick"}
+  - {q: "how do I drive through deep water", must: "water|flood|ford"}
+  - {q: "car wont start just clicks", must: "battery|starter|click"}
+  - {q: "how do I plug a tire puncture", must: "tire|plug|puncture"}
+  - {q: "how do I tow a car with a strap", must: "tow|strap|chain"}
+  - {q: "how do I store a car for a long time", must: "stor|battery|fuel|vehicle"}
+  # navigation and weather
+  - {q: "how do I find my way with the stars", must: "star|polaris|north"}
+  - {q: "what does a red sky in the morning mean", must: "sky|weather|red"}
+  - {q: "how do I measure distance on a map", must: "map|scale|distance"}
+  - {q: "how do I walk in a straight line in the woods", must: "straight|line|circle|landmark"}
+  - {q: "what are the signs of a tornado", must: "tornado"}
+  # communications
+  - {q: "how do I use a whistle to signal for help", must: "whistle|signal"}
+  - {q: "what is the phonetic alphabet", must: "alpha|bravo|phonetic"}
+  - {q: "how do I charge a radio with a hand crank", must: "crank|radio|charge"}
+  - {q: "how do I leave a message for family if phones are down", must: "message|contact|family|note|meeting"}
+  # security and safety
+  - {q: "how do I sight in a rifle", must: "sight|zero"}
+  - {q: "how do I keep a camp safe from coyotes", must: "coyote|predator|animal"}
+  - {q: "what do I do if someone is breaking into my house", must: "intruder|break|door|police|safe"}
+  - {q: "how do I handle a gun safely", must: "muzzle|safe|firearm|gun"}
+  - {q: "how do I stay safe walking at night", must: "night|dark|light"}
+  # sanitation
+  - {q: "how do I make a composting toilet", must: "compost|toilet"}
+  - {q: "how do I brush my teeth without toothpaste", must: "teeth|tooth"}
+  - {q: "how do I wash dishes with very little water", must: "dish|wash"}
+  - {q: "how do I get rid of fleas in the house", must: "flea"}
+  - {q: "how do I keep a wound clean when water is scarce", must: "wound|clean"}
+  # clothing
+  - {q: "how do I make snowshoes", must: "snowshoe|snow shoe"}
+  - {q: "how do I keep my feet from freezing", must: "feet|foot|sock|frost"}
+  - {q: "what do I wear in the desert sun", must: "desert|sun|cloth|cover"}
+  - {q: "how do I repair a zipper", must: "zipper"}
+  # disasters
+  - {q: "what do I do if I am trapped under rubble", must: "rubble|trapped|debris"}
+  - {q: "how do I purify air in a shelter", must: "air|ventilat|filter"}
+  - {q: "what do I do when a volcano erupts", must: "volcan|ash"}
+  - {q: "what do I do in a blizzard at home", must: "blizzard|winter storm|snow"}
+  - {q: "how do I make a go bag for my car", must: "kit|bag|car|vehicle"}
+  - {q: "what do I do after a flood in my house", must: "flood"}
+  - {q: "what do I do if there is a landslide", must: "landslide|mudslide|debris flow"}
+  - {q: "what do I do in a heat wave with no power", must: "heat"}
+  # planning
+  - {q: "how much water should I store for a family of five", must: "gallon|water"}
+  - {q: "what foods last the longest in storage", must: "stor|shelf|wheat|rice|year"}
+  - {q: "how do I plan an evacuation route", must: "evacuat|route"}
+  - {q: "what medicines should I keep at home", must: "medic|first aid|kit"}
+  # children elderly special needs
+  - {q: "how do I feed a baby if there is no formula", must: "baby|infant|breast|formula"}
+  - {q: "how do I keep an oxygen machine running in an outage", must: "oxygen|power|battery|generator"}
+  - {q: "how do I help someone with dementia in a disaster", must: "dementia|alzheimer|confus|older"}
+  - {q: "how do I change a diaper without disposable diapers", must: "diaper|cloth|nappy"}
+  - {q: "how do I move someone in a wheelchair down stairs", must: "wheelchair|stairs|carry"}
+  # community
+  - {q: "how do I set up a neighborhood watch", must: "neighbor|watch|community"}
+  - {q: "how do I share food fairly in a group", must: "ration|share|food|group"}
+  - {q: "how do I settle a dispute with a neighbor", must: "dispute|conflict|neighbor"}
+  - {q: "how do I purify water for a whole neighborhood", must: "water|chlorin|community|tank"}

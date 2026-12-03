@@ -65,3 +65,11 @@ def test_slips_are_judged_by_how_people_mistype():
     # Real words the manuals rarely print are not slips for commoner ones.
     for word in ("gash", "queasy", "welt", "gully", "stinky", "barf"):
         assert n.clean(f"a {word} on my leg") == f"a {word} on my leg", word
+
+
+def test_a_joined_word_the_manuals_never_use_is_written_as_the_two_they_do():
+    n = nz.Normalizer({"chain": 500, "saw": 900, "sharpen": 80, "screwdriver": 40, "screw": 300, "driver": 300, "treatment": 400, "treat": 300, "met": 200})
+    n.real = {"chainsaw", "screwdriver", "treatment"}
+    assert n.clean("how do I sharpen a chainsaw") == "how do I sharpen a chain saw"
+    assert n.clean("screwdriver") == "screwdriver"                 # the shelves use the joined word: left alone
+    assert "treat met" not in n.clean("water treatmet")            # a slip of the hand is for the typo corrector, not split
